@@ -87,7 +87,10 @@ def _platform_rows(state: Path, perf_root: Path) -> list[tuple[str, str, Path]]:
         relative = Path(row["profile"])
         if relative.is_absolute() or ".." in relative.parts or not relative.parts:
             raise ValueError("host Perf profile escapes component")
-        rows.append((row["stage"], row["target_id"], perf_root / relative))
+        profile = perf_root / relative
+        if not profile.resolve(strict=False).is_relative_to(perf_root):
+            raise ValueError("host Perf profile escapes component")
+        rows.append((row["stage"], row["target_id"], profile))
     identities = [(stage, target) for stage, target, _ in rows]
     if len(identities) != len(set(identities)):
         raise ValueError("host Perf target ID is duplicated")
@@ -113,6 +116,18 @@ def _yosys_version() -> str | None:
                             check=False, timeout=15)
     match = re.search(r"\bYosys\s+([^\s]+)", result.stdout)
     return match.group(1) if result.returncode == 0 and match else None
+
+
+def _frontend_pins(profile: dict) -> list[Path]:
+    if profile["backend"] == "yosys":
+        return [Path("/opt/oss-cad-suite/bin/yosys"),
+                Path("/opt/oss-cad-suite/bin/nextpnr-ecp5")]
+    if profile["backend"] == "vivado":
+        tool = _vivado_binary()
+        if tool is None:
+            raise ValueError("selected Vivado disappeared")
+        return [tool]
+    return []
 
 
 def _available(profile: dict) -> str | None:
@@ -295,6 +310,14 @@ def discover_host_perf_targets(
                  "target_root": str(perf), "tool_path": tool_path,
                  "argv": argv, "environment": environment,
                  "expected_outputs": expected}
+        checked_files = [perf / "main.py", perf / "core" /
+                         ("fpga.py" if stage == "fpga_metrics" else "asic.py")]
+        checked_files.extend(_frontend_pins(profile))
+        entry["staged_inputs"] = [
+            {"source_path": str(path), "source_sha256": _sha(path),
+             "scratch_path": f"host_pins/{index}-{path.name}"}
+            for index, path in enumerate(checked_files)
+        ]
         if isinstance(raw.get("preparation"), dict) and raw["preparation"].get("generator"):
             entry.update({"discovery_report": str(discover_report_path),
                           "discovery_report_sha256": _sha(discover_report_path),

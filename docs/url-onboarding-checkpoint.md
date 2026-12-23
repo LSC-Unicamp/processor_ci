@@ -317,3 +317,38 @@ Tests remains blocked on target execution facts. Both `perf_fpga_metrics` and
 the host inventory. No synthesis was represented as a pass. The exported
 receipt `/tmp/processorci-url-vex-catalog-run.json` has SHA-256
 `e7e30b201d083d06553ebc4481539fd6acff5bd0d4ce23a61aa989ad9989bec1`.
+
+## Automatic host target selection and VexRiscv rerun (2026-12-23)
+
+ProcessorCI now derives candidate Perf jobs from its admitted neutral config and
+the compatible target profiles whose tools are present on the host. It records a
+run-specific inventory, the selected profile and catalog hashes, unavailable
+reasons, exact tool commands, native Perf receipts, and bounded artifacts. The
+supported built-in targets on this host were Colorlight i9 ECP5 through
+Yosys/nextpnr, Nexys4 DDR through Vivado 2024.2, and ASAP7 through the pinned
+ORFS Docker image. Optional host inventory rows can add supported profiles;
+unavailable targets do not block targets that can run. FPGA hardware still needs
+a board-level top and pin binding.
+
+The resource-gated VexRiscv URL run `2a1b1feb8e9a4840b30851b539709f3a`
+has its retained receipt at
+`/tmp/processorci-url-vex-integration3/state/runs/2a1b1feb8e9a4840b30851b539709f3a/receipt.json`
+(SHA-256 `3038a6cfc09b80914ff814cbb24bf78b042c722696b51e2c9a58d1778e55caa3`).
+Discover and Wrapper passed. Tests selected its finite packages but stayed
+blocked on execution-target facts; Inspector was deferred. All three host Perf
+targets were planned and executed. The ECP5 report recorded 3,390 logic cells,
+1,688 flip flops, eight block RAMs, and 79.69 MHz available FMAX against a
+25 MHz target. The Vivado report recorded 1,516 total LUTs, 1,139 flip flops,
+one RAMB36, eight RAMB18, four DSP blocks, and 105.90 MHz FMAX against a
+100 MHz target. Both tool commands completed, but their generic Perf results
+are `partial` because the stronger typed metric inspection is not wired into
+this route. These numbers are raw target reports, not a qualified cross-target
+comparison.
+
+The ASAP7 job reached synthesis and failed with `Synthesized memory size 4096
+exceeds SYNTH_MEMORY_MAX_BITS`. Its raw stdout and stage receipt are under the
+retained Perf job `e880fff89a7f4e52e313c9440fc2ad2bc05ae6babcfc21042c686b5ef5fec413`.
+The aggregate URL result is `failed` because a selected ASIC job failed; target
+discovery and both FPGA tool runs completed. The exported result is
+`/tmp/processorci-url-vex-auto-perf-final.json` (SHA-256
+`bab3cd4a0c83ae7a4a1194232abc62684910ad9f895a114de5b1f955aa354f06`).

@@ -514,7 +514,8 @@ def onboard(
                 statuses = [row.get("execution", {}).get("status", "blocked")
                             for row in required_rows]
                 perf_status = ("failed" if any(value == "failed" for value in statuses) else
-                               "blocked" if missing_stages else
+                               "blocked" if missing_stages or any(value in {
+                                   "blocked", "unsupported", "running"} for value in statuses) else
                                "passed" if statuses and all(value == "measured" for value in statuses) else
                                "partial")
                 store.record_stage(run_id, "perf", perf_status, details={

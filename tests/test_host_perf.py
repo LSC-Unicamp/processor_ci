@@ -12,6 +12,10 @@ def test_all_available_profiles_select_only_declared_clock(tmp_path, monkeypatch
     (source / "core.v").write_text("module core(input wire clk, input wire reset); endmodule\n")
     perf = tmp_path / "perf"
     perf.mkdir()
+    (perf / "core").mkdir()
+    (perf / "main.py").write_text("# pinned driver\n")
+    (perf / "core" / "fpga.py").write_text("# pinned backend\n")
+    (perf / "tool").write_text("# pinned frontend\n")
     (perf / "clock.lpf").write_text('FREQUENCY PORT "clk" 25.0 MHz;\n')
     import hashlib
     profile = {
@@ -33,6 +37,7 @@ def test_all_available_profiles_select_only_declared_clock(tmp_path, monkeypatch
     ])
     monkeypatch.setattr(host_perf, "_available", lambda _: None)
     monkeypatch.setattr(host_perf, "_yosys_version", lambda: "fixture-checked")
+    monkeypatch.setattr(host_perf, "_frontend_pins", lambda _: [perf / "tool"])
     config = {"kind": "core-config", "schema_version": "1.1.0", "config_key": "core",
               "name": "core", "folder": "source", "repository": "https://example.org/core",
               "source_revision": "a" * 40,
