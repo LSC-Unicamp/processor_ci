@@ -119,6 +119,17 @@ below Wrapper's existing 12 GiB available-memory threshold. This run does not
 replace the earlier successful isolated behavioral receipt; production-gitlink
 behavioral qualification remains to be rerun when the resource gate admits it.
 
+After the unrelated routing jobs finished, the same public URL command ran
+through the production Discover and Wrapper gitlinks. Run
+`cb5781c4604a4573959212a3907ed594` retained receipt is
+`/tmp/processorci-url-vex-integration3/state/runs/cb5781c4604a4573959212a3907ed594/receipt.json`
+at SHA-256 `ca85db1fee126d25ee3bdeb1072dcb35d675a4aa8b31f70de787a196697659ae`.
+Discover republished the same config digest from the same VexRiscv commit;
+Wrapper compiled the same candidate and passed all four required suites in
+its nine public steps. ProcessorCI records `fully_qualified` for this exact
+`vexriscv-wishbone-dual` candidate. The overall receipt is `blocked` only at
+Inspector, Tests and Perf, whose execution adapters are not yet integrated.
+
 After a same-revision resource stop, generated RTL left in the isolated source
 checkout formerly prevented the next fetch. ProcessorCI now preserves that
 checkout and prepares a fresh one for the retry. It reruns Discover only for
