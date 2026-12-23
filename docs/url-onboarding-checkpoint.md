@@ -266,3 +266,54 @@ ACT4/riscv-dv package catalog and checked execution target. Perf is `blocked`
 because no reviewed stage target was selected. Its derived source-revision
 config was retained separately; no Perf synthesis ran. The aggregate remains
 `blocked` with each missing capability and exact component pin in its receipt.
+
+## Finite Tests catalog and default Perf stage matrix
+
+The selected Tests gitlink now points to reviewed branch
+`codex/url-finite-catalog` at `e03aa577e36dfb1b441f32a608553561eeff8e84`.
+Its committed catalog contains 47 ACT4 RV32 I/M packages and two saved
+riscv-dv packages. The catalog validator checked all 49 package digests,
+target facts and saved companion artifacts; the ACT4 producer also completed
+47 Sail reference executions and host checks. These are available test
+packages, not DUT results. ProcessorCI matches package ISA to the selected
+source-backed ISA assumption and retains each manifest digest. A reset PC,
+memory loader, tohost observer and time bound still have to match an admitted
+execution target before ProcessorCI may execute a package.
+
+The selected Perf gitlink now points to reviewed branch
+`codex/perf-generated-lineage` at
+`f1311f87a4e86b2f00aae7e70f47d52c23c47a75`. Its input resolver admits
+generated Verilog only when a selected job pins Discover's reusable report,
+canonical config digest, source revision, generator provenance and exact
+generated-file hashes. Ordinary tracked-source receipts retain their previous
+format and digest.
+
+Every qualified URL job now expects both `fpga_metrics` and `asic`. The host
+inventory `admin/perf-targets.json` lists reviewed selections for an exact
+core, stage and target; each selection pins the URL, source revision, admitted
+and derived config hashes, Perf gitlink and selected Perf catalog. ProcessorCI
+plans and runs each selected target through Perf's public `plan`, `start`,
+`status` and `result` commands, preserving the native receipt and raw logs.
+The inventory may also list multiple `fpga_hardware` targets; when the future
+platform publishes available boards, each listed board is a separate job.
+No board is inferred from the core URL. If either required default stage has
+no reviewed target, its own receipt says `blocked` rather than reporting an
+unrun measurement.
+
+VexRiscv's Discover source and generated RTL pass the new Perf input-admission
+check. The current Perf profiles and catalogs are PicoRV32 specific; they do
+not select an FPGA metrics board/clock or ASIC platform/constraint for VexRiscv.
+Those two target selections remain to be reviewed and published before its
+Perf jobs can execute. Inspector remains deferred by the integration scope.
+
+The first URL rerun with these two gitlinks is
+`5a24ee9d328b48acb58138bf7e4eaad1` under
+`/tmp/processorci-url-vex-integration3/state/runs/`. Discover and Wrapper
+passed, and the wrapper qualification was `fully_qualified`. The pinned
+`rv32im_zicsr` source assumption selected 47 ACT4 packages from the finite
+catalog; the two saved riscv-dv packages require Zifencei and were not selected.
+Tests remains blocked on target execution facts. Both `perf_fpga_metrics` and
+`perf_asic` have separate blocked receipts because no reviewed Vex target is in
+the host inventory. No synthesis was represented as a pass. The exported
+receipt `/tmp/processorci-url-vex-catalog-run.json` has SHA-256
+`e7e30b201d083d06553ebc4481539fd6acff5bd0d4ce23a61aa989ad9989bec1`.

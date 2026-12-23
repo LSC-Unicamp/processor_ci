@@ -138,10 +138,10 @@ def execute_perf_job(
     A resource shortage returns ``blocked`` before the start command. All other
     identity and evidence mismatches fail closed with ``ValueError``.
     """
-    if (planned.status != "planned" or planned.stage not in {"asic", "fpga_metrics"}
+    if (planned.status != "planned" or planned.stage not in {"asic", "fpga_metrics", "fpga_hardware"}
             or not planned.target_id or not planned.plan_path or not planned.plan_digest
             or not planned.catalog_sha256):
-        raise ValueError("Perf execution requires a selected FPGA metrics or ASIC plan")
+        raise ValueError("Perf execution requires a selected FPGA or ASIC plan")
     component = Path(component_root).resolve(strict=True)
     catalog = Path(catalog_path).resolve(strict=True)
     if (_revision(component) != planned.component_revision
