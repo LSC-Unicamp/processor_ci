@@ -1,4 +1,4 @@
-"""First URL-only intake, Discover handoff, and durable partial run."""
+"""URL intake, pinned component handoffs, and durable partial run."""
 
 from __future__ import annotations
 
@@ -215,10 +215,10 @@ def onboard(
     wrapper_runner: Callable[..., WrapperHandoff] = run_wrapper_workflow,
     pins: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Run the first finite URL-only slice and report every unqualified stage.
+    """Run the finite URL-only slice and report every unqualified stage.
 
-    This does not turn a Discover frontend pass into Wrapper or RTL evidence.
-    Later stage adapters replace the explicit blocked receipts below.
+    A Discover frontend pass does not become Wrapper or RTL evidence. Current
+    downstream adapters report source-pinned eligibility, not test execution.
     """
     state = Path(state_root).resolve()
     state.mkdir(parents=True, exist_ok=True)
