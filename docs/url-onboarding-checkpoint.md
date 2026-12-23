@@ -18,6 +18,11 @@ Date: 2026-12-23. This records the first executable slice of the
   adapter checks its exit/status, report source revision, clean/reusable
   source facts, candidate identity and canonical config digest. A frontend
   pass with no published config cannot advance to Wrapper.
+- A later core commit keeps the admitted config bytes and original report.
+  The new Discover public `revalidate` command replays their exact selected
+  frontend job on the clean new checkout and emits a separate source-pinned
+  receipt. ProcessorCI checks the receipt, frontend log hash and both input
+  digests before advancing. Unsupported revalidation profiles remain blocked.
 - The registry records observed/tested commits separately. Each attempted
   revision gets stage receipts and raw stdout/stderr; the result store keeps
   raw logs for the newest three tested source SHAs per core branch and compact
@@ -34,13 +39,24 @@ Date: 2026-12-23. This records the first executable slice of the
 ## Evidence and current blockers
 
 Focused repository, Discover-adapter, result-store and onboarding tests use
-small local Git remotes and a fake CLI where appropriate. One real Discover
-smoke on `https://github.com/YosysHQ/picorv32` resolved exact source SHA
-`ef203c2b0a3fb793280f5114941416c425c5b461`. At both one and three
-candidate attempts, the saved report stopped at `candidate_limit` with no
-canonical config. The first `picorv32_wb` candidate linted successfully, but
-its source set remained `proposed` at the CFG-02 effective-job comparison
-gate. No Wrapper, Inspector, Tests or Perf claim follows from that report.
+small local Git remotes and a fake CLI where appropriate. An initial real
+Discover run on `https://github.com/YosysHQ/picorv32` at source SHA
+`ef203c2b0a3fb793280f5114941416c425c5b461` stopped at
+`candidate_limit`: `picorv32_wb` linted successfully, but unavailable FuseSoC
+cleared the final validation decision. The isolated Discover correction
+`efba484` admits only a plain one-file CAPI default when FuseSoC is absent,
+records the actual frontend defines, and keeps the CFG-02 source set proposal
+separate. Its real public CLI run and ProcessorCI adapter repeat both return a
+validated config with SHA-256
+`1f2103078db821976b51b1920b1222e2da6b37143d31e71061f2c48cc6cb63de`.
+The correction is on `refactor/url-publication`, outside the pinned `main`
+gitlink; it has not been deployed into production onboarding.
+Discover follow-up `cc07a36` adds public unchanged-config revalidation. A real
+PicoRV32 replay from the pinned SHA above to disposable successor
+`8276b5347aa95960145c8949ed3c58eaf40a0c2e` passed; ProcessorCI's adapter
+independently accepted its output. This covers one plain CAPI Verilog/SV lint
+job and does not establish CFG-02 consumer parity, generated-source replay,
+VHDL replay or runtime behavior.
 
 The local `processor_ci_configuration_contracts` repository has no remote,
 and the expected LSC-Unicamp GitHub URL does not exist. Its portable `main`
@@ -49,11 +65,22 @@ production `add` command fails preflight with `component
 configuration_contracts has no pinned gitlink` instead of using an unpinned
 ambient Python install.
 
-Wrapper's pinned `main` workflow can compile candidate wrappers, but its
-`validate-wrapper` behavioral oracle only recognizes exact selected source
-and candidate hashes. Arbitrary new GitHub revisions do not yet have a full
-applicable validation suite. The URL path must preserve that unsupported
-result rather than call such a wrapper qualified. Inspector's typed ISA
+Wrapper's pinned `main` workflow can compile selected candidate wrappers, but
+its `validate-wrapper` behavioral oracle only recognizes exact selected
+source and candidate hashes. Isolated Wrapper branch `refactor/url-validation`
+at `a4b8412` reports the exact candidate identity and the required, completed
+and missing validation suite. It also carries checked neutral Verilator defines
+and warning flags through port observation and candidate compilation.
+ProcessorCI's adapter checks the validation receipt's source, candidate,
+compile and profile identity and admits full qualification only with a
+complete suite. A direct pinned PicoRV32 handoff now passes the first eight
+public steps through compilation; `validate-wrapper` returns `unsupported` with
+`candidate_route_protocol_behavior` and `selected_core_execution_behavior`
+missing. That was a development smoke using the local, unpinned contracts
+checkout and isolated component branches. It is not a production URL run.
+Arbitrary new GitHub revisions also lack a route protocol suite and selected
+core execution target. The URL path must preserve these unsupported results
+rather than call such a wrapper qualified. Inspector's typed ISA
 handoff, all ISA-matching test selection, execution-target construction, Perf
 jobs and automatic push reconciliation are further integration work.
 

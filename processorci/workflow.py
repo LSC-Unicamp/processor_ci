@@ -11,7 +11,9 @@ import subprocess
 import tempfile
 from typing import Any, Callable
 
-from processorci.adapters.discover import DiscoveryResult, run_discover
+from processorci.adapters.discover import (
+    DiscoveryResult, RevalidationResult, revalidate_discover, run_discover,
+)
 from processorci.adapters.wrapper import WrapperHandoff, run_wrapper_workflow
 from processorci.registry import CoreRegistry
 from processorci.repository import (
@@ -77,6 +79,24 @@ def _save_artifact(source: str, destination: Path, expected_sha256: str) -> Path
     return destination
 
 
+def _previous_artifacts(state: Path, entry: dict) -> tuple[Path, Path, str]:
+    """Resolve an admitted config and its original report within the run store."""
+    selected = entry["config"]
+    relative = Path(selected["path"])
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError("admitted config path escapes state directory")
+    path = state / relative
+    report = path.with_name("discover-report.json")
+    if path.is_symlink() or report.is_symlink() or not path.is_file() or not report.is_file():
+        raise ValueError("admitted config or Discover report is unavailable")
+    config, report = path.resolve(strict=True), report.resolve(strict=True)
+    if not config.is_relative_to(state) or not report.is_relative_to(state):
+        raise ValueError("admitted artifacts escape state directory")
+    if hashlib.sha256(config.read_bytes()).hexdigest() != selected["digest"]:
+        raise ValueError("admitted config digest changed")
+    return config, report, selected["digest"]
+
+
 def _blocked_downstream(store: RunStore, run_id: str, reason: str,
                         stages: tuple[str, ...] = ("wrapper", "inspector", "tests", "perf")) -> None:
     for stage in stages:
@@ -107,8 +127,8 @@ def _record_wrapper(store: RunStore, run_id: str, result: WrapperHandoff) -> Non
         )
     if result.candidate_artifact:
         store.record_artifact(run_id, "wrapper", result.candidate_artifact)
-    status = ("blocked" if result.status in {"unsupported", "behavior_only"}
-              else "failed")
+    status = ("passed" if result.status == "qualified" else
+              "blocked" if result.status in {"unsupported", "behavior_only"} else "failed")
     store.record_stage(run_id, "wrapper", status, details=result.as_dict())
 
 
@@ -123,6 +143,7 @@ def onboard(
     allow_local: bool = False,
     fetcher: Callable[..., RepositoryRevision] = fetch_repository,
     discover_runner: Callable[..., DiscoveryResult] = run_discover,
+    revalidation_runner: Callable[..., RevalidationResult] = revalidate_discover,
     wrapper_runner: Callable[..., WrapperHandoff] = run_wrapper_workflow,
     pins: dict[str, str] | None = None,
 ) -> dict[str, Any]:
@@ -161,57 +182,76 @@ def onboard(
             registry.mark_tested(revision.core_key, revision.sha, qualified=False)
             return final
         if previous and previous.get("config"):
-            reason = "existing config requires source and frontend revalidation on this commit"
-            store.record_stage(run_id, "discover", "blocked", details={
-                "reason": reason, "config_digest": previous["config"]["digest"],
-                "config_path": previous["config"]["path"],
-            })
-            _blocked_downstream(store, run_id, reason)
-            final = store.finish_run(run_id, "blocked", summary={"reason": reason})
-            registry.mark_tested(revision.core_key, revision.sha, qualified=False)
-            return final
-
-        discover = discover_runner(
-            repository_url=revision.url,
-            source_root=revision.checkout,
-            output_root=state / "work" / run_id / "discover",
-            component_root=Path(repository_root) / "components" / "discover",
-            core_name=revision.core_key.replace("/", "_"),
-            max_candidates=max_candidates,
-            timeout_seconds=discover_timeout,
-            extra_python_paths=(Path(repository_root) / "components" /
-                                "configuration_contracts" / "src",),
-        )
-        stage_status = "passed" if discover.status == "validated" else (
-            "blocked" if discover.status in {"blocked", "no_success"} else "failed"
-        )
-        store.record_stage(
-            run_id, "discover", stage_status,
-            Path(discover.stdout_path).read_bytes(), Path(discover.stderr_path).read_bytes(),
-            details=discover.as_dict(),
-        )
-        if discover.report_path:
-            store.record_artifact(run_id, "discover", discover.report_path)
-        if discover.config_path:
-            store.record_artifact(run_id, "discover", discover.config_path)
-        if discover.status != "validated":
-            reason = f"Discover {discover.status}: {discover.reason}"
-            _blocked_downstream(store, run_id, reason)
-            final = store.finish_run(run_id, "blocked" if stage_status == "blocked" else "failed",
-                                     summary={"reason": reason})
-            registry.mark_tested(revision.core_key, revision.sha, qualified=False)
-            return final
-
-        if not discover.config_path or not discover.config_sha256 or not discover.report_path or not discover.report_sha256:
-            raise ValueError("validated Discover result has incomplete artifact identity")
-        artifact_root = state / "configs" / revision.core_key / discover.config_sha256
-        config = _save_artifact(discover.config_path, artifact_root / "core.json",
-                                discover.config_sha256)
-        report = _save_artifact(discover.report_path, artifact_root / "discover-report.json",
-                                discover.report_sha256)
-        store.bind_config(run_id, discover.config_sha256)
-        registry.attach_config(revision.core_key, digest=discover.config_sha256,
-                               path=str(config.relative_to(state)))
+            config, report, config_sha = _previous_artifacts(state, previous)
+            replay = revalidation_runner(
+                config_path=config, prior_report_path=report,
+                source_root=revision.checkout,
+                output_root=state / "work" / run_id / "discover",
+                component_root=Path(repository_root) / "components" / "discover",
+            )
+            stage_status = ("passed" if replay.status == "validated" else
+                            "blocked" if replay.status == "blocked" else "failed")
+            store.record_stage(
+                run_id, "discover", stage_status,
+                Path(replay.stdout_path).read_bytes(), Path(replay.stderr_path).read_bytes(),
+                details=replay.as_dict(),
+            )
+            for artifact in (replay.receipt_path, replay.log_path):
+                if artifact:
+                    store.record_artifact(run_id, "discover", artifact)
+            if replay.status != "validated":
+                reason = f"Discover revalidation {replay.status}: {replay.reason}"
+                _blocked_downstream(store, run_id, reason)
+                final = store.finish_run(run_id, "blocked" if stage_status == "blocked" else "failed",
+                                         summary={"reason": reason, "config_path": str(config)})
+                registry.mark_tested(revision.core_key, revision.sha, qualified=False)
+                return final
+            if replay.config_sha256 != config_sha or replay.source_revision != revision.sha:
+                raise ValueError("Discover revalidation identity differs from selected run")
+            discovery_level = "frontend_revalidated"
+        else:
+            discover = discover_runner(
+                repository_url=revision.url,
+                source_root=revision.checkout,
+                output_root=state / "work" / run_id / "discover",
+                component_root=Path(repository_root) / "components" / "discover",
+                core_name=revision.core_key.replace("/", "_"),
+                max_candidates=max_candidates,
+                timeout_seconds=discover_timeout,
+                extra_python_paths=(Path(repository_root) / "components" /
+                                    "configuration_contracts" / "src",),
+            )
+            stage_status = "passed" if discover.status == "validated" else (
+                "blocked" if discover.status in {"blocked", "no_success"} else "failed"
+            )
+            store.record_stage(
+                run_id, "discover", stage_status,
+                Path(discover.stdout_path).read_bytes(), Path(discover.stderr_path).read_bytes(),
+                details=discover.as_dict(),
+            )
+            if discover.report_path:
+                store.record_artifact(run_id, "discover", discover.report_path)
+            if discover.config_path:
+                store.record_artifact(run_id, "discover", discover.config_path)
+            if discover.status != "validated":
+                reason = f"Discover {discover.status}: {discover.reason}"
+                _blocked_downstream(store, run_id, reason)
+                final = store.finish_run(run_id, "blocked" if stage_status == "blocked" else "failed",
+                                         summary={"reason": reason})
+                registry.mark_tested(revision.core_key, revision.sha, qualified=False)
+                return final
+            if not discover.config_path or not discover.config_sha256 or not discover.report_path or not discover.report_sha256:
+                raise ValueError("validated Discover result has incomplete artifact identity")
+            artifact_root = state / "configs" / revision.core_key / discover.config_sha256
+            config = _save_artifact(discover.config_path, artifact_root / "core.json",
+                                    discover.config_sha256)
+            report = _save_artifact(discover.report_path, artifact_root / "discover-report.json",
+                                    discover.report_sha256)
+            config_sha = discover.config_sha256
+            store.bind_config(run_id, config_sha)
+            registry.attach_config(revision.core_key, digest=config_sha,
+                                   path=str(config.relative_to(state)))
+            discovery_level = discover.validation_level
         frontend = _frontend(config)
         wrapper_result = None
         if frontend is None:
@@ -224,15 +264,17 @@ def onboard(
                 component_root=Path(repository_root) / "components" / "wrapper",
                 output_root=state / "work" / run_id / "wrapper",
                 frontend=frontend, expected_source_revision=revision.sha,
-                expected_config_sha256=discover.config_sha256,
+                expected_config_sha256=config_sha,
             )
             _record_wrapper(store, run_id, wrapper_result)
-            reason = f"Wrapper {wrapper_result.status}: {wrapper_result.reason}"
+            reason = ("Inspector, Tests and Perf execution is not integrated"
+                      if wrapper_result.status == "qualified" else
+                      f"Wrapper {wrapper_result.status}: {wrapper_result.reason}")
             terminal = "failed" if wrapper_result.status == "failed" else "blocked"
         _blocked_downstream(store, run_id, reason, ("inspector", "tests", "perf"))
         final = store.finish_run(run_id, terminal, summary={
             "reason": reason, "config_path": str(config), "discover_report_path": str(report),
-            "discover_validation_level": discover.validation_level,
+            "discover_validation_level": discovery_level,
             "wrapper_qualification": wrapper_result.qualification if wrapper_result else "none",
         })
         registry.mark_tested(revision.core_key, revision.sha, qualified=False)

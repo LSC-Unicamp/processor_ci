@@ -43,6 +43,24 @@ class DiscoveryResult:
         return asdict(self) | {"argv": list(self.argv)}
 
 
+@dataclass(frozen=True)
+class RevalidationResult:
+    status: str
+    reason: str
+    source_revision: str
+    config_sha256: str
+    prior_report_sha256: str
+    receipt_path: str | None
+    log_path: str | None
+    stdout_path: str
+    stderr_path: str
+    argv: tuple[str, ...]
+    return_code: int | None
+
+    def as_dict(self) -> dict:
+        return asdict(self) | {"argv": list(self.argv)}
+
+
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -216,4 +234,88 @@ def run_discover(
                       validation_level=level, selected_candidate_id=candidate,
                       diagnostic_count=diagnostics, report_path=report_path)
     except (ValueError, OSError, TypeError, AttributeError) as exc:
+        return result("invalid_result", str(exc))
+
+
+def revalidate_discover(
+    *, config_path: Path, prior_report_path: Path, source_root: Path,
+    output_root: Path, component_root: Path, timeout_seconds: int = 120,
+    command: Sequence[str] | None = None,
+    extra_python_paths: Sequence[Path] = (),
+) -> RevalidationResult:
+    """Replay a prior neutral frontend job on a new checkout without changing it."""
+    config_path = Path(config_path).resolve(strict=True)
+    prior_report_path = Path(prior_report_path).resolve(strict=True)
+    source_root = Path(source_root).resolve(strict=True)
+    component_root = Path(component_root).resolve(strict=True)
+    output_root = Path(output_root).absolute()
+    if timeout_seconds <= 0 or timeout_seconds > 300:
+        raise ValueError("revalidation timeout must be in (0, 300] seconds")
+    revision = _source_revision(source_root)
+    config_sha = _sha256(config_path)
+    report_sha = _sha256(prior_report_path)
+    output_root.mkdir(parents=True, exist_ok=False)
+    receipt_root = output_root / "revalidation"
+    argv = tuple(command or (sys.executable, "-m", "processor_discover.cli")) + (
+        "revalidate", "--config", str(config_path), "--prior-report", str(prior_report_path),
+        "--local-repo", str(source_root), "--output-dir", str(receipt_root),
+        "--timeout", str(timeout_seconds),
+    )
+    env = os.environ.copy()
+    roots = [str(component_root)]
+    roots.extend(str(Path(p).resolve(strict=True)) for p in extra_python_paths)
+    if env.get("PYTHONPATH"):
+        roots.append(env["PYTHONPATH"])
+    env["PYTHONPATH"] = os.pathsep.join(roots)
+    stdout_path, stderr_path = output_root / "revalidate.stdout.log", output_root / "revalidate.stderr.log"
+    code: int | None = None
+    try:
+        proc = subprocess.run(argv, cwd=output_root, env=env, stdin=subprocess.DEVNULL,
+                              capture_output=True, timeout=timeout_seconds + 30, check=False)
+        code, stdout, stderr = proc.returncode, proc.stdout, proc.stderr
+    except subprocess.TimeoutExpired as exc:
+        stdout, stderr = exc.stdout or b"", (exc.stderr or b"") + b"\nProcessorCI: Discover revalidation timed out.\n"
+    except OSError as exc:
+        stdout, stderr = b"", f"ProcessorCI: cannot start Discover revalidation: {exc}\n".encode()
+    stdout_path.write_bytes(stdout)
+    stderr_path.write_bytes(stderr)
+
+    def result(status: str, reason: str, receipt: Path | None = None,
+               log: Path | None = None) -> RevalidationResult:
+        return RevalidationResult(status, reason, revision, config_sha, report_sha,
+                                  str(receipt) if receipt else None,
+                                  str(log) if log else None, str(stdout_path),
+                                  str(stderr_path), argv, code)
+
+    if code is None:
+        return result("tool_failure", "Discover revalidation did not complete")
+    try:
+        envelope = _json_object(stdout.decode("utf-8"), "Discover revalidation result")
+        status = envelope.get("status")
+        if (envelope.get("result_schema_version") != "1.0"
+                or (code, status) not in {(0, "validated"), (11, "blocked"), (2, "input_error")}):
+            raise ValueError("Discover revalidation exit code and status disagree")
+        if status == "input_error":
+            return result("blocked", str(envelope.get("error") or "revalidation input rejected"))
+        receipt = _artifact(envelope.get("receipt_path"), output_root, "revalidation receipt")
+        log = _artifact(envelope.get("log_path"), output_root, "revalidation log")
+        record = _json_object(receipt.read_text(encoding="utf-8"), "revalidation receipt")
+        if (record.get("kind") != "core-revalidation" or record.get("schema_version") != "1.0"
+                or record.get("status") != status
+                or record.get("new_source_revision") != revision
+                or envelope.get("new_source_revision") != revision
+                or record.get("config_sha256") != config_sha
+                or envelope.get("config_sha256") != config_sha
+                or record.get("prior_report_sha256") != report_sha
+                or record.get("prior_source_revision") != envelope.get("prior_source_revision")
+                or record.get("frontend", {}).get("log_sha256") != _sha256(log)
+                or record.get("checkout_unchanged_during_run") is not True
+                or record.get("inputs_unchanged_during_run") is not True):
+            raise ValueError("Discover revalidation receipt differs from selected inputs")
+        if status == "validated" and (record.get("frontend", {}).get("exit_code") != 0
+                                      or record.get("frontend", {}).get("outcome") != "success"):
+            raise ValueError("Discover revalidation frontend did not pass")
+        return result(status, "frontend revalidation passed" if status == "validated"
+                      else "frontend revalidation blocked", receipt, log)
+    except (ValueError, OSError, TypeError, AttributeError, UnicodeDecodeError) as exc:
         return result("invalid_result", str(exc))

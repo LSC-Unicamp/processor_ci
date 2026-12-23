@@ -47,6 +47,9 @@ class WrapperHandoff:
     candidate_sha256: str | None
     state_dir: str
     steps: tuple[WrapperStep, ...]
+    required_suite: tuple[str, ...] = ()
+    completed_suite: tuple[str, ...] = ()
+    missing_suite: tuple[str, ...] = ()
 
     def as_dict(self) -> dict:
         data = asdict(self)
@@ -149,6 +152,9 @@ def run_wrapper_workflow(
     candidate_artifact: str | None = None
     candidate_sha256: str | None = None
     qualification = "none"
+    required_suite: tuple[str, ...] = ()
+    completed_suite: tuple[str, ...] = ()
+    missing_suite: tuple[str, ...] = ()
 
     def finish(status: str, reason: str) -> WrapperHandoff:
         return WrapperHandoff(
@@ -157,6 +163,8 @@ def run_wrapper_workflow(
             component_revision=component_revision, frontend=frontend, profile=profile,
             candidate_id=candidate_id, candidate_artifact=candidate_artifact,
             candidate_sha256=candidate_sha256, state_dir=str(state), steps=tuple(steps),
+            required_suite=required_suite, completed_suite=completed_suite,
+            missing_suite=missing_suite,
         )
 
     def call(operation: str, *args: str) -> dict | None:
@@ -195,6 +203,12 @@ def run_wrapper_workflow(
     if (project.get("source_revision") != source_revision
             or project.get("config_sha256") != config_sha256):
         return finish("failed", "Wrapper project pins differ from selected inputs")
+    source_hashes = project.get("source_hashes")
+    if (not isinstance(source_hashes, list) or not source_hashes
+            or not isinstance(source_hashes[0], list) or len(source_hashes[0]) != 2
+            or not isinstance(source_hashes[0][1], str)):
+        return finish("failed", "Wrapper project has no selected source digest")
+    selected_source_sha256 = source_hashes[0][1]
     if not isinstance(project.get("id"), str):
         return finish("failed", "Wrapper project has no record ID")
 
@@ -249,10 +263,34 @@ def run_wrapper_workflow(
     compiled = call("compile-wrapper", "--candidate-id", candidate_id)
     if compiled is None or compiled.get("status") != "compiled" or not isinstance(compiled.get("id"), str):
         return finish("failed", "Wrapper candidate did not compile")
+    if compiled.get("candidate_id") != candidate_id or compiled.get("profile") != profile:
+        return finish("failed", "Wrapper compile identity differs from selected candidate")
     qualification = "compiled_only"
     validated = call("validate-wrapper", "--compile-id", compiled["id"])
     if validated is None:
         return finish("failed", "Wrapper behavioral validation did not complete")
+    if (validated.get("candidate_id") != candidate_id
+            or validated.get("compile_id") != compiled["id"]
+            or validated.get("candidate_sha256") != candidate_sha256
+            or validated.get("source_sha256") != selected_source_sha256
+            or validated.get("profile") != profile):
+        return finish("failed", "Wrapper validation identity differs from compiled candidate")
+    suite_fields = ("required_suite", "completed_suite", "missing_suite")
+    suite_values = [validated.get(key) for key in suite_fields]
+    if any(not isinstance(value, list) or not all(isinstance(item, str) and item
+                                                  for item in value) or len(value) != len(set(value))
+           for value in suite_values):
+        return finish("failed", "Wrapper validation suite receipt is invalid")
+    required_suite, completed_suite, missing_suite = map(tuple, suite_values)
+    if (not required_suite or not set(completed_suite).issubset(required_suite)
+            or set(missing_suite) != set(required_suite) - set(completed_suite)):
+        return finish("failed", "Wrapper validation suite coverage is inconsistent")
+    if (validated.get("qualification_status") == "fully_qualified"
+            and validated.get("status") == "behavior_pass"
+            and validated.get("qualification") == "fully-qualified"
+            and not missing_suite):
+        qualification = "fully_qualified"
+        return finish("qualified", "required Wrapper suite passed for the exact candidate")
     if validated.get("status") == "unsupported":
         return finish("unsupported", str(validated.get("reason") or "no source-bound behavioral oracle"))
     if validated.get("status") != "behavior_pass":
@@ -260,4 +298,4 @@ def run_wrapper_workflow(
     if validated.get("qualification") != "fixed-fixture-behavior-only":
         return finish("failed", "Wrapper behavioral result has unexpected qualification")
     qualification = "fixed_fixture_behavior_only"
-    return finish("behavior_only", "fixed source-bound oracle passed; full Wrapper suite still required")
+    return finish("behavior_only", "fixed source-bound oracle passed; required Wrapper suite remains incomplete")

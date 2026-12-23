@@ -26,6 +26,7 @@ def test_wrapper_handoff_saves_every_step_and_never_claims_full_qualification(tm
     config = tmp_path / "core.json"
     config.write_text(json.dumps({"kind": "core-config"}))
     config_hash = hashlib.sha256(config.read_bytes()).hexdigest()
+    monkeypatch.setenv("FAKE_SOURCE_SHA256", hashlib.sha256((source / "source.sv").read_bytes()).hexdigest())
     fake = tmp_path / "wrapper_cli.py"
     fake.write_text('''
 import argparse, hashlib, json, os, pathlib, subprocess
@@ -41,6 +42,7 @@ row={"status":status,"id":ids.get(a.operation)}
 if a.operation=="inspect-project":
  row["source_revision"]=subprocess.check_output(["git","-C",a.source_root,"rev-parse","HEAD"],text=True).strip()
  row["config_sha256"]=hashlib.sha256(pathlib.Path(a.config).read_bytes()).hexdigest()
+ row["source_hashes"]=[["source.sv",hashlib.sha256((pathlib.Path(a.source_root)/"source.sv").read_bytes()).hexdigest()]]
 if a.operation=="detect-bus": row["profile"]="axi4lite-master32-single"
 if a.operation=="list-adapters": row["adapters"]=[{"adapter_id":"axi4lite-single-sv-v1"}]
 if a.operation=="render-wrapper":
@@ -49,8 +51,20 @@ if a.operation=="render-wrapper":
  path.write_text("module candidate(); endmodule\\n")
  row["artifact"]="artifacts/candidate.sv"
  row["sha256"]=hashlib.sha256(path.read_bytes()).hexdigest()
+if a.operation=="compile-wrapper":
+ row["candidate_id"]=ids["render-wrapper"]
+ row["profile"]="axi4lite-master32-single"
 if a.operation=="validate-wrapper":
  row["qualification"]="fixed-fixture-behavior-only" if status=="behavior_pass" else "none"
+ row["qualification_status"]="incomplete"
+ row["candidate_id"]=ids["render-wrapper"]
+ row["compile_id"]=ids["compile-wrapper"]
+ row["candidate_sha256"]=hashlib.sha256((pathlib.Path(a.state_dir)/"artifacts/candidate.sv").read_bytes()).hexdigest()
+ row["source_sha256"]=os.environ["FAKE_SOURCE_SHA256"]
+ row["profile"]="axi4lite-master32-single"
+ row["required_suite"]=["selected_source_and_binding_integrity", "generated_candidate_compilation", "candidate_route_protocol_behavior", "selected_core_execution_behavior"]
+ row["completed_suite"]=row["required_suite"][:2]
+ row["missing_suite"]=row["required_suite"][2:]
  row["reason"]="no fixed oracle" if status=="unsupported" else None
 print(json.dumps(row))
 ''')
@@ -71,3 +85,4 @@ print(json.dumps(row))
         assert all(Path(step.json_path).is_file() and Path(step.stdout_path).is_file()
                    and Path(step.stderr_path).is_file() for step in result.steps)
         assert result.as_dict()["steps"][-1]["operation"] == "validate-wrapper"
+        assert result.missing_suite == ("candidate_route_protocol_behavior", "selected_core_execution_behavior")

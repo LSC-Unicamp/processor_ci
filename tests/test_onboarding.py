@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from processorci.adapters.discover import DiscoveryResult
+from processorci.adapters.discover import DiscoveryResult, RevalidationResult
 from processorci.adapters.wrapper import WrapperHandoff
 from processorci.registry import CoreRegistry
 from processorci.workflow import onboard
@@ -63,15 +63,37 @@ def test_url_intake_saves_config_then_reuses_it_on_new_commit(tmp_path):
         wrapper_calls.append(kwargs)
         return WrapperHandoff(
             status="behavior_only", qualification="fixed_fixture_behavior_only",
-            reason="full suite remains", source_revision=first_sha,
+            reason="full suite remains", source_revision=kwargs["expected_source_revision"],
             config_sha256=kwargs["expected_config_sha256"],
             component_revision="b" * 40, frontend="verilator", profile="wishbone",
             candidate_id=None, candidate_artifact=None, candidate_sha256=None,
             state_dir=str(kwargs["output_root"]), steps=(),
         )
 
+    replay_calls = []
+
+    def fake_revalidate(**kwargs):
+        replay_calls.append(kwargs)
+        output = kwargs["output_root"]
+        output.mkdir(parents=True)
+        stdout, stderr = output / "stdout.log", output / "stderr.log"
+        receipt, log = output / "receipt.json", output / "frontend.log"
+        stdout.write_text("revalidated\n")
+        stderr.write_text("")
+        receipt.write_text("{}\n")
+        log.write_text("lint passed\n")
+        return RevalidationResult(
+            status="validated", reason="frontend revalidation passed",
+            source_revision=_git("rev-parse", "HEAD", cwd=kwargs["source_root"]),
+            config_sha256=hashlib.sha256(kwargs["config_path"].read_bytes()).hexdigest(),
+            prior_report_sha256=hashlib.sha256(kwargs["prior_report_path"].read_bytes()).hexdigest(),
+            receipt_path=str(receipt), log_path=str(log), stdout_path=str(stdout),
+            stderr_path=str(stderr), argv=("fake-revalidate",), return_code=0,
+        )
+
     options = dict(state_root=state, repository_root=tmp_path, allow_local=True,
                    discover_runner=fake_discover, wrapper_runner=fake_wrapper,
+                   revalidation_runner=fake_revalidate,
                    pins={"discover": "a" * 40, "wrapper": "b" * 40})
     first = onboard(remote.as_uri(), **options)
     assert first["status"] == "blocked"
@@ -92,8 +114,11 @@ def test_url_intake_saves_config_then_reuses_it_on_new_commit(tmp_path):
     assert second["status"] == "blocked"
     assert second["source_sha"] == second_sha
     assert len(calls) == 1
-    assert len(wrapper_calls) == 1
-    assert second["attempts"][1]["details"]["config_digest"] == first["config_digest"]
+    assert len(replay_calls) == 1
+    assert len(wrapper_calls) == 2
+    assert second["attempts"][1]["status"] == "passed"
+    assert second["config_digest"] == first["config_digest"]
+    assert second["summary"]["discover_validation_level"] == "frontend_revalidated"
     registry = CoreRegistry(state / "registry.json")
     entry = registry.get(first["core_key"])
     assert entry["observed_commit"] == second_sha
