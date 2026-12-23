@@ -1,4 +1,4 @@
-"""Source-pinned Tests inventory; execution belongs to a checked target."""
+"""Inventory only packages committed in the selected Tests revision."""
 
 from __future__ import annotations
 
@@ -30,13 +30,38 @@ class DirectedCase:
 
 
 @dataclass(frozen=True)
+class PublishedPackage:
+    family: str
+    case_id: str
+    isa: str
+    manifest_path: str
+    manifest_sha256: str
+    required_target_facts: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class SourceCase:
+    family: str
+    case_id: str
+    isa: str
+    source_path: str
+    source_sha256: str
+    status: str
+
+
+@dataclass(frozen=True)
 class TestSelection:
     status: str
     reason: str
     component_revision: str
     catalog_sha256: str
     march: str | None
+    march_provenance: str | None
+    march_evidence_sha256: str | None
     cases: tuple[DirectedCase, ...]
+    published_packages: tuple[PublishedPackage, ...]
+    source_cases: tuple[SourceCase, ...]
+    unconfigured_source_groups: tuple[str, ...]
     missing_packages: tuple[str, ...]
     missing_target_facts: tuple[str, ...]
 
@@ -58,16 +83,27 @@ def _revision(root: Path) -> str:
 def _require_clean_catalog(root: Path) -> None:
     result = subprocess.run(
         ["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all",
-         "--", "config.json", "tests"],
+         "--", "config.json", "tests", "examples/riscv-dv", "riscv_test_runner"],
         capture_output=True, text=True, check=False, timeout=10,
     )
     if result.returncode or result.stdout.strip():
         raise ValueError("Tests catalog or assets differ from selected Git revision")
 
 
-def _hash_regular(root: Path, relative: Path) -> str:
+def _tracked_paths(root: Path) -> set[str]:
+    result = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "-z"],
+        capture_output=True, check=False, timeout=20,
+    )
+    if result.returncode:
+        raise ValueError("Tests tracked asset inventory is unavailable")
+    return {path.decode("utf-8") for path in result.stdout.split(b"\0") if path}
+
+
+def _hash_regular(root: Path, relative: Path, tracked: set[str]) -> str:
     path = root / relative
-    if relative.is_absolute() or ".." in relative.parts or path.is_symlink() or not path.is_file():
+    if (relative.is_absolute() or ".." in relative.parts
+            or relative.as_posix() not in tracked or path.is_symlink() or not path.is_file()):
         raise ValueError(f"Tests asset is missing or unsafe: {relative}")
     if not path.resolve(strict=True).is_relative_to(root):
         raise ValueError(f"Tests asset escapes component: {relative}")
@@ -88,27 +124,39 @@ def _isa_tokens(march: str) -> tuple[int, set[str]]:
         tokens.update(("I", "M", "A", "F", "D", "Zicsr", "Zifencei"))
     extras = match.group(3).split("_")[1:] if match.group(3) else []
     tokens.update(token[0].upper() + token[1:].lower() for token in extras)
+    if "B" in tokens:
+        tokens.update(("Zba", "Zbb", "Zbs"))
+    if "V" in tokens:
+        tokens.update(("Zve64d", "Zvl128b"))
+    if "D" in tokens:
+        tokens.add("F")
+    if "F" in tokens:
+        tokens.add("Zicsr")
     return xlen, tokens
 
 
 def select_tests(
     *, component_root: Path, march: str | None,
+    march_provenance: str | None = None,
+    march_evidence_sha256: str | None = None,
     expected_component_revision: str | None = None,
     target_facts: dict[str, bool] | None = None,
 ) -> TestSelection:
-    """Inventory every matching legacy basic case and expose the catalog gap.
+    """Inventory selected committed basics and saved riscv-dv packages.
 
-    This pinned Tests revision has no ACT4/riscv-dv catalog or simulator target
-    API. Its serial runner executes only ``basic``. Thus even a complete basic
-    inventory is a partial selection, never a claim of a completed test run.
+    The branch has ACT4 and riscv-dv builders, but their generated ``build/``
+    packages are ignored by Git. Only checked-in assets are admitted here.
+    An explicit ISA assumption has to carry independently checked evidence.
+    The selected cases are an inventory; no target execution is claimed.
     """
     root = Path(component_root).resolve(strict=True)
     revision = _revision(root)
     if expected_component_revision is not None and revision != expected_component_revision:
         raise ValueError("Tests checkout differs from selected component pin")
     _require_clean_catalog(root)
+    tracked = _tracked_paths(root)
     catalog = Path("config.json")
-    catalog_sha = _hash_regular(root, catalog)
+    catalog_sha = _hash_regular(root, catalog, tracked)
     config = json.loads((root / catalog).read_text(encoding="utf-8"))
     directories = config.get("test_directories") if isinstance(config, dict) else None
     if not isinstance(directories, list) or not directories:
@@ -125,11 +173,26 @@ def select_tests(
         fact for fact in TARGET_FACTS if target_facts is None or target_facts.get(fact) is not True
     )
     if march is None:
+        if march_provenance is not None or march_evidence_sha256 is not None:
+            raise ValueError("ISA evidence has no selected march")
         return TestSelection(
-            "blocked", "checked ISA is unavailable", revision, catalog_sha, None,
-            (), MISSING_PACKAGES, missing_facts,
+            "blocked", "ISA selection is unavailable", revision, catalog_sha,
+            None, None, None, (), (), (), (), MISSING_PACKAGES, missing_facts,
         )
+    if (march_provenance not in {"source_backed_assumption", "checked_inspector"}
+            or not isinstance(march_evidence_sha256, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", march_evidence_sha256)):
+        raise ValueError("selected march needs checked provenance and evidence digest")
     xlen, extensions = _isa_tokens(march)
+    present_groups = {
+        match.group(1) for name in tracked
+        if (match := re.match(r"tests/(RV(?:32|64)[A-Za-z][A-Za-z0-9]*)/", name))
+    }
+    unconfigured = []
+    for name in sorted(present_groups - names.keys()):
+        match = re.fullmatch(r"RV(32|64)([A-Za-z][A-Za-z0-9]*)", name)
+        if match and int(match.group(1)) == xlen and match.group(2) in extensions:
+            unconfigured.append(name)
     cases: list[DirectedCase] = []
     for name, breakpoint in sorted(names.items()):
         if int(name[2:4]) != xlen or name[4:] not in extensions:
@@ -154,13 +217,52 @@ def select_tests(
             source_path = directory / "src" / assembly
             cases.append(DirectedCase(
                 f"{name}/basic/{Path(image).stem}",
-                memory_path.as_posix(), _hash_regular(root, memory_path),
-                reference_path.as_posix(), _hash_regular(root, reference_path),
-                source_path.as_posix(), _hash_regular(root, source_path), breakpoint,
+                memory_path.as_posix(), _hash_regular(root, memory_path, tracked),
+                reference_path.as_posix(), _hash_regular(root, reference_path, tracked),
+                source_path.as_posix(), _hash_regular(root, source_path, tracked), breakpoint,
             ))
+    published: list[PublishedPackage] = []
+    source_cases: list[SourceCase] = []
+    for name in sorted(tracked):
+        if re.fullmatch(r"tests/RV(?:32|64)I/advanced/src/scenarios/[^/]+\.S", name):
+            relative = Path(name)
+            digest = _hash_regular(root, relative, tracked)
+            header = (root / relative).open(encoding="utf-8").readline().strip()
+            source_isa = re.search(r"(?:^|; )ISA: (rv(?:32|64)[a-z0-9_]+)(?:;|$)", header)
+            if source_isa is None:
+                raise ValueError(f"Tests advanced source has no ISA header: {name}")
+            required_xlen, required_extensions = _isa_tokens(source_isa.group(1))
+            if required_xlen == xlen and required_extensions <= extensions:
+                source_cases.append(SourceCase(
+                    "directed_advanced", relative.stem, source_isa.group(1),
+                    name, digest, "requires_build",
+                ))
+        if not re.fullmatch(r"examples/riscv-dv/[^/]+/manifest\.json", name):
+            continue
+        relative = Path(name)
+        digest = _hash_regular(root, relative, tracked)
+        manifest = json.loads((root / relative).read_text(encoding="utf-8"))
+        if (not isinstance(manifest, dict)
+                or manifest.get("test_source") != "riscv-dv"
+                or not isinstance(manifest.get("test_id"), str)
+                or not isinstance(manifest.get("isa"), str)
+                or not isinstance(manifest.get("core_requirements"), dict)):
+            raise ValueError(f"Tests published package is malformed: {name}")
+        required_xlen, required_extensions = _isa_tokens(manifest["isa"])
+        if required_xlen != xlen or not required_extensions <= extensions:
+            continue
+        requirements = manifest["core_requirements"]
+        facts = tuple(sorted(key for key, value in requirements.items() if value is True
+                             or key == "reset_pc" and type(value) is int))
+        published.append(PublishedPackage(
+            "riscv_dv", manifest["test_id"], manifest["isa"],
+            name, digest, facts,
+        ))
     return TestSelection(
-        "partial" if cases else "blocked",
-        "legacy basic inventory only; ACT4/riscv-dv catalogs and execution target are unavailable"
-        if cases else "no ISA-matching basic cases in pinned Tests catalog",
-        revision, catalog_sha, march, tuple(cases), MISSING_PACKAGES, missing_facts,
+        "partial" if cases or published or source_cases else "blocked",
+        "committed directed and saved riscv-dv packages inventoried; ACT4 and full riscv-dv catalogs and execution target remain unavailable"
+        if cases or published or source_cases else "no ISA-matching committed package in pinned Tests catalog",
+        revision, catalog_sha, march, march_provenance, march_evidence_sha256,
+        tuple(cases), tuple(published), tuple(source_cases), tuple(unconfigured), MISSING_PACKAGES,
+        missing_facts,
     )
