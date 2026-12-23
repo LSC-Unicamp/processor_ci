@@ -447,7 +447,10 @@ def onboard(
                 perf_stdout = Path(perf.stdout_path).read_bytes() if perf.stdout_path else b""
                 perf_stderr = Path(perf.stderr_path).read_bytes() if perf.stderr_path else b""
                 store.record_stage(run_id, "perf", perf.status, perf_stdout, perf_stderr,
-                                   details=perf.as_dict() | {"admitted_config_sha256": config_sha})
+                                   details=perf.as_dict() | {
+                                       "admitted_config_sha256": config_sha,
+                                       "derived_config_sha256": stage_config.sha256,
+                                   })
                 if perf.plan_path:
                     store.record_artifact(run_id, "perf", perf.plan_path)
                 if selected_perf.exists():

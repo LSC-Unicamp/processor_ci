@@ -251,3 +251,18 @@ catalog bytes. The adapter invokes only the public bounded `plan` command,
 checks its returned input receipt and retains the argv, stdout, stderr and
 plan. Without a reviewed target selection, Perf remains blocked; no board or
 PDK is guessed and no synthesis starts.
+
+The public VexRiscv URL command was rerun against these gitlinks after the
+host's unrelated routing load released the memory needed by Wrapper. Run
+`500b4273694c4e20ba73f8904bc31f91` retained receipt is
+`/tmp/processorci-url-vex-integration3/state/runs/500b4273694c4e20ba73f8904bc31f91/receipt.json`
+at SHA-256 `28c793a3bda128051b19546411f775612ba87ad58b0adb1f0531687edfad79b8`.
+Discover passed and Wrapper remained `fully_qualified` for the exact source,
+config and candidate. Inspector is `deferred`. The source-backed ISA assumption
+`rv32im_zicsr` selected 57 hash-pinned directed basic cases, 27 advanced source
+cases that still require build and zero of the two saved riscv-dv manifests.
+The Tests stage is `blocked` because the branch lacks a complete committed
+ACT4/riscv-dv package catalog and checked execution target. Perf is `blocked`
+because no reviewed stage target was selected. Its derived source-revision
+config was retained separately; no Perf synthesis ran. The aggregate remains
+`blocked` with each missing capability and exact component pin in its receipt.
