@@ -51,8 +51,8 @@ records the actual frontend defines, and keeps the CFG-02 source set proposal
 separate. Its real public CLI run and ProcessorCI adapter repeat both return a
 validated config with SHA-256
 `1f2103078db821976b51b1920b1222e2da6b37143d31e71061f2c48cc6cb63de`.
-The correction is on `refactor/url-publication`, outside the pinned `main`
-gitlink; it has not been deployed into production onboarding.
+The correction entered Discover `main` at
+`82b0a7eb7cf3908a44de4fac792d0f42255108e1`.
 Discover follow-up `cc07a36` adds public unchanged-config revalidation and
 `e6ff62d` classifies malformed inputs as input errors. A real
 PicoRV32 replay from the pinned SHA above to disposable successor
@@ -73,13 +73,14 @@ receipt records both the upstream revision and vendored manifest digest.
 This temporary ownership should be replaced by the reviewed contracts `main`
 gitlink when a portable remote exists; the seven existing gitlinks remain
 mandatory.
-With the seven currently pinned `main` components, a public PicoRV32 URL run
+With the seven previously pinned `main` components, a public PicoRV32 URL run
 on 2026-12-23 passed source preflight and reached Discover. It then stopped at
 `candidate_limit` because the pinned Discover gitlink predates the isolated
 publication fix. Its retained run `1658a4fe78944a41af48a79f312b08ac` in
 `/tmp/processorci-vendor-url-check-20261223` records both contracts identities.
-The selected Discover and Wrapper URL branches need reviewed `main` updates
-and new gitlinks before their newer behavior becomes the production path.
+Discover and Wrapper `main` are now pinned at
+`82b0a7eb7cf3908a44de4fac792d0f42255108e1` and
+`418d772d13147cdb8ac28eb300db12a8a8dfcbeb`, respectively.
 
 An isolated VexRiscv integration run exposed a neutral-job handoff error:
 retaining Discover's config as `core.json` changed the filename away from its
@@ -102,9 +103,9 @@ reached `qualified`. All four selected Wrapper suite elements are complete for
 config digest `606bd738dfdf43c11a5b94308085596cbc5e88626089d1de6a1e8c96a7627a0b`
 and candidate digest `af1499bc47f9de177a48ba4a9c47745db7d82923ae5cee4152602a5838547a22`.
 ProcessorCI's overall run remains `blocked` at Inspector, Tests and Perf,
-which this slice has not integrated. These feature commits were supplied to a
-temporary component root; the production submodule gitlinks still point to
-older `main` revisions.
+which this slice has not integrated. This earlier run used a temporary
+component root; the same Discover and Wrapper commits are now on `main` and
+selected by the parent gitlinks.
 
 After a same-revision resource stop, generated RTL left in the isolated source
 checkout formerly prevented the next fetch. ProcessorCI now preserves that
@@ -121,7 +122,7 @@ argument. Each entry names an exact canonical GitHub URL, exact fetched commit,
 reviewed top, candidate bound, absolute tool-manifest path, and manifest SHA-256.
 For the checked VexRiscv run, the single entry has repository
 `https://github.com/SpinalHDL/VexRiscv`, revision
-`2130484fe93c04edc0f17a4991108fdef9db89b3`, top `VexRiscv`,
+`baf7dc82f855eddaf5b0a20a6802c526f127e38a`, top `VexRiscv`,
 `max_candidates=1`, and manifest SHA-256
 `a025e74f1a074753c3b4d9b252519566928e8ac672cb4c2db71f9dd5d089f2bd`.
 The manifest path is a host provisioned path to the reviewed offline Java,
@@ -134,13 +135,11 @@ to Wrapper so the generated RTL digest can be checked independently. Exact
 Wrapper qualification and generated-source revalidation remain separate
 requirements; this catalog alone supplies neither.
 
-Wrapper's pinned `main` workflow can compile selected candidate wrappers, but
-its `validate-wrapper` behavioral oracle only recognizes exact selected
-source and candidate hashes. A clean main-based Wrapper preparation branch,
-`refactor/url-validation-main-ready` at `7ad29d1`, carries only the reviewed
-URL changes. It reports exact candidate identity and required, completed and
-missing validation suites, and carries checked neutral Verilator defines and
-warning flags through port observation and candidate compilation.
+Wrapper's pinned `main` workflow compiles selected candidate wrappers and
+admits behavioral qualification only for exact source, config, report,
+candidate, and program evidence. It reports the required, completed, and
+missing suites and carries checked neutral Verilator defines and warning flags
+through port observation and candidate compilation.
 ProcessorCI's adapter checks the validation receipt's source, candidate,
 compile and profile identity and admits full qualification only with a
 complete suite. A direct pinned PicoRV32 handoff passed all nine public steps
@@ -148,13 +147,11 @@ and qualified one exact config, source revision, generated candidate and
 program: 50 Wishbone responses reconciled with 50 accepted events, with the
 checked instruction and masked data accesses. Its validation receipt is
 `/tmp/processorci-url-wrapper-behavior-check/state/processorci_steps/08-validate-wrapper.json`.
-The clean main-based branch passed three focused checks; its resource-gated
-real test skipped when available memory fell below the existing 12 GiB launch
-threshold. The earlier direct real run passed on the isolated feature branch.
-These were development checks using the local, unpinned contracts checkout.
-They are not production URL runs or evidence for arbitrary new GitHub cores.
-Those cores still need their own route protocol suite and selected execution
-target. Inspector's typed ISA
+The original direct PicoRV32 checks used a local, unpinned contracts checkout;
+the vendored contracts and selected main gitlinks need their own final URL run.
+These exact qualifications do not establish behavior for arbitrary GitHub
+cores, which need their own route protocol suite and selected execution target.
+Inspector's typed ISA
 handoff, all ISA-matching test selection, execution-target construction, Perf
 jobs and automatic push reconciliation are further integration work.
 
