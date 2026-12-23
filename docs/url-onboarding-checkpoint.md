@@ -81,6 +81,15 @@ publication fix. Its retained run `1658a4fe78944a41af48a79f312b08ac` in
 The selected Discover and Wrapper URL branches need reviewed `main` updates
 and new gitlinks before their newer behavior becomes the production path.
 
+An isolated VexRiscv integration run exposed a neutral-job handoff error:
+retaining Discover's config as `core.json` changed the filename away from its
+`config_key`, so Wrapper rejected it before inspection. ProcessorCI now keeps
+the admitted Discover filename alongside its byte digest. The subsequent run
+reached Wrapper rendering on the current VexRiscv source, but candidate
+compilation stopped at Wrapper's 12 GiB available-memory preflight while other
+host synthesis jobs were active. This is a resource stop, not behavioral
+qualification by the production submodule pins.
+
 For a generated source that needs offline host tools, the administrator may
 place `admin/generator-profiles.json` under the selected state root. This is a
 deployment input, not a field in a core repository or a second user command

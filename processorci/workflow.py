@@ -266,7 +266,8 @@ def onboard(
             if not discover.config_path or not discover.config_sha256 or not discover.report_path or not discover.report_sha256:
                 raise ValueError("validated Discover result has incomplete artifact identity")
             artifact_root = state / "configs" / revision.core_key / discover.config_sha256
-            config = _save_artifact(discover.config_path, artifact_root / "core.json",
+            config = _save_artifact(discover.config_path,
+                                    artifact_root / Path(discover.config_path).name,
                                     discover.config_sha256)
             report = _save_artifact(discover.report_path, artifact_root / "discover-report.json",
                                     discover.report_sha256)
