@@ -481,7 +481,8 @@ def onboard(
                             if evidence:
                                 store.record_artifact(run_id, "perf", evidence)
                         for path, _ in execution.artifacts:
-                            store.record_artifact(run_id, "perf", path)
+                            if Path(path).stat().st_size <= 64 * 1024 * 1024:
+                                store.record_artifact(run_id, "perf", path)
                     else:
                         store.record_stage(run_id, f"perf_{target.stage}", "blocked", details=row)
                     perf_rows.append(row)
