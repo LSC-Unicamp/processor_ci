@@ -90,6 +90,22 @@ compilation stopped at Wrapper's 12 GiB available-memory preflight while other
 host synthesis jobs were active. This is a resource stop, not behavioral
 qualification by the production submodule pins.
 
+A fresh isolated URL run then used the exact feature commits Discover
+`82b0a7eb7cf3908a44de4fac792d0f42255108e1` and Wrapper
+`418d772d13147cdb8ac28eb300db12a8a8dfcbeb`, with the administrator's
+digest-pinned offline Vex generator profile. Its retained receipt is
+`/tmp/processorci-url-vex-integration3/state/runs/fc903f8a3caf4de4b4500fb66512b6cc/receipt.json`
+at SHA-256 `a3a5dee3c6396b0aac2da20266337b2067e790f524fdebf3ccdaf88a7c1af65d`.
+The URL fetch selected VexRiscv `baf7dc82f855eddaf5b0a20a6802c526f127e38a`;
+Discover linted its freshly generated RTL, and Wrapper's nine public steps
+reached `qualified`. All four selected Wrapper suite elements are complete for
+config digest `606bd738dfdf43c11a5b94308085596cbc5e88626089d1de6a1e8c96a7627a0b`
+and candidate digest `af1499bc47f9de177a48ba4a9c47745db7d82923ae5cee4152602a5838547a22`.
+ProcessorCI's overall run remains `blocked` at Inspector, Tests and Perf,
+which this slice has not integrated. These feature commits were supplied to a
+temporary component root; the production submodule gitlinks still point to
+older `main` revisions.
+
 For a generated source that needs offline host tools, the administrator may
 place `admin/generator-profiles.json` under the selected state root. This is a
 deployment input, not a field in a core repository or a second user command
