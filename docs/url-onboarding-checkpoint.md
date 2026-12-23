@@ -51,7 +51,8 @@ validated config with SHA-256
 `1f2103078db821976b51b1920b1222e2da6b37143d31e71061f2c48cc6cb63de`.
 The correction is on `refactor/url-publication`, outside the pinned `main`
 gitlink; it has not been deployed into production onboarding.
-Discover follow-up `cc07a36` adds public unchanged-config revalidation. A real
+Discover follow-up `cc07a36` adds public unchanged-config revalidation and
+`e6ff62d` classifies malformed inputs as input errors. A real
 PicoRV32 replay from the pinned SHA above to disposable successor
 `8276b5347aa95960145c8949ed3c58eaf40a0c2e` passed; ProcessorCI's adapter
 independently accepted its output. This covers one plain CAPI Verilog/SV lint
@@ -67,20 +68,25 @@ ambient Python install.
 
 Wrapper's pinned `main` workflow can compile selected candidate wrappers, but
 its `validate-wrapper` behavioral oracle only recognizes exact selected
-source and candidate hashes. Isolated Wrapper branch `refactor/url-validation`
-at `a4b8412` reports the exact candidate identity and the required, completed
-and missing validation suite. It also carries checked neutral Verilator defines
-and warning flags through port observation and candidate compilation.
+source and candidate hashes. A clean main-based Wrapper preparation branch,
+`refactor/url-validation-main-ready` at `7ad29d1`, carries only the reviewed
+URL changes. It reports exact candidate identity and required, completed and
+missing validation suites, and carries checked neutral Verilator defines and
+warning flags through port observation and candidate compilation.
 ProcessorCI's adapter checks the validation receipt's source, candidate,
 compile and profile identity and admits full qualification only with a
-complete suite. A direct pinned PicoRV32 handoff now passes the first eight
-public steps through compilation; `validate-wrapper` returns `unsupported` with
-`candidate_route_protocol_behavior` and `selected_core_execution_behavior`
-missing. That was a development smoke using the local, unpinned contracts
-checkout and isolated component branches. It is not a production URL run.
-Arbitrary new GitHub revisions also lack a route protocol suite and selected
-core execution target. The URL path must preserve these unsupported results
-rather than call such a wrapper qualified. Inspector's typed ISA
+complete suite. A direct pinned PicoRV32 handoff passed all nine public steps
+and qualified one exact config, source revision, generated candidate and
+program: 50 Wishbone responses reconciled with 50 accepted events, with the
+checked instruction and masked data accesses. Its validation receipt is
+`/tmp/processorci-url-wrapper-behavior-check/state/processorci_steps/08-validate-wrapper.json`.
+The clean main-based branch passed three focused checks; its resource-gated
+real test skipped when available memory fell below the existing 12 GiB launch
+threshold. The earlier direct real run passed on the isolated feature branch.
+These were development checks using the local, unpinned contracts checkout.
+They are not production URL runs or evidence for arbitrary new GitHub cores.
+Those cores still need their own route protocol suite and selected execution
+target. Inspector's typed ISA
 handoff, all ISA-matching test selection, execution-target construction, Perf
 jobs and automatic push reconciliation are further integration work.
 

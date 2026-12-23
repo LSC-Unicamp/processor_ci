@@ -289,6 +289,14 @@ def run_wrapper_workflow(
             and validated.get("status") == "behavior_pass"
             and validated.get("qualification") == "fully-qualified"
             and not missing_suite):
+        scope = validated.get("qualification_scope")
+        if (not isinstance(scope, dict) or
+                scope.get("config_sha256") != config_sha256 or
+                scope.get("source_revision") != source_revision or
+                scope.get("source_sha256") != selected_source_sha256 or
+                scope.get("candidate_sha256") != candidate_sha256 or
+                scope.get("profile") != profile):
+            return finish("failed", "Wrapper qualification scope differs from selected job")
         qualification = "fully_qualified"
         return finish("qualified", "required Wrapper suite passed for the exact candidate")
     if validated.get("status") == "unsupported":
