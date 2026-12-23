@@ -14,6 +14,9 @@ from typing import Any, Callable
 from processorci.adapters.discover import (
     DiscoveryResult, RevalidationResult, revalidate_discover, run_discover,
 )
+from processorci.adapters.inspector import inspect_isa
+from processorci.adapters.perf import inspect_perf_readiness
+from processorci.adapters.tests import select_tests
 from processorci.adapters.wrapper import WrapperHandoff, run_wrapper_workflow
 from processorci.contracts import vendored_contracts
 from processorci.generator_profiles import select_generator_profile
@@ -400,11 +403,43 @@ def onboard(
                 **({"discover_report_path": report} if generated else {}),
             )
             _record_wrapper(store, run_id, wrapper_result)
-            reason = ("Inspector, Tests and Perf execution is not integrated"
-                      if wrapper_result.status == "qualified" else
-                      f"Wrapper {wrapper_result.status}: {wrapper_result.reason}")
-            terminal = "failed" if wrapper_result.status == "failed" else "blocked"
-        _blocked_downstream(store, run_id, reason, ("inspector", "tests", "perf"))
+            if wrapper_result.status == "qualified":
+                if not wrapper_result.candidate_artifact or not wrapper_result.candidate_sha256:
+                    raise ValueError("qualified Wrapper has no selected candidate artifact")
+                inspector = inspect_isa(
+                    config_path=config, source_root=revision.checkout,
+                    wrapper_path=Path(wrapper_result.candidate_artifact),
+                    component_root=Path(repository_root) / "components" / "inspector",
+                    expected_source_revision=revision.sha,
+                    expected_config_sha256=config_sha,
+                    expected_wrapper_sha256=wrapper_result.candidate_sha256,
+                    expected_component_revision=selected_pins["inspector"],
+                )
+                store.record_stage(run_id, "inspector",
+                                   "passed" if inspector.status == "checked" else "unsupported",
+                                   details=inspector.as_dict())
+                selection = select_tests(
+                    component_root=Path(repository_root) / "components" / "tests",
+                    march=inspector.isa if inspector.status == "checked" else None,
+                    expected_component_revision=selected_pins["tests"],
+                )
+                store.record_stage(run_id, "tests", "blocked", details=selection.as_dict())
+                perf = inspect_perf_readiness(
+                    config_path=config,
+                    component_root=Path(repository_root) / "components" / "perf",
+                    expected_config_sha256=config_sha,
+                    expected_component_revision=selected_pins["perf"],
+                )
+                store.record_stage(run_id, "perf", perf.status, details=perf.as_dict())
+                reason = (f"Inspector: {inspector.reason}; Tests: {selection.reason}; "
+                          f"Perf: {perf.reason}")
+                terminal = "blocked"
+            else:
+                reason = f"Wrapper {wrapper_result.status}: {wrapper_result.reason}"
+                terminal = "failed" if wrapper_result.status == "failed" else "blocked"
+                _blocked_downstream(store, run_id, reason, ("inspector", "tests", "perf"))
+        if frontend is None:
+            _blocked_downstream(store, run_id, reason, ("inspector", "tests", "perf"))
         final = store.finish_run(run_id, terminal, summary={
             "reason": reason, "config_path": str(config), "discover_report_path": str(report),
             "discover_validation_level": discovery_level,

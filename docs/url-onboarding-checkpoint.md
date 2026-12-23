@@ -186,3 +186,30 @@ Their later local branches cannot be treated as `main` submodule revisions.
 Those capabilities need to reach reviewed component `main` commits before
 ProcessorCI can wire the full default workflow under the requested pinning
 policy.
+
+## Pinned downstream handoff preflight
+
+ProcessorCI now records separate, source-pinned Inspector, Tests and Perf
+handoffs after a fully qualified Wrapper result. Inspector's selected `main`
+still emits `isa: Undetected` and has no checked-ISA command; none of its
+available remote branches supplies one. The adapter checks the source,
+config, generated wrapper and Inspector gitlink and returns `unsupported`
+without guessing an ISA. Tests' selected `main` can inventory hash-pinned
+directed basic files (43 cases for `rv32i`), but cannot select ISA-matching
+cases without a checked ISA, and lacks complete ACT4/riscv-dv catalogs and a
+general execution-target API. The newer Tests integration branch has useful
+commands but its complete handoff work is not committed or pinned to `main`.
+Perf requires a reviewed stage/target profile beyond the neutral core config;
+its selected `main` has no neutral selected-job receipt interface. The adapter
+records the missing profile and refuses to present a legacy command as a
+selected Perf result. No frozen checklist or component gitlink changed.
+
+The real URL rerun after these handoffs used VexRiscv source
+`baf7dc82f855eddaf5b0a20a6802c526f127e38a` and the same admitted config
+and candidate digests. Its run `434c8c53f0ee4151aef8bfe1af35eef2` retained
+receipt is `/tmp/processorci-url-vex-integration3/state/runs/434c8c53f0ee4151aef8bfe1af35eef2/receipt.json`
+at SHA-256 `52c30308b086f68815b5e9271eb29ab0967df7141b3f3f3fac617c56f18a353f`.
+Discover and Wrapper passed; Wrapper remained `fully_qualified`. Inspector is
+`unsupported`, Tests is `blocked` with missing ISA, package and target facts,
+and Perf is `blocked` for its missing selected profile. The aggregate result
+remains `blocked`, with each boundary visible in its own stage receipt.
