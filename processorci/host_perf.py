@@ -21,6 +21,7 @@ _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_$]*\Z")
 _VERILOG = {".v", ".sv"}
 _BUILTIN = (
     ("fpga_metrics", "colorlight-i9-ecp5", "profiles/fpga_metrics/picorv32_ecp5_45f.json"),
+    ("fpga_metrics", "nexys4-vivado", "profiles/fpga_metrics/picorv32_vivado_nexys4_ooc.json"),
     ("asic", "asap7-orfs", "profiles/asic/picorv32_asap7.json"),
 )
 
@@ -93,6 +94,17 @@ def _platform_rows(state: Path, perf_root: Path) -> list[tuple[str, str, Path]]:
     return rows
 
 
+def _vivado_binary() -> Path | None:
+    candidates = [Path(path) for path in (shutil.which("vivado"),) if path]
+    candidates.extend(sorted(Path("/opt/Xilinx/Vivado").glob("*/bin/vivado"), reverse=True))
+    candidates.extend(sorted(Path("/run/media").glob("*/*/opt/Xilinx/Vivado/*/bin/vivado"),
+                             reverse=True))
+    for path in candidates:
+        if path.is_file() and path.stat().st_mode & 0o111:
+            return path.resolve(strict=True)
+    return None
+
+
 def _available(profile: dict) -> str | None:
     backend = profile.get("backend")
     if backend == "yosys":
@@ -113,26 +125,46 @@ def _available(profile: dict) -> str | None:
         if profile.get("platform") != "asap7":
             return "no command builder for this ASIC platform"
         return None
+    if backend == "vivado":
+        tool = _vivado_binary()
+        if tool is None:
+            return "Vivado is unavailable"
+        version = subprocess.run([str(tool), "-version"], capture_output=True,
+                                 text=True, check=False, timeout=15)
+        if version.returncode or f"vivado v{profile['frontend']['version']}" not in version.stdout:
+            return "Vivado version differs from target profile"
+        return None
     return "no command builder for this backend"
 
 
-def _fpga_command(perf: Path, source: Path, job: dict, constraint: Path) -> tuple[list[str], dict[str, str], list[str]]:
+def _fpga_command(perf: Path, source: Path, job: dict, constraint: Path,
+                  profile: dict) -> tuple[list[str], dict[str, str], list[str]]:
     files = [str(source / name) for name in job["rtl_files"]]
-    argv = [str(Path(sys.executable).resolve(strict=True)), str(perf / "main.py"), "--flow", "fpga", "--technology",
-            "colorlight_i9", "--top", job["top"], "--files", *files,
-            "--fpga-frontend", "yosys", "--no-bitstream", "--constraint",
-            str(constraint), "--reports", "--report-path", "reports",
-            "--nextpnr-timeout", "600", "--omit-pnr-json"]
+    platform, backend = profile["platform"], profile["backend"]
+    argv = [str(Path(sys.executable).resolve(strict=True)), str(perf / "main.py"),
+            "--flow", "fpga", "--technology", platform,
+            "--top", job["top"], "--files", *files,
+            "--no-bitstream", "--constraint", str(constraint),
+            "--reports", "--report-path", "reports"]
+    if backend == "yosys":
+        argv.extend(["--fpga-frontend", "yosys", "--nextpnr-timeout", "600",
+                     "--omit-pnr-json"])
     defines = job.get("tool_options", {}).get("defines", [])
     if defines:
         argv.extend(["--defines", *defines])
     if job.get("include_dirs"):
         argv.extend(["--include-dirs", *(str(source / x) for x in job["include_dirs"])])
-    env = {"PATH": "/opt/oss-cad-suite/bin:/usr/bin:/bin",
-           "YOSYS_EXE": "/opt/oss-cad-suite/bin/yosys",
-           "NEXTPNR_ECP5_EXE": "/opt/oss-cad-suite/bin/nextpnr-ecp5",
-           "PYTHONPATH": str(perf), "HOME": str(Path.home())}
-    return argv, env, ["reports/colorlight_i9_report.csv"]
+    env = {"PYTHONPATH": str(perf), "HOME": str(Path.home())}
+    if backend == "yosys":
+        env.update({"PATH": "/opt/oss-cad-suite/bin:/usr/bin:/bin",
+                    "YOSYS_EXE": "/opt/oss-cad-suite/bin/yosys",
+                    "NEXTPNR_ECP5_EXE": "/opt/oss-cad-suite/bin/nextpnr-ecp5"})
+    else:
+        tool = _vivado_binary()
+        if tool is None:
+            raise ValueError("selected Vivado disappeared")
+        env["PATH"] = f"{tool.parent}:/usr/bin:/bin"
+    return argv, env, [f"reports/{platform}_report.csv"]
 
 
 def _asic_command(perf: Path, source: Path, job: dict) -> tuple[list[str], dict[str, str], list[str]]:
@@ -235,7 +267,7 @@ def discover_host_perf_targets(
                 or _sha(constraint) != constraint_asset["sha256"]):
             raise ValueError("host Perf target constraint changed")
         if stage == "fpga_metrics":
-            argv, environment, expected = _fpga_command(perf, source, job, constraint)
+            argv, environment, expected = _fpga_command(perf, source, job, constraint, profile)
             tool_path = str(Path(sys.executable).resolve(strict=True))
         else:
             argv, environment, expected = _asic_command(perf, source, job)
