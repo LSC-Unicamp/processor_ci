@@ -20,6 +20,7 @@ from processorci.adapters.tests import select_tests
 from processorci.adapters.wrapper import WrapperHandoff, run_wrapper_workflow
 from processorci.contracts import vendored_contracts
 from processorci.generator_profiles import select_generator_profile
+from processorci.host_perf import discover_host_perf_targets
 from processorci.perf_targets import REQUIRED_STAGES, select_perf_targets
 from processorci.registry import CoreRegistry
 from processorci.repository import (
@@ -433,11 +434,24 @@ def onboard(
                     state, revision.core_key, config, config_sha, revision.sha,
                 )
                 store.record_artifact(run_id, "perf", stage_config.path)
-                target_set = select_perf_targets(state, revision.core_key)
-                if target_set.catalog_path:
-                    store.record_artifact(run_id, "perf", target_set.catalog_path)
+                host_targets = discover_host_perf_targets(
+                    state_root=state, run_id=run_id, core_key=revision.core_key,
+                    config_path=config, stage_config_path=stage_config.path,
+                    source_root=revision.checkout, discover_report_path=report,
+                    perf_root=Path(repository_root) / "components" / "perf",
+                    repository_url=revision.url, source_revision=revision.sha,
+                    config_sha256=config_sha, perf_revision=selected_pins["perf"],
+                )
+                manual_targets = select_perf_targets(state, revision.core_key)
+                targets = (*host_targets.selected.targets, *manual_targets.targets)
+                identities = [(item.stage, item.target_id) for item in targets]
+                if len(identities) != len(set(identities)):
+                    raise ValueError("Perf host and manual target selections overlap")
+                store.record_artifact(run_id, "perf", host_targets.selected.catalog_path)
+                if manual_targets.catalog_path:
+                    store.record_artifact(run_id, "perf", manual_targets.catalog_path)
                 perf_rows = []
-                for target in target_set.targets:
+                for target in targets:
                     perf = inspect_perf_readiness(
                         config_path=config,
                         source_root=revision.checkout,
@@ -496,7 +510,9 @@ def onboard(
                     })
                 store.record_stage(run_id, "perf", "blocked", details={
                     "reason": "Tests target and any missing Perf stages remain unqualified",
-                    "target_inventory_sha256": target_set.catalog_sha256,
+                    "target_inventory_sha256": host_targets.selected.catalog_sha256,
+                    "manual_inventory_sha256": manual_targets.catalog_sha256,
+                    "unavailable_host_targets": list(host_targets.unavailable),
                     "targets": perf_rows, "missing_stages": list(missing_stages),
                 })
                 reason = (f"Tests: {selection.reason}; Perf: "
