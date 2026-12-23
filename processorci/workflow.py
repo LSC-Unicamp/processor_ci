@@ -484,6 +484,8 @@ def onboard(
                                          f"{target.stage}-{target.target_id}-execution"),
                             extra_python_paths=(contracts.root,),
                         )
+                        row["status"] = execution.status
+                        row["reason"] = execution.reason
                         row["execution"] = execution.as_dict()
                         store.record_stage(
                             run_id, f"perf_{target.stage}", execution.status,
@@ -508,8 +510,15 @@ def onboard(
                         "component_revision": selected_pins["perf"],
                         "derived_config_sha256": stage_config.sha256,
                     })
-                store.record_stage(run_id, "perf", "blocked", details={
-                    "reason": "Tests target and any missing Perf stages remain unqualified",
+                required_rows = [row for row in perf_rows if row["stage"] in REQUIRED_STAGES]
+                statuses = [row.get("execution", {}).get("status", "blocked")
+                            for row in required_rows]
+                perf_status = ("failed" if any(value == "failed" for value in statuses) else
+                               "blocked" if missing_stages else
+                               "passed" if statuses and all(value == "measured" for value in statuses) else
+                               "partial")
+                store.record_stage(run_id, "perf", perf_status, details={
+                    "reason": "automatic host target results",
                     "target_inventory_sha256": host_targets.selected.catalog_sha256,
                     "manual_inventory_sha256": manual_targets.catalog_sha256,
                     "unavailable_host_targets": list(host_targets.unavailable),
@@ -517,9 +526,9 @@ def onboard(
                 })
                 reason = (f"Tests: {selection.reason}; Perf: "
                           f"{len(perf_rows)} selected targets, "
-                          f"missing {', '.join(missing_stages) or 'no required stage'}; "
-                          "selected jobs were executed when planning succeeded")
-                terminal = "blocked"
+                          f"status {perf_status}, "
+                          f"missing {', '.join(missing_stages) or 'no required stage'}")
+                terminal = "failed" if perf_status == "failed" else "blocked"
             else:
                 reason = f"Wrapper {wrapper_result.status}: {wrapper_result.reason}"
                 terminal = "failed" if wrapper_result.status == "failed" else "blocked"

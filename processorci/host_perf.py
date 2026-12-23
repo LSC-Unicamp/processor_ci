@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 from processorci.vendor.configuration_contracts.processor_ci_configuration_contracts import (
-    load_core, resolve_job,
+    ContractError, load_core, resolve_job,
 )
 from processorci.perf_targets import PerfTarget, PerfTargetSet, STAGES
 
@@ -105,10 +105,20 @@ def _vivado_binary() -> Path | None:
     return None
 
 
+def _yosys_version() -> str | None:
+    tool = Path("/opt/oss-cad-suite/bin/yosys")
+    if not tool.is_file():
+        return None
+    result = subprocess.run([str(tool), "-V"], capture_output=True, text=True,
+                            check=False, timeout=15)
+    match = re.search(r"\bYosys\s+([^\s]+)", result.stdout)
+    return match.group(1) if result.returncode == 0 and match else None
+
+
 def _available(profile: dict) -> str | None:
     backend = profile.get("backend")
     if backend == "yosys":
-        if not (Path("/opt/oss-cad-suite/bin/yosys").is_file()
+        if not (_yosys_version()
                 and Path("/opt/oss-cad-suite/bin/nextpnr-ecp5").is_file()):
             return "Yosys or nextpnr-ecp5 is unavailable"
         if profile.get("platform") != "colorlight_i9":
@@ -234,18 +244,26 @@ def discover_host_perf_targets(
             continue
         profile = dict(profile)
         profile["target_id"] = target_id
+        if profile["backend"] == "yosys":
+            profile["frontend"] = dict(profile["frontend"])
+            profile["frontend"]["version"] = _yosys_version()
         profile["execution_limits"] = dict(profile["execution_limits"])
         if stage == "fpga_metrics":
             profile["execution_limits"]["wall_seconds"] = max(
                 900, profile["execution_limits"]["wall_seconds"])
         derived_profile = output / f"{stage}-{target_id}-profile.json"
         _write_once(derived_profile, profile)
-        job = resolve_job(core, stage=stage, source_revision=source_revision,
-                          source_root=source, catalog=None,
-                          defaults=profile["execution_defaults"],
-                          request={"frontend": profile["frontend"]["name"],
-                                   "frontend_version": profile["frontend"]["version"]},
-                          consumer="perf").raw
+        try:
+            job = resolve_job(core, stage=stage, source_revision=source_revision,
+                              source_root=source, catalog=None,
+                              defaults=profile["execution_defaults"],
+                              request={"frontend": profile["frontend"]["name"],
+                                       "frontend_version": profile["frontend"]["version"]},
+                              consumer="perf").raw
+        except ContractError as exc:
+            unavailable.append({"stage": stage, "target_id": target_id,
+                                "reason": f"neutral stage is unavailable: {exc.code}"})
+            continue
         rtl = job["rtl_files"]
         if (job.get("design", {}).get("verilog_params")
                 or job.get("tool_options", {}).get("flags")):

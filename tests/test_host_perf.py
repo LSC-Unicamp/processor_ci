@@ -32,6 +32,7 @@ def test_all_available_profiles_select_only_declared_clock(tmp_path, monkeypatch
         ("fpga_metrics", "board-b", profile_path),
     ])
     monkeypatch.setattr(host_perf, "_available", lambda _: None)
+    monkeypatch.setattr(host_perf, "_yosys_version", lambda: "fixture-checked")
     config = {"kind": "core-config", "schema_version": "1.1.0", "config_key": "core",
               "name": "core", "folder": "source", "repository": "https://example.org/core",
               "source_revision": "a" * 40,
@@ -52,6 +53,7 @@ def test_all_available_profiles_select_only_declared_clock(tmp_path, monkeypatch
         entry = catalog["selections"][f"fpga_metrics:{row.target_id}"]
         assert entry["source_root"] == str(source)
         assert str(source / "core.v") in entry["argv"]
+        assert json.loads(Path(entry["target_profile"]).read_text())["frontend"]["version"] == "fixture-checked"
     (source / "core.v").write_text("module core(input wire reset); endmodule\n")
     no_clock = host_perf.discover_host_perf_targets(
         state_root=tmp_path, run_id="different-run", core_key="example/core",
