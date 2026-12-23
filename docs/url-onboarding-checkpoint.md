@@ -106,6 +106,14 @@ which this slice has not integrated. These feature commits were supplied to a
 temporary component root; the production submodule gitlinks still point to
 older `main` revisions.
 
+After a same-revision resource stop, generated RTL left in the isolated source
+checkout formerly prevented the next fetch. ProcessorCI now preserves that
+checkout and prepares a fresh one for the retry. It reruns Discover only for
+the same generated source revision, checks the new config digest and generated
+output, lineage, and tool pins against the admitted run, then resumes Wrapper.
+A focused retry and output-drift rejection passed. New upstream commits still
+need their own reviewed generated-source revalidation path.
+
 For a generated source that needs offline host tools, the administrator may
 place `admin/generator-profiles.json` under the selected state root. This is a
 deployment input, not a field in a core repository or a second user command
