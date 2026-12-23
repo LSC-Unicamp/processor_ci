@@ -14,7 +14,6 @@ from typing import Any, Callable
 from processorci.adapters.discover import (
     DiscoveryResult, RevalidationResult, revalidate_discover, run_discover,
 )
-from processorci.adapters.inspector import inspect_isa
 from processorci.adapters.perf import inspect_perf_readiness
 from processorci.adapters.tests import select_tests
 from processorci.adapters.wrapper import WrapperHandoff, run_wrapper_workflow
@@ -25,6 +24,8 @@ from processorci.repository import (
     RepositoryRevision, canonical_repository_url, fetch_repository,
 )
 from processorci.results import RunStore
+from processorci.stage_configs import publish_perf_stage_config
+from processorci.test_profiles import select_test_isa_profile
 
 
 _COMPONENTS = (
@@ -404,35 +405,54 @@ def onboard(
             )
             _record_wrapper(store, run_id, wrapper_result)
             if wrapper_result.status == "qualified":
-                if not wrapper_result.candidate_artifact or not wrapper_result.candidate_sha256:
-                    raise ValueError("qualified Wrapper has no selected candidate artifact")
-                inspector = inspect_isa(
-                    config_path=config, source_root=revision.checkout,
-                    wrapper_path=Path(wrapper_result.candidate_artifact),
-                    component_root=Path(repository_root) / "components" / "inspector",
-                    expected_source_revision=revision.sha,
-                    expected_config_sha256=config_sha,
-                    expected_wrapper_sha256=wrapper_result.candidate_sha256,
-                    expected_component_revision=selected_pins["inspector"],
+                store.record_stage(run_id, "inspector", "deferred", details={
+                    "reason": "Inspector is outside the selected integration scope",
+                    "component_revision": selected_pins["inspector"],
+                })
+                isa_profile = select_test_isa_profile(
+                    state, revision.url, revision.sha, config_sha, revision.checkout,
                 )
-                store.record_stage(run_id, "inspector",
-                                   "passed" if inspector.status == "checked" else "unsupported",
-                                   details=inspector.as_dict())
+                if isa_profile is not None:
+                    store.record_artifact(run_id, "tests", state / "admin" / "test-isa-profiles.json")
+                    store.record_artifact(run_id, "tests", revision.checkout / isa_profile.evidence_path)
                 selection = select_tests(
                     component_root=Path(repository_root) / "components" / "tests",
-                    march=inspector.isa if inspector.status == "checked" else None,
+                    march=isa_profile.march if isa_profile else None,
+                    march_provenance=isa_profile.provenance if isa_profile else None,
+                    march_evidence_sha256=isa_profile.evidence_sha256 if isa_profile else None,
                     expected_component_revision=selected_pins["tests"],
                 )
-                store.record_stage(run_id, "tests", "blocked", details=selection.as_dict())
+                store.bind_packages(run_id, {"tests_catalog": selection.catalog_sha256})
+                store.record_stage(run_id, "tests", "blocked", details=
+                                   selection.as_dict() | {"isa_profile":
+                                   isa_profile.as_dict() if isa_profile else None})
+                stage_config = publish_perf_stage_config(
+                    state, revision.core_key, config, config_sha, revision.sha,
+                )
+                store.record_artifact(run_id, "perf", stage_config.path)
+                selected_perf = state / "admin" / "perf-selections" / f"{revision.core_key}.json"
                 perf = inspect_perf_readiness(
                     config_path=config,
+                    source_root=revision.checkout,
                     component_root=Path(repository_root) / "components" / "perf",
                     expected_config_sha256=config_sha,
+                    expected_source_revision=revision.sha,
                     expected_component_revision=selected_pins["perf"],
+                    expected_repository_url=revision.url,
+                    selection_path=selected_perf if selected_perf.exists() or selected_perf.is_symlink() else None,
+                    stage_config_path=stage_config.path,
+                    output_root=state / "work" / run_id / "perf",
+                    extra_python_paths=(contracts.root,),
                 )
-                store.record_stage(run_id, "perf", perf.status, details=perf.as_dict())
-                reason = (f"Inspector: {inspector.reason}; Tests: {selection.reason}; "
-                          f"Perf: {perf.reason}")
+                perf_stdout = Path(perf.stdout_path).read_bytes() if perf.stdout_path else b""
+                perf_stderr = Path(perf.stderr_path).read_bytes() if perf.stderr_path else b""
+                store.record_stage(run_id, "perf", perf.status, perf_stdout, perf_stderr,
+                                   details=perf.as_dict() | {"admitted_config_sha256": config_sha})
+                if perf.plan_path:
+                    store.record_artifact(run_id, "perf", perf.plan_path)
+                if selected_perf.exists():
+                    store.record_artifact(run_id, "perf", selected_perf)
+                reason = f"Tests: {selection.reason}; Perf: {perf.reason}"
                 terminal = "blocked"
             else:
                 reason = f"Wrapper {wrapper_result.status}: {wrapper_result.reason}"

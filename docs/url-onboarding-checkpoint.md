@@ -178,7 +178,8 @@ Inspector's typed ISA
 handoff, all ISA-matching test selection, execution-target construction, Perf
 jobs and automatic push reconciliation are further integration work.
 
-The current `main` gitlinks also precede important component work: Tests at
+At the first downstream handoff checkpoint, the `main` gitlinks still preceded
+important component work: Tests at
 `38ffbe0d26068639fa54022d84ad854318c27df1` has no packaged directed,
 ACT4 or riscv-dv catalog, and Perf at
 `ea32516311f9b8905d0432eaaaab95b3cd3a4084` has no selected-job service.
@@ -213,3 +214,40 @@ Discover and Wrapper passed; Wrapper remained `fully_qualified`. Inspector is
 `unsupported`, Tests is `blocked` with missing ISA, package and target facts,
 and Perf is `blocked` for its missing selected profile. The aggregate result
 remains `blocked`, with each boundary visible in its own stage receipt.
+
+## Latest committed Tests and Perf integration branches
+
+The next URL integration pins the latest **committed** Tests
+`riscv-dv_integration` revision
+`adb5029e0a8be5593b0080f5aebb9f50f54ce089` and Perf
+`refactor/perf-neutral-mcp-roadmap` revision
+`8207ddfb3e2b839d11d3e3f3f8909f8d7450fd62`. These are branch gitlinks,
+not `main` claims. The two local Tests commits were pushed so the selected
+gitlink can be fetched; its separate, extensive uncommitted worktree was not
+copied into the submodule. Tests' five nested submodules were initialized at
+their recorded gitlinks. Inspector stays at its earlier `main` pin and is
+explicitly deferred in this integration.
+
+Tests now requires a checked ISA or an explicit source-backed assumption with
+an exact evidence-file digest. An optional host catalog under
+`admin/test-isa-profiles.json` selects the latter only for an exact repository
+URL, source revision and admitted config digest. It is labeled
+`source_backed_assumption`; changing the selected source file or config fails
+closed. The branch adapter hashes committed directed basics and published
+riscv-dv example manifests and exposes ISA-matching source cases requiring
+build. It reports missing generated ACT4/full riscv-dv catalogs, unconfigured
+extension groups and target facts instead of treating that inventory as an
+executed test suite. A VexRiscv pilot catalog uses the selected generator's
+byte-pinned Scala source to assume `rv32im_zicsr` for selection only; no ISA
+behavior is claimed.
+
+Perf's new selected-job CLI can plan an administrator-chosen ASIC, FPGA metrics
+or FPGA hardware job. ProcessorCI publishes a separate immutable Perf view of
+the admitted neutral config with the exact fetched `source_revision` added;
+the original Discover config bytes and digest stay unchanged. An optional
+selection under `admin/perf-selections/<owner>/<repo>.json` must pin the URL,
+source/config/Perf revisions, derived config digest, stage, target and Perf
+catalog bytes. The adapter invokes only the public bounded `plan` command,
+checks its returned input receipt and retains the argv, stdout, stderr and
+plan. Without a reviewed target selection, Perf remains blocked; no board or
+PDK is guessed and no synthesis starts.
