@@ -302,6 +302,22 @@ def fetch_repository(url: str, work_root: Path, *, branch: str | None = None,
         if actual != sha:
             raise RepositoryError("revision_unavailable", "observed revision is not a commit")
         if checkout.exists():
+            # A generator may have left its reviewed output in the prior
+            # isolated checkout. Keep that checkout and its receipt intact,
+            # then use a new clean checkout for this attempt. Tracked edits
+            # remain an error rather than being silently discarded.
+            if not checkout.is_dir() or checkout.is_symlink() or _git(["rev-parse", "HEAD"], cwd=checkout) != sha:
+                raise RepositoryError("checkout_conflict", "existing checkout has a different revision")
+            if _git(["status", "--porcelain", "--untracked-files=no"], cwd=checkout):
+                raise RepositoryError("checkout_conflict", "existing checkout contains tracked changes")
+            if _git(["status", "--porcelain", "--untracked-files=all"], cwd=checkout):
+                checkout = Path(tempfile.mkdtemp(prefix=f"{sha}-retry-", dir=checkout.parent))
+                try:
+                    _git(["clone", "--no-checkout", "--no-hardlinks", str(cache), str(checkout)])
+                    _git(["checkout", "--detach", sha], cwd=checkout)
+                except Exception:
+                    shutil.rmtree(checkout)
+                    raise
             _verify_checkout(checkout, sha)
         else:
             checkout.parent.mkdir(parents=True, exist_ok=True)

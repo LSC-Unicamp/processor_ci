@@ -16,6 +16,29 @@ def git(*args: str, cwd: Path | None = None) -> str:
 
 
 class RepositoryRegistryTest(unittest.TestCase):
+    def test_generated_output_keeps_prior_checkout_and_uses_clean_retry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source"
+            source.mkdir()
+            git("init", "-b", "main", cwd=source)
+            git("config", "user.name", "Test", cwd=source)
+            git("config", "user.email", "test@example.invalid", cwd=source)
+            (source / "generator.txt").write_text("source\n")
+            git("add", "generator.txt", cwd=source)
+            git("commit", "-m", "source", cwd=source)
+            remote = root / "remote.git"
+            git("clone", "--bare", str(source), str(remote))
+
+            first = fetch_repository(remote.as_uri(), root / "work", allow_local=True)
+            (first.checkout / "generated.v").write_text("module generated; endmodule\n")
+            retry = fetch_repository(remote.as_uri(), root / "work", allow_local=True)
+            self.assertEqual(retry.sha, first.sha)
+            self.assertNotEqual(retry.checkout, first.checkout)
+            self.assertFalse((retry.checkout / "generated.v").exists())
+            self.assertEqual((first.checkout / "generated.v").read_text(),
+                             "module generated; endmodule\n")
+
     def test_unavailable_submodule_is_classified_without_source_promotion(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
