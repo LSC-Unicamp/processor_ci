@@ -107,6 +107,18 @@ which this slice has not integrated. This earlier run used a temporary
 component root; the same Discover and Wrapper commits are now on `main` and
 selected by the parent gitlinks.
 
+The first rerun through those production gitlinks selected the same VexRiscv
+source commit and reproduced the admitted config digest. Its run
+`b86fc165575e493fbc11700d41eb88c7` retained receipt is
+`/tmp/processorci-url-vex-integration3/state/runs/b86fc165575e493fbc11700d41eb88c7/receipt.json`
+at SHA-256 `5db0cd2f2b9b8712c8d24a2bc39d41654f1aa7d8caba64afdd2ef5089e20c3b7`.
+The same-revision generated-source retry passed Discover and reproduced the
+candidate digest, but Wrapper's `compile-wrapper` returned `input_error` with
+`workflow memory preflight failed`. Two unrelated OpenROAD jobs held the host
+below Wrapper's existing 12 GiB available-memory threshold. This run does not
+replace the earlier successful isolated behavioral receipt; production-gitlink
+behavioral qualification remains to be rerun when the resource gate admits it.
+
 After a same-revision resource stop, generated RTL left in the isolated source
 checkout formerly prevented the next fetch. ProcessorCI now preserves that
 checkout and prepares a fresh one for the retry. It reruns Discover only for
