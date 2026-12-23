@@ -81,6 +81,26 @@ publication fix. Its retained run `1658a4fe78944a41af48a79f312b08ac` in
 The selected Discover and Wrapper URL branches need reviewed `main` updates
 and new gitlinks before their newer behavior becomes the production path.
 
+For a generated source that needs offline host tools, the administrator may
+place `admin/generator-profiles.json` under the selected state root. This is a
+deployment input, not a field in a core repository or a second user command
+argument. Each entry names an exact canonical GitHub URL, exact fetched commit,
+reviewed top, candidate bound, absolute tool-manifest path, and manifest SHA-256.
+For the checked VexRiscv run, the single entry has repository
+`https://github.com/SpinalHDL/VexRiscv`, revision
+`2130484fe93c04edc0f17a4991108fdef9db89b3`, top `VexRiscv`,
+`max_candidates=1`, and manifest SHA-256
+`a025e74f1a074753c3b4d9b252519566928e8ac672cb4c2db71f9dd5d089f2bd`.
+The manifest path is a host provisioned path to the reviewed offline Java,
+SBT and Maven bundle. ProcessorCI verifies the manifest bytes and executable
+hashes before use, copies the manifest into the isolated Discover attempt,
+and records the catalog and manifest digests in the Discover receipt. An
+absent catalog keeps the ordinary Discover route; a changed selected profile
+fails closed. A generated neutral config passes its admitted Discover report
+to Wrapper so the generated RTL digest can be checked independently. Exact
+Wrapper qualification and generated-source revalidation remain separate
+requirements; this catalog alone supplies neither.
+
 Wrapper's pinned `main` workflow can compile selected candidate wrappers, but
 its `validate-wrapper` behavioral oracle only recognizes exact selected
 source and candidate hashes. A clean main-based Wrapper preparation branch,

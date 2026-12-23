@@ -110,6 +110,7 @@ def run_wrapper_workflow(
     timeout_seconds: int = 240,
     command: Sequence[str] | None = None,
     extra_python_paths: Sequence[Path] = (),
+    discover_report_path: Path | None = None,
 ) -> WrapperHandoff:
     """Run the deterministic path and report only fixed-fixture behavior evidence.
 
@@ -131,6 +132,11 @@ def run_wrapper_workflow(
         raise ValueError("selected source revision changed before Wrapper")
     if expected_config_sha256 is not None and expected_config_sha256 != config_sha256:
         raise ValueError("admitted Discover config changed before Wrapper")
+    if discover_report_path is not None:
+        discover_report_path = Path(discover_report_path)
+        if discover_report_path.is_symlink() or not discover_report_path.is_file():
+            raise ValueError("admitted Discover report is unavailable")
+        discover_report_path = discover_report_path.resolve(strict=True)
     output_root.mkdir(mode=0o700, parents=True, exist_ok=False)
     state = output_root / "state"
     state.mkdir(mode=0o700)
@@ -194,7 +200,9 @@ def run_wrapper_workflow(
 
     project = call("inspect-project", "--config", str(config_path),
                    "--source-root", str(source_root), "--frontend", frontend,
-                   "--stage", stage)
+                   "--stage", stage,
+                   *(("--discovery-report", str(discover_report_path))
+                     if discover_report_path else ()))
     if project is None or project.get("status") != "inspected":
         return finish("failed", "Wrapper could not inspect the selected neutral job")
     if (project.get("source_revision") != source_revision

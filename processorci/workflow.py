@@ -16,6 +16,7 @@ from processorci.adapters.discover import (
 )
 from processorci.adapters.wrapper import WrapperHandoff, run_wrapper_workflow
 from processorci.contracts import vendored_contracts
+from processorci.generator_profiles import select_generator_profile
 from processorci.registry import CoreRegistry
 from processorci.repository import (
     RepositoryRevision, canonical_repository_url, fetch_repository,
@@ -223,6 +224,8 @@ def onboard(
                 raise ValueError("Discover revalidation identity differs from selected run")
             discovery_level = "frontend_revalidated"
         else:
+            generator_profile = select_generator_profile(state, revision.url, revision.sha)
+            generator_args = ({"generator_profile": generator_profile} if generator_profile else {})
             discover = discover_runner(
                 repository_url=revision.url,
                 source_root=revision.checkout,
@@ -232,6 +235,7 @@ def onboard(
                 max_candidates=max_candidates,
                 timeout_seconds=discover_timeout,
                 extra_python_paths=(contracts.root,),
+                **generator_args,
             )
             stage_status = "passed" if discover.status == "validated" else (
                 "blocked" if discover.status in {"blocked", "no_success"} else "failed"
@@ -239,8 +243,15 @@ def onboard(
             store.record_stage(
                 run_id, "discover", stage_status,
                 Path(discover.stdout_path).read_bytes(), Path(discover.stderr_path).read_bytes(),
-                details=discover.as_dict(),
+                details=discover.as_dict() | ({"generator_profile": {
+                    "manifest_sha256": generator_profile.manifest_sha256,
+                    "catalog_sha256": generator_profile.catalog_sha256,
+                    "top_module": generator_profile.top_module,
+                    "max_candidates": generator_profile.max_candidates,
+                }} if generator_profile else {}),
             )
+            if generator_profile:
+                store.record_artifact(run_id, "discover", Path(discover.stdout_path).parent / "generator-tools.json")
             if discover.report_path:
                 store.record_artifact(run_id, "discover", discover.report_path)
             if discover.config_path:
@@ -265,6 +276,9 @@ def onboard(
                                    path=str(config.relative_to(state)))
             discovery_level = discover.validation_level
         frontend = _frontend(config)
+        config_object = json.loads(config.read_text(encoding="utf-8"))
+        preparation = config_object.get("preparation")
+        generated = isinstance(preparation, dict) and isinstance(preparation.get("generator"), dict)
         wrapper_result = None
         if frontend is None:
             reason = "Discover config has no single Verilog or VHDL frontend"
@@ -278,6 +292,7 @@ def onboard(
                 frontend=frontend, expected_source_revision=revision.sha,
                 expected_config_sha256=config_sha,
                 extra_python_paths=(contracts.root,),
+                **({"discover_report_path": report} if generated else {}),
             )
             _record_wrapper(store, run_id, wrapper_result)
             reason = ("Inspector, Tests and Perf execution is not integrated"

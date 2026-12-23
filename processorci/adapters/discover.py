@@ -11,6 +11,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Sequence
 
+from processorci.generator_profiles import GeneratorProfile
+
 
 _EXIT_STATUS = {
     0: "validated",
@@ -111,6 +113,7 @@ def run_discover(
     max_candidates: int = 3,
     command: Sequence[str] | None = None,
     extra_python_paths: Sequence[Path] = (),
+    generator_profile: GeneratorProfile | None = None,
 ) -> DiscoveryResult:
     """Run one Discover attempt; never infer a config from an unvalidated result.
 
@@ -129,16 +132,27 @@ def run_discover(
     revision = _source_revision(source_root)
     output_root.mkdir(parents=True, exist_ok=False)
     config_root = output_root / "config"
+    tool_args: tuple[str, ...] = ()
+    if generator_profile is not None:
+        source = generator_profile.manifest_path
+        if source.is_symlink() or not source.is_file():
+            raise ValueError("generator tool manifest is unavailable")
+        raw_tools = source.read_bytes()
+        if hashlib.sha256(raw_tools).hexdigest() != generator_profile.manifest_sha256:
+            raise ValueError("generator tool manifest changed before Discover")
+        selected_tools = output_root / "generator-tools.json"
+        selected_tools.write_bytes(raw_tools)
+        tool_args = ("--generator-tools", str(selected_tools))
     argv = tuple(command or (sys.executable, "-m", "processor_discover.cli")) + (
         "--processor-url", repository_url,
         "--local-repo", str(source_root),
         "--config-path", str(config_root),
         "--core-name", core_name,
-        "--max-candidates", str(max_candidates),
+        "--max-candidates", str(generator_profile.max_candidates if generator_profile else max_candidates),
         "--run-timeout", str(timeout_seconds),
         "--output-mode", "json",
         "--result-version", "1.0",
-    )
+    ) + tool_args + (("--top-module", generator_profile.top_module) if generator_profile else ())
     env = os.environ.copy()
     roots = [*(str(Path(p).resolve(strict=True)) for p in extra_python_paths),
              str(component_root)]

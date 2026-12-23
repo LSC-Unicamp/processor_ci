@@ -29,6 +29,8 @@ import argparse, hashlib, json, os, pathlib, subprocess, sys
 p = argparse.ArgumentParser()
 for flag in ("processor-url", "local-repo", "config-path", "core-name", "max-candidates", "run-timeout", "output-mode", "result-version"):
     p.add_argument("--" + flag, required=True)
+p.add_argument("--generator-tools")
+p.add_argument("--top-module")
 a = p.parse_args()
 out = pathlib.Path(a.config_path)
 out.mkdir(parents=True)
@@ -95,3 +97,24 @@ def test_no_unverified_config_is_promoted(tmp_path, monkeypatch, mode, expected)
     assert result.status == expected
     assert result.config_path is None
     assert Path(result.stdout_path).is_file()
+
+
+def test_pinned_generator_profile_is_forwarded_from_private_snapshot(tmp_path):
+    from processorci.generator_profiles import GeneratorProfile
+    import hashlib
+
+    source = _source(tmp_path)
+    manifest = tmp_path / "tools.json"
+    manifest.write_text('{"pinned": true}\n')
+    digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+    selected = GeneratorProfile(manifest, digest, "a" * 64, "top", 1)
+    result = run_discover(
+        repository_url="https://github.com/example/core", source_root=source,
+        output_root=tmp_path / "attempt", component_root=tmp_path,
+        core_name="core", command=[sys.executable, str(_fake_cli(tmp_path))],
+        generator_profile=selected,
+    )
+    assert result.status == "validated", result.reason
+    assert result.argv[-4:] == ("--generator-tools", str(tmp_path / "attempt" / "generator-tools.json"),
+                                "--top-module", "top")
+    assert (tmp_path / "attempt" / "generator-tools.json").read_bytes() == manifest.read_bytes()
