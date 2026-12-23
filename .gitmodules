@@ -1,0 +1,28 @@
+[submodule "components/discover"]
+	path = components/discover
+	url = https://github.com/LSC-Unicamp/processor_ci_discover.git
+	branch = main
+[submodule "components/wrapper"]
+	path = components/wrapper
+	url = https://github.com/LSC-Unicamp/processor_ci_wrapper.git
+	branch = main
+[submodule "components/inspector"]
+	path = components/inspector
+	url = https://github.com/LSC-Unicamp/processor_ci_inspector.git
+	branch = main
+[submodule "components/perf"]
+	path = components/perf
+	url = https://github.com/LSC-Unicamp/processor_ci_perf.git
+	branch = main
+[submodule "components/tests"]
+	path = components/tests
+	url = https://github.com/LSC-Unicamp/processor_ci_tests.git
+	branch = main
+[submodule "components/controller"]
+	path = components/controller
+	url = https://github.com/LSC-Unicamp/processor_ci_controller.git
+	branch = main
+[submodule "components/communication"]
+	path = components/communication
+	url = https://github.com/LSC-Unicamp/processor_ci_communication.git
+	branch = main

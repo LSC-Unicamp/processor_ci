@@ -1,5 +1,10 @@
 # ProcessorCI
 
+The new URL-only orchestrator is being built on the refactor branch. Its
+current command and exact qualification limits are documented in the
+[URL onboarding checkpoint](docs/url-onboarding-checkpoint.md). The legacy
+FPGA/Jenkins commands below remain available during migration.
+
 [![Pylint](https://github.com/LSC-Unicamp/processor_ci/actions/workflows/pylint.yml/badge.svg)](https://github.com/LSC-Unicamp/processor_ci/actions/workflows/pylint.yml)  
 [![Python Code Format Check](https://github.com/LSC-Unicamp/processor_ci/actions/workflows/blue.yml/badge.svg)](https://github.com/LSC-Unicamp/processor_ci/actions/workflows/blue.yml)  
 
@@ -207,4 +212,4 @@ Questions and suggestions can be submitted in the Issues section on GitHub. Cont
 
 ## License  
 
-This project is licensed under the [MIT License](./LICENSE), granting full freedom of use.  
+This project is licensed under the [MIT License](./LICENSE), granting full freedom of use.

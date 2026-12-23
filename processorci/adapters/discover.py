@@ -1,0 +1,219 @@
+"""Run Discover in an isolated directory and verify its v1 JSON handoff."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Sequence
+
+
+_EXIT_STATUS = {
+    0: "validated",
+    10: "no_success",
+    11: "blocked",
+    12: "tool_failure",
+    13: "unsupported_version",
+}
+
+
+@dataclass(frozen=True)
+class DiscoveryResult:
+    status: str
+    reason: str
+    source_revision: str
+    repository_url: str
+    validation_level: str
+    selected_candidate_id: str | None
+    diagnostic_count: int
+    config_path: str | None
+    config_sha256: str | None
+    report_path: str | None
+    report_sha256: str | None
+    stdout_path: str
+    stderr_path: str
+    argv: tuple[str, ...]
+    return_code: int | None
+
+    def as_dict(self) -> dict:
+        return asdict(self) | {"argv": list(self.argv)}
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _artifact(path_value: object, output_root: Path, label: str) -> Path:
+    if not isinstance(path_value, str) or not path_value:
+        raise ValueError(f"{label} path is missing")
+    path = Path(path_value)
+    if not path.is_absolute():
+        path = output_root / path
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"{label} is not a regular file")
+    resolved = path.resolve(strict=True)
+    if not resolved.is_relative_to(output_root.resolve(strict=True)):
+        raise ValueError(f"{label} escapes the Discover output directory")
+    return resolved
+
+
+def _json_object(raw: str, label: str) -> dict:
+    try:
+        value = json.loads(raw)
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise ValueError(f"{label} is not one JSON object") from exc
+    if not isinstance(value, dict):
+        raise ValueError(f"{label} is not a JSON object")
+    return value
+
+
+def _source_revision(source_root: Path) -> str:
+    result = subprocess.run(
+        ["git", "-C", str(source_root), "rev-parse", "--verify", "HEAD"],
+        capture_output=True, text=True, check=False, timeout=10,
+    )
+    revision = result.stdout.strip()
+    if result.returncode or len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision):
+        raise ValueError("source_root must be a Git checkout at an exact commit")
+    return revision
+
+
+def run_discover(
+    *,
+    repository_url: str,
+    source_root: Path,
+    output_root: Path,
+    component_root: Path,
+    core_name: str,
+    timeout_seconds: int = 900,
+    max_candidates: int = 3,
+    command: Sequence[str] | None = None,
+    extra_python_paths: Sequence[Path] = (),
+) -> DiscoveryResult:
+    """Run one Discover attempt; never infer a config from an unvalidated result.
+
+    ``output_root`` must be new. This prevents a previous report or config from
+    being mistaken for an artifact of this invocation. The command override is
+    for a pinned launcher or a test fixture; ordinary use invokes the public
+    ``processor_discover.cli`` module from ``component_root``.
+    """
+    source_root = Path(source_root).resolve(strict=True)
+    component_root = Path(component_root).resolve(strict=True)
+    output_root = Path(output_root).absolute()
+    if not source_root.is_dir() or not component_root.is_dir():
+        raise ValueError("source_root and component_root must be directories")
+    if not repository_url or not core_name or timeout_seconds <= 0 or max_candidates <= 0:
+        raise ValueError("repository URL, core name, timeout and candidate limit are required")
+    revision = _source_revision(source_root)
+    output_root.mkdir(parents=True, exist_ok=False)
+    config_root = output_root / "config"
+    argv = tuple(command or (sys.executable, "-m", "processor_discover.cli")) + (
+        "--processor-url", repository_url,
+        "--local-repo", str(source_root),
+        "--config-path", str(config_root),
+        "--core-name", core_name,
+        "--max-candidates", str(max_candidates),
+        "--run-timeout", str(timeout_seconds),
+        "--output-mode", "json",
+        "--result-version", "1.0",
+    )
+    env = os.environ.copy()
+    roots = [str(component_root)]
+    contracts_root = component_root.parent / "configuration_contracts"
+    if contracts_root.is_dir():
+        roots.append(str(contracts_root.resolve()))
+    roots.extend(str(Path(p).resolve(strict=True)) for p in extra_python_paths)
+    if env.get("PYTHONPATH"):
+        roots.append(env["PYTHONPATH"])
+    env["PYTHONPATH"] = os.pathsep.join(roots)
+    stdout_path, stderr_path = output_root / "discover.stdout.log", output_root / "discover.stderr.log"
+    return_code: int | None = None
+    try:
+        proc = subprocess.run(argv, cwd=output_root, env=env, stdin=subprocess.DEVNULL,
+                              capture_output=True, timeout=timeout_seconds + 30, check=False)
+        return_code = proc.returncode
+        stdout, stderr = proc.stdout, proc.stderr
+    except subprocess.TimeoutExpired as exc:
+        stdout, stderr = exc.stdout or b"", exc.stderr or b""
+        stderr += b"\nProcessorCI: Discover process timed out.\n"
+    except OSError as exc:
+        stdout, stderr = b"", f"ProcessorCI: could not launch Discover: {exc}\n".encode()
+    stdout_path.write_bytes(stdout)
+    stderr_path.write_bytes(stderr)
+
+    def result(status: str, reason: str, *, validation_level: str = "none",
+               selected_candidate_id: str | None = None, diagnostic_count: int = 0,
+               config_path: Path | None = None, report_path: Path | None = None) -> DiscoveryResult:
+        return DiscoveryResult(
+            status=status, reason=reason, source_revision=revision,
+            repository_url=repository_url, validation_level=validation_level,
+            selected_candidate_id=selected_candidate_id, diagnostic_count=diagnostic_count,
+            config_path=str(config_path) if config_path else None,
+            config_sha256=_sha256(config_path) if config_path else None,
+            report_path=str(report_path) if report_path else None,
+            report_sha256=_sha256(report_path) if report_path else None,
+            stdout_path=str(stdout_path), stderr_path=str(stderr_path),
+            argv=argv, return_code=return_code,
+        )
+
+    if return_code is None:
+        return result("tool_failure", "Discover did not complete")
+    try:
+        envelope = _json_object(stdout.decode("utf-8"), "Discover CLI result")
+        expected_status = _EXIT_STATUS.get(return_code)
+        if expected_status is None or envelope.get("status") != expected_status:
+            raise ValueError("Discover exit code and result status disagree")
+        if envelope.get("result_schema_version") != "1.0":
+            raise ValueError("Discover result schema is not v1.0")
+        level = envelope.get("validation_level")
+        candidate = envelope.get("selected_candidate_id")
+        diagnostics = envelope.get("diagnostic_count")
+        if not isinstance(level, str) or (candidate is not None and not isinstance(candidate, str)) or (
+            not isinstance(diagnostics, int) or isinstance(diagnostics, bool) or diagnostics < 0
+        ):
+            raise ValueError("Discover result has invalid fields")
+        report_path = None
+        if envelope.get("report_path") is not None:
+            report_path = _artifact(envelope["report_path"], output_root, "report")
+        report = _json_object(report_path.read_text(encoding="utf-8"), "Discover report") if report_path else None
+        if report is not None:
+            report_revision = report.get("source_revision")
+            if report_revision != revision:
+                raise ValueError("Discover report source revision differs from checkout")
+            report_status = {"validated": "success", "no_success": "no_success", "blocked": "blocked"}.get(expected_status)
+            if report_status is not None and report.get("final_status") != report_status:
+                raise ValueError("Discover report and CLI status disagree")
+        if expected_status == "validated":
+            if report is None:
+                raise ValueError("validated result has no report")
+            config_path = _artifact(envelope.get("canonical_config_path"), output_root, "config")
+            config = _json_object(config_path.read_text(encoding="utf-8"), "Discover config")
+            if config.get("kind") != "core-config" or config.get("repository") != repository_url:
+                raise ValueError("Discover config identity differs from request")
+            # Ordinary Discover publication may leave this optional neutral
+            # field unset. The same-run report, checked above, owns the pin.
+            if config.get("source_revision") not in (None, revision):
+                raise ValueError("Discover config source revision differs from checkout")
+            if report.get("canonical_config_artifact", {}).get("sha256") != _sha256(config_path):
+                raise ValueError("Discover config digest differs from report")
+            chosen = report.get("successful_candidate")
+            if not isinstance(chosen, dict) or chosen.get("candidate_id") != candidate:
+                raise ValueError("Discover selected candidate differs from report")
+            if report.get("source_dirty") is True or report.get("source_pin_reusable") is False:
+                return result("blocked", "Discover source pin is not reusable", validation_level=level,
+                              selected_candidate_id=candidate, diagnostic_count=diagnostics,
+                              report_path=report_path)
+            return result("validated", "frontend validation passed", validation_level=level,
+                          selected_candidate_id=candidate, diagnostic_count=diagnostics,
+                          config_path=config_path, report_path=report_path)
+        if envelope.get("canonical_config_path") is not None:
+            raise ValueError("nonvalidated Discover result named a config")
+        return result(expected_status, str(envelope.get("stop_reason") or expected_status),
+                      validation_level=level, selected_candidate_id=candidate,
+                      diagnostic_count=diagnostics, report_path=report_path)
+    except (ValueError, OSError, TypeError, AttributeError) as exc:
+        return result("invalid_result", str(exc))
