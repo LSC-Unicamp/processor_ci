@@ -83,7 +83,7 @@ def _revision(root: Path) -> str:
 def _require_clean_catalog(root: Path) -> None:
     result = subprocess.run(
         ["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all",
-         "--", "config.json", "tests", "examples/riscv-dv", "riscv_test_runner"],
+         "--", "config.json", "tests", "examples/riscv-dv", "riscv_test_runner", "catalog"],
         capture_output=True, text=True, check=False, timeout=10,
     )
     if result.returncode or result.stdout.strip():
@@ -155,6 +155,20 @@ def select_tests(
         raise ValueError("Tests checkout differs from selected component pin")
     _require_clean_catalog(root)
     tracked = _tracked_paths(root)
+    finite_catalog = Path("catalog/v1/catalog.json")
+    catalog_entries = None
+    if finite_catalog.as_posix() in tracked:
+        catalog_digest = _hash_regular(root, finite_catalog, tracked)
+        finite = json.loads((root / finite_catalog).read_text(encoding="utf-8"))
+        if (not isinstance(finite, dict) or finite.get("schema_version") != 1
+                or finite.get("catalog_id") != "processorci-tests-finite-v1"
+                or not isinstance(finite.get("packages"), list)):
+            raise ValueError("Tests finite package catalog is malformed")
+        catalog_entries = finite["packages"]
+        if len(catalog_entries) != 49:
+            raise ValueError("Tests finite package catalog is incomplete")
+    else:
+        catalog_digest = None
     catalog = Path("config.json")
     catalog_sha = _hash_regular(root, catalog, tracked)
     config = json.loads((root / catalog).read_text(encoding="utf-8"))
@@ -177,7 +191,8 @@ def select_tests(
             raise ValueError("ISA evidence has no selected march")
         return TestSelection(
             "blocked", "ISA selection is unavailable", revision, catalog_sha,
-            None, None, None, (), (), (), (), MISSING_PACKAGES, missing_facts,
+            None, None, None, (), (), (), (),
+            () if catalog_entries is not None else MISSING_PACKAGES, missing_facts,
         )
     if (march_provenance not in {"source_backed_assumption", "checked_inspector"}
             or not isinstance(march_evidence_sha256, str)
@@ -258,11 +273,46 @@ def select_tests(
             "riscv_dv", manifest["test_id"], manifest["isa"],
             name, digest, facts,
         ))
+    if catalog_entries is not None:
+        published = []
+        seen_ids: set[str] = set()
+        for entry in catalog_entries:
+            if not isinstance(entry, dict) or entry.get("source") not in {"ACT4", "riscv-dv"}:
+                raise ValueError("Tests finite package entry is malformed")
+            name, digest, case_id, isa = (entry.get(key) for key in
+                                          ("path", "sha256", "id", "isa"))
+            if (not all(isinstance(value, str) for value in (name, digest, case_id, isa))
+                    or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                    or case_id in seen_ids):
+                raise ValueError("Tests finite package identity is malformed")
+            seen_ids.add(case_id)
+            relative = Path(name)
+            if _hash_regular(root, relative, tracked) != digest:
+                raise ValueError("Tests finite package digest changed")
+            package = json.loads((root / relative).read_text(encoding="utf-8"))
+            family = "act4" if entry["source"] == "ACT4" else "riscv_dv"
+            prefix = "act4/" if family == "act4" else "riscv-dv/"
+            if (not isinstance(package, dict) or package.get("isa") != isa
+                    or case_id != prefix + package.get("test_id", "")
+                    or package.get("test_source") != entry["source"]
+                    or entry.get("hardware_execution") != "pending"
+                    or not isinstance(entry.get("target"), dict)):
+                raise ValueError("Tests finite package metadata differs from package")
+            required_xlen, required_extensions = _isa_tokens(isa)
+            if required_xlen != xlen or not required_extensions <= extensions:
+                continue
+            facts = tuple(sorted(entry["target"]))
+            published.append(PublishedPackage(family, case_id, isa, name, digest, facts))
+        if len(seen_ids) != 49:
+            raise ValueError("Tests finite package catalog has duplicate entries")
+    missing_packages = () if catalog_entries is not None else MISSING_PACKAGES
+    reason = ("committed directed and finite ACT4/riscv-dv packages inventoried; execution target remains unavailable"
+              if catalog_entries is not None else
+              "committed directed and saved riscv-dv packages inventoried; ACT4 and full riscv-dv catalogs and execution target remain unavailable")
     return TestSelection(
         "partial" if cases or published or source_cases else "blocked",
-        "committed directed and saved riscv-dv packages inventoried; ACT4 and full riscv-dv catalogs and execution target remain unavailable"
-        if cases or published or source_cases else "no ISA-matching committed package in pinned Tests catalog",
-        revision, catalog_sha, march, march_provenance, march_evidence_sha256,
-        tuple(cases), tuple(published), tuple(source_cases), tuple(unconfigured), MISSING_PACKAGES,
+        reason if cases or published or source_cases else "no ISA-matching committed package in pinned Tests catalog",
+        revision, catalog_digest or catalog_sha, march, march_provenance, march_evidence_sha256,
+        tuple(cases), tuple(published), tuple(source_cases), tuple(unconfigured), missing_packages,
         missing_facts,
     )

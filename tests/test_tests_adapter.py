@@ -59,7 +59,7 @@ def test_basic_selection_is_pinned_and_target_gaps_remain_visible(tmp_path):
                      march_evidence_sha256=EVIDENCE)
 
 
-def test_pinned_tests_branch_exposes_committed_packages_but_not_generated_catalog():
+def test_pinned_tests_branch_exposes_reviewed_finite_catalog():
     component = Path(__file__).resolve().parents[1] / "components" / "tests"
     revision = subprocess.check_output(
         ["git", "-C", str(component), "rev-parse", "HEAD"], text=True,
@@ -73,12 +73,17 @@ def test_pinned_tests_branch_exposes_committed_packages_but_not_generated_catalo
     assert {case.case_id.split("/")[0] for case in selected.cases} == {
         "RV32I", "RV32Zicsr",
     }
-    assert len(selected.published_packages) == 2
-    assert all(package.family == "riscv_dv" for package in selected.published_packages)
+    assert len(selected.published_packages) == 41
+    assert {package.family for package in selected.published_packages} == {"act4", "riscv_dv"}
     assert all(package.manifest_sha256 for package in selected.published_packages)
     assert len(selected.source_cases) == 27
     assert all(case.status == "requires_build" for case in selected.source_cases)
-    assert selected.missing_packages == ("act4", "riscv_dv")
+    assert selected.missing_packages == ()
+    with_m = select_tests(component_root=component, march="rv32im_zicsr_zifencei",
+                          march_provenance="source_backed_assumption",
+                          march_evidence_sha256=EVIDENCE,
+                          expected_component_revision=revision)
+    assert len(with_m.published_packages) == 49
     bitmanip = select_tests(component_root=component, march="rv32i_zbb",
                             march_provenance="source_backed_assumption",
                             march_evidence_sha256=EVIDENCE,

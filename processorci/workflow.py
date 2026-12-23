@@ -15,10 +15,12 @@ from processorci.adapters.discover import (
     DiscoveryResult, RevalidationResult, revalidate_discover, run_discover,
 )
 from processorci.adapters.perf import inspect_perf_readiness
+from processorci.adapters.perf_execution import execute_perf_job
 from processorci.adapters.tests import select_tests
 from processorci.adapters.wrapper import WrapperHandoff, run_wrapper_workflow
 from processorci.contracts import vendored_contracts
 from processorci.generator_profiles import select_generator_profile
+from processorci.perf_targets import REQUIRED_STAGES, select_perf_targets
 from processorci.registry import CoreRegistry
 from processorci.repository import (
     RepositoryRevision, canonical_repository_url, fetch_repository,
@@ -219,7 +221,8 @@ def onboard(
     """Run the finite URL-only slice and report every unqualified stage.
 
     A Discover frontend pass does not become Wrapper or RTL evidence. Current
-    downstream adapters report source-pinned eligibility, not test execution.
+    downstream adapters report source-pinned eligibility and execute selected
+    Perf jobs. Tests still require an admitted execution target.
     """
     state = Path(state_root).resolve()
     state.mkdir(parents=True, exist_ok=True)
@@ -430,32 +433,75 @@ def onboard(
                     state, revision.core_key, config, config_sha, revision.sha,
                 )
                 store.record_artifact(run_id, "perf", stage_config.path)
-                selected_perf = state / "admin" / "perf-selections" / f"{revision.core_key}.json"
-                perf = inspect_perf_readiness(
-                    config_path=config,
-                    source_root=revision.checkout,
-                    component_root=Path(repository_root) / "components" / "perf",
-                    expected_config_sha256=config_sha,
-                    expected_source_revision=revision.sha,
-                    expected_component_revision=selected_pins["perf"],
-                    expected_repository_url=revision.url,
-                    selection_path=selected_perf if selected_perf.exists() or selected_perf.is_symlink() else None,
-                    stage_config_path=stage_config.path,
-                    output_root=state / "work" / run_id / "perf",
-                    extra_python_paths=(contracts.root,),
-                )
-                perf_stdout = Path(perf.stdout_path).read_bytes() if perf.stdout_path else b""
-                perf_stderr = Path(perf.stderr_path).read_bytes() if perf.stderr_path else b""
-                store.record_stage(run_id, "perf", perf.status, perf_stdout, perf_stderr,
-                                   details=perf.as_dict() | {
-                                       "admitted_config_sha256": config_sha,
-                                       "derived_config_sha256": stage_config.sha256,
-                                   })
-                if perf.plan_path:
-                    store.record_artifact(run_id, "perf", perf.plan_path)
-                if selected_perf.exists():
-                    store.record_artifact(run_id, "perf", selected_perf)
-                reason = f"Tests: {selection.reason}; Perf: {perf.reason}"
+                target_set = select_perf_targets(state, revision.core_key)
+                if target_set.catalog_path:
+                    store.record_artifact(run_id, "perf", target_set.catalog_path)
+                perf_rows = []
+                for target in target_set.targets:
+                    perf = inspect_perf_readiness(
+                        config_path=config,
+                        source_root=revision.checkout,
+                        component_root=Path(repository_root) / "components" / "perf",
+                        expected_config_sha256=config_sha,
+                        expected_source_revision=revision.sha,
+                        expected_component_revision=selected_pins["perf"],
+                        expected_repository_url=revision.url,
+                        selection_path=target.selection_path,
+                        stage_config_path=stage_config.path,
+                        output_root=(state / "work" / run_id / "perf" /
+                                     f"{target.stage}-{target.target_id}"),
+                        extra_python_paths=(contracts.root,),
+                    )
+                    store.record_stage(run_id, f"perf_{target.stage}_plan", perf.status,
+                                       Path(perf.stdout_path).read_bytes() if perf.stdout_path else b"",
+                                       Path(perf.stderr_path).read_bytes() if perf.stderr_path else b"",
+                                       details=perf.as_dict())
+                    store.record_artifact(run_id, "perf", target.selection_path)
+                    if perf.plan_path:
+                        store.record_artifact(run_id, "perf", perf.plan_path)
+                    row = perf.as_dict()
+                    if perf.status == "planned":
+                        selected_catalog = json.loads(target.selection_path.read_text(encoding="utf-8"))
+                        execution = execute_perf_job(
+                            planned=perf,
+                            component_root=Path(repository_root) / "components" / "perf",
+                            catalog_path=Path(selected_catalog["catalog_path"]),
+                            output_root=(state / "work" / run_id / "perf" /
+                                         f"{target.stage}-{target.target_id}-execution"),
+                            extra_python_paths=(contracts.root,),
+                        )
+                        row["execution"] = execution.as_dict()
+                        store.record_stage(
+                            run_id, f"perf_{target.stage}", execution.status,
+                            Path(execution.stdout_path).read_bytes() if execution.stdout_path else b"",
+                            Path(execution.stderr_path).read_bytes() if execution.stderr_path else b"",
+                            details=row,
+                        )
+                        for evidence in (execution.native_receipt_path, execution.result_path):
+                            if evidence:
+                                store.record_artifact(run_id, "perf", evidence)
+                        for path, _ in execution.artifacts:
+                            store.record_artifact(run_id, "perf", path)
+                    else:
+                        store.record_stage(run_id, f"perf_{target.stage}", "blocked", details=row)
+                    perf_rows.append(row)
+                missing_stages = tuple(stage for stage in REQUIRED_STAGES
+                                       if not any(row["stage"] == stage for row in perf_rows))
+                for stage in missing_stages:
+                    store.record_stage(run_id, f"perf_{stage}", "blocked", details={
+                        "reason": f"no reviewed {stage} target is available for this core",
+                        "component_revision": selected_pins["perf"],
+                        "derived_config_sha256": stage_config.sha256,
+                    })
+                store.record_stage(run_id, "perf", "blocked", details={
+                    "reason": "Tests target and any missing Perf stages remain unqualified",
+                    "target_inventory_sha256": target_set.catalog_sha256,
+                    "targets": perf_rows, "missing_stages": list(missing_stages),
+                })
+                reason = (f"Tests: {selection.reason}; Perf: "
+                          f"{len(perf_rows)} selected targets, "
+                          f"missing {', '.join(missing_stages) or 'no required stage'}; "
+                          "selected jobs were executed when planning succeeded")
                 terminal = "blocked"
             else:
                 reason = f"Wrapper {wrapper_result.status}: {wrapper_result.reason}"
