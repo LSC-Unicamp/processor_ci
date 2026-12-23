@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processorci.local/schemas/repair-proposal-v1.json",
+  "title": "ProcessorCI repair proposal v1",
+  "type": "object",
+  "required": ["kind", "schema_version", "report_id", "candidate_id", "source_revision", "input_digests", "evidence", "gate", "action"],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {"const": "repair-proposal"},
+    "schema_version": {"const": "1.0.0"},
+    "report_id": {"$ref": "#/$defs/id"},
+    "candidate_id": {"$ref": "#/$defs/id"},
+    "source_revision": {"$ref": "#/$defs/id"},
+    "input_digests": {
+      "type": "object", "required": ["source_input"], "additionalProperties": false,
+      "properties": {"source_input": {"$ref": "#/$defs/digest"}, "config": {"$ref": "#/$defs/digest"}}
+    },
+    "evidence": {
+      "type": "object", "required": ["references", "unknown"], "additionalProperties": false,
+      "properties": {
+        "references": {"type": "array", "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/ref"}},
+        "unknown": {"type": "array", "maxItems": 32, "uniqueItems": true, "items": {"$ref": "#/$defs/ref"}}
+      }
+    },
+    "gate": {
+      "type": "object", "required": ["stage"], "additionalProperties": false,
+      "properties": {"stage": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z][A-Za-z0-9_.:-]*$"}}
+    },
+    "action": {"oneOf": [
+      {"$ref": "#/$defs/action_patch"}, {"$ref": "#/$defs/action_recipe"},
+      {"$ref": "#/$defs/action_tool"}, {"$ref": "#/$defs/action_param"},
+      {"$ref": "#/$defs/action_no_proposal"}
+    ]}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"},
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "ref": {"type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[^\\u0000-\\u001f]+$"},
+    "path": {"type": "string", "minLength": 1, "maxLength": 256},
+    "short": {"type": "string", "minLength": 1, "maxLength": 256},
+    "action_patch": {
+      "type": "object", "required": ["type", "diff", "allowed_paths"], "additionalProperties": false,
+      "properties": {
+        "type": {"const": "patch"},
+        "diff": {"type": "string", "minLength": 1, "maxLength": 262144},
+        "allowed_paths": {"type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true, "items": {"$ref": "#/$defs/path"}}
+      }
+    },
+    "action_recipe": {
+      "type": "object", "required": ["type", "argv", "workdir", "env"], "additionalProperties": false,
+      "properties": {
+        "type": {"const": "preparation_recipe"},
+        "argv": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"type": "string", "minLength": 1, "maxLength": 4096}},
+        "workdir": {"$ref": "#/$defs/path"},
+        "env": {"type": "object", "maxProperties": 32, "propertyNames": {"pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"}, "additionalProperties": {"type": "string", "maxLength": 4096}}
+      }
+    },
+    "action_tool": {
+      "type": "object", "required": ["type", "tool", "version", "evidence_ref"], "additionalProperties": false,
+      "properties": {
+        "type": {"const": "tool_requirement"}, "tool": {"$ref": "#/$defs/short"},
+        "version": {"anyOf": [{"$ref": "#/$defs/short"}, {"type": "null"}]},
+        "evidence_ref": {"$ref": "#/$defs/ref"}
+      }
+    },
+    "action_param": {
+      "type": "object", "required": ["type", "parameters"], "additionalProperties": false,
+      "properties": {
+        "type": {"const": "parameter_selection"},
+        "parameters": {"type": "object", "minProperties": 1, "maxProperties": 128,
+          "propertyNames": {"pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"},
+          "additionalProperties": {"type": "object", "required": ["value", "provenance"], "additionalProperties": false,
+            "properties": {
+              "value": {"anyOf": [{"type": "boolean"}, {"type": "integer"}, {"type": "string", "maxLength": 4096}]},
+              "provenance": {"type": "object", "required": ["kind", "ref"], "additionalProperties": false,
+                "properties": {"kind": {"enum": ["source", "config", "evidence", "runner"]}, "ref": {"$ref": "#/$defs/ref"}}}
+            }}
+        }
+      }
+    },
+    "action_no_proposal": {
+      "type": "object", "required": ["type", "reason"], "additionalProperties": false,
+      "properties": {"type": {"const": "no_proposal"}, "reason": {"type": "string", "minLength": 1, "maxLength": 4096}}
+    }
+  }
+}

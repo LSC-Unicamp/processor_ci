@@ -140,14 +140,11 @@ def run_discover(
         "--result-version", "1.0",
     )
     env = os.environ.copy()
-    roots = [str(component_root)]
-    contracts_root = component_root.parent / "configuration_contracts"
-    if contracts_root.is_dir():
-        roots.append(str(contracts_root.resolve()))
-    roots.extend(str(Path(p).resolve(strict=True)) for p in extra_python_paths)
-    if env.get("PYTHONPATH"):
-        roots.append(env["PYTHONPATH"])
+    roots = [*(str(Path(p).resolve(strict=True)) for p in extra_python_paths),
+             str(component_root)]
     env["PYTHONPATH"] = os.pathsep.join(roots)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["PYTHONPYCACHEPREFIX"] = str(output_root / "pycache")
     stdout_path, stderr_path = output_root / "discover.stdout.log", output_root / "discover.stderr.log"
     return_code: int | None = None
     try:
@@ -262,11 +259,11 @@ def revalidate_discover(
         "--timeout", str(timeout_seconds),
     )
     env = os.environ.copy()
-    roots = [str(component_root)]
-    roots.extend(str(Path(p).resolve(strict=True)) for p in extra_python_paths)
-    if env.get("PYTHONPATH"):
-        roots.append(env["PYTHONPATH"])
+    roots = [*(str(Path(p).resolve(strict=True)) for p in extra_python_paths),
+             str(component_root)]
     env["PYTHONPATH"] = os.pathsep.join(roots)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["PYTHONPYCACHEPREFIX"] = str(output_root / "pycache")
     stdout_path, stderr_path = output_root / "revalidate.stdout.log", output_root / "revalidate.stderr.log"
     code: int | None = None
     try:

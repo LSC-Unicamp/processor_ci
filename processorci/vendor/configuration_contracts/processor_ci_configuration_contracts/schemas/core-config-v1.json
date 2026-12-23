@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processorci.local/schemas/core-config-v1.json",
+  "title": "ProcessorCI single operational core configuration v1",
+  "type": "object",
+  "required": ["kind", "schema_version", "config_key", "name", "folder", "repository"],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {"const": "core-config"},
+    "schema_version": {"const": "1.0.0"},
+    "config_key": {"$ref": "#/$defs/nonempty"},
+    "name": {"$ref": "#/$defs/nonempty"},
+    "folder": {"$ref": "#/$defs/nonempty"},
+    "repository": {"$ref": "#/$defs/nonempty"},
+    "source_revision": {"$ref": "#/$defs/nonempty"},
+    "description": {"type": "string"},
+    "license": {"type": "string"},
+    "notes": {"type": "string"},
+    "preparation": {"type": "object", "additionalProperties": false, "properties": {
+      "generator": {"type": ["object", "null"]},
+      "environment": {"type": "object"},
+      "reviewed_patches": {"type": "array"},
+      "submodules": {"type": "array"}
+    }},
+    "source_sets": {"$ref": "#/$defs/source_sets"},
+    "elaboration": {"type": "object", "additionalProperties": false, "properties": {
+      "top": {"$ref": "#/$defs/nonempty"}
+    }},
+    "design": {"type": "object", "additionalProperties": false, "properties": {
+      "family": {"$ref": "#/$defs/nonempty"},
+      "preset_id": {"$ref": "#/$defs/nonempty"},
+      "selected_values": {"type": "object"}
+    }, "allOf": [{"if": {"required": ["selected_values"], "properties": {
+      "selected_values": {"minProperties": 1}
+    }}, "then": {"required": ["family"]}}]},
+    "isa": {"type": "object", "additionalProperties": false, "properties": {
+      "claim": {"$ref": "#/$defs/nonempty"},
+      "status": {"enum": ["declared", "observed", "validated", "unknown", "conflicting"]},
+      "evidence_ref": {"type": ["string", "null"]}
+    }},
+    "integration": {"$ref": "#/$defs/integration"},
+    "execution": {"type": "object", "propertyNames": {"enum": [
+      "validation", "simulation", "wrapper_validation", "asic",
+      "fpga_metrics", "fpga_hardware", "chisel", "bluespec"
+    ]}, "additionalProperties": {"$ref": "#/$defs/execution_exception"}}
+  },
+  "$defs": {
+    "nonempty": {"type": "string", "minLength": 1},
+    "paths": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/nonempty"}},
+    "authored_paths": {"type": "array", "items": {"$ref": "#/$defs/nonempty"}},
+    "stage": {"type": "object", "additionalProperties": false, "properties": {
+      "include": {"$ref": "#/$defs/paths"},
+      "exclude": {"$ref": "#/$defs/paths"},
+      "ordered_override": {"type": "object", "additionalProperties": false,
+        "required": ["files", "reason", "evidence_ref", "review_target"],
+        "properties": {
+          "files": {"$ref": "#/$defs/paths"},
+          "reason": {"$ref": "#/$defs/nonempty"},
+          "evidence_ref": {"$ref": "#/$defs/nonempty"},
+          "review_target": {"$ref": "#/$defs/nonempty"}
+        }}
+    }},
+    "source_sets": {"type": "object", "additionalProperties": false, "properties": {
+      "files": {"$ref": "#/$defs/paths"},
+      "source_files": {"$ref": "#/$defs/authored_paths"},
+      "include_dirs": {"$ref": "#/$defs/paths"},
+      "language_overrides": {"type": "object", "additionalProperties": {
+        "enum": ["verilog", "systemverilog", "vhdl"]
+      }},
+      "stages": {"type": "object", "additionalProperties": false, "properties": {
+        "simulation": {"$ref": "#/$defs/stage"},
+        "wrapper_validation": {"$ref": "#/$defs/stage"},
+        "asic": {"$ref": "#/$defs/stage"},
+        "fpga_metrics": {"$ref": "#/$defs/stage"},
+        "fpga_hardware": {"$ref": "#/$defs/stage"}
+      }},
+      "vhdl": {"type": "object", "additionalProperties": false, "properties": {
+        "default_library": {"$ref": "#/$defs/nonempty"},
+        "library_overrides": {"type": "object", "additionalProperties": {
+          "$ref": "#/$defs/nonempty"
+        }}
+      }}
+    }},
+    "integration": {"type": "object", "additionalProperties": false, "properties": {
+      "clocks": {"type": "object"},
+      "reset": {"type": "object"},
+      "bus_interfaces": {"type": "array", "items": {"type": "object", "required": ["role"],
+        "properties": {"role": {"$ref": "#/$defs/nonempty"}, "protocol": {"$ref": "#/$defs/nonempty"}}}},
+      "memory": {"type": "object", "properties": {"organization": {"type": "string"}}},
+      "bindings": {"type": "object", "additionalProperties": {"type": "object",
+        "additionalProperties": {"type": ["string", "null"]}}}
+    }},
+    "execution_exception": {"type": "object",
+      "required": ["reason", "evidence_ref", "review_target"],
+      "properties": {
+        "reason": {"$ref": "#/$defs/nonempty"},
+        "evidence_ref": {"$ref": "#/$defs/nonempty"},
+        "review_target": {"$ref": "#/$defs/nonempty"}
+      },
+      "additionalProperties": true
+    }
+  }
+}

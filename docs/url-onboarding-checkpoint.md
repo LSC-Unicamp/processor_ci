@@ -14,6 +14,8 @@ Date: 2026-12-23. This records the first executable slice of the
 - Seven hosted components are Git submodules at explicit `main` gitlinks:
   Discover, Wrapper, Inspector, Perf, Tests, Controller and Communication.
   The command checks gitlink/checkout equality before using a component.
+  Configuration contracts are temporarily bundled as a byte-verified package
+  snapshot. Every run records its upstream commit and snapshot digest.
 - Discover runs through its public JSON CLI in an isolated directory. The
   adapter checks its exit/status, report source revision, clean/reusable
   source facts, candidate identity and canonical config digest. A frontend
@@ -59,12 +61,25 @@ independently accepted its output. This covers one plain CAPI Verilog/SV lint
 job and does not establish CFG-02 consumer parity, generated-source replay,
 VHDL replay or runtime behavior.
 
-The local `processor_ci_configuration_contracts` repository has no remote,
-and the expected LSC-Unicamp GitHub URL does not exist. Its portable `main`
-gitlink is therefore missing. The user will provide its URL later. The
-production `add` command fails preflight with `component
-configuration_contracts has no pinned gitlink` instead of using an unpinned
-ambient Python install.
+The local `processor_ci_configuration_contracts` repository has no remote.
+Until its URL is provided, ProcessorCI carries the tracked package bytes from
+upstream commit `385b71ef80456d7bf30145f9d616eb41087da255` under
+`processorci/vendor/configuration_contracts`. A hardcoded manifest digest
+`b8d026c0035ee450575f65122fe9f53c8f7ccb8f39d5740d13ddb8dbabe6b9a6`
+checks all twelve package and schema files before a URL run. Discover and
+Wrapper receive only that explicit package root on `PYTHONPATH`; a sibling
+checkout or inherited `PYTHONPATH` cannot supply the contracts. The run
+receipt records both the upstream revision and vendored manifest digest.
+This temporary ownership should be replaced by the reviewed contracts `main`
+gitlink when a portable remote exists; the seven existing gitlinks remain
+mandatory.
+With the seven currently pinned `main` components, a public PicoRV32 URL run
+on 2026-12-23 passed source preflight and reached Discover. It then stopped at
+`candidate_limit` because the pinned Discover gitlink predates the isolated
+publication fix. Its retained run `1658a4fe78944a41af48a79f312b08ac` in
+`/tmp/processorci-vendor-url-check-20261223` records both contracts identities.
+The selected Discover and Wrapper URL branches need reviewed `main` updates
+and new gitlinks before their newer behavior becomes the production path.
 
 Wrapper's pinned `main` workflow can compile selected candidate wrappers, but
 its `validate-wrapper` behavioral oracle only recognizes exact selected

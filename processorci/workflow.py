@@ -15,6 +15,7 @@ from processorci.adapters.discover import (
     DiscoveryResult, RevalidationResult, revalidate_discover, run_discover,
 )
 from processorci.adapters.wrapper import WrapperHandoff, run_wrapper_workflow
+from processorci.contracts import vendored_contracts
 from processorci.registry import CoreRegistry
 from processorci.repository import (
     RepositoryRevision, canonical_repository_url, fetch_repository,
@@ -23,13 +24,13 @@ from processorci.results import RunStore
 
 
 _COMPONENTS = (
-    "communication", "configuration_contracts", "controller", "discover",
+    "communication", "controller", "discover",
     "inspector", "perf", "tests", "wrapper",
 )
 
 
 def component_pins(repository_root: Path) -> dict[str, str]:
-    """Read gitlinks and reject a component checkout that differs from its pin."""
+    """Read seven gitlinks and verify the byte-pinned contracts snapshot."""
     root = Path(repository_root).resolve(strict=True)
     pins: dict[str, str] = {}
     for name in _COMPONENTS:
@@ -52,6 +53,9 @@ def component_pins(repository_root: Path) -> dict[str, str]:
         if actual.returncode or actual.stdout.strip() != fields[1]:
             raise ValueError(f"component {name} checkout differs from its gitlink")
         pins[name] = fields[1]
+    contracts = vendored_contracts()
+    pins["configuration_contracts"] = contracts.upstream_revision
+    pins["configuration_contracts_vendor"] = contracts.manifest_sha256
     return pins
 
 
@@ -155,7 +159,15 @@ def onboard(
     state = Path(state_root).resolve()
     state.mkdir(parents=True, exist_ok=True)
     canonical_repository_url(url, allow_local=allow_local)
-    selected_pins = pins if pins is not None else component_pins(repository_root)
+    contracts = vendored_contracts()
+    selected_pins = dict(pins) if pins is not None else component_pins(repository_root)
+    expected_contract_pins = {
+        "configuration_contracts": contracts.upstream_revision,
+        "configuration_contracts_vendor": contracts.manifest_sha256,
+    }
+    if any(selected_pins.get(name, value) != value for name, value in expected_contract_pins.items()):
+        raise ValueError("selected configuration contracts differ from vendored snapshot")
+    selected_pins.update(expected_contract_pins)
     revision = fetcher(url, state / "repositories", branch=branch, allow_local=allow_local)
     registry = CoreRegistry(state / "registry.json")
     previous = registry.get(revision.core_key)
@@ -188,6 +200,7 @@ def onboard(
                 source_root=revision.checkout,
                 output_root=state / "work" / run_id / "discover",
                 component_root=Path(repository_root) / "components" / "discover",
+                extra_python_paths=(contracts.root,),
             )
             stage_status = ("passed" if replay.status == "validated" else
                             "blocked" if replay.status == "blocked" else "failed")
@@ -218,8 +231,7 @@ def onboard(
                 core_name=revision.core_key.replace("/", "_"),
                 max_candidates=max_candidates,
                 timeout_seconds=discover_timeout,
-                extra_python_paths=(Path(repository_root) / "components" /
-                                    "configuration_contracts" / "src",),
+                extra_python_paths=(contracts.root,),
             )
             stage_status = "passed" if discover.status == "validated" else (
                 "blocked" if discover.status in {"blocked", "no_success"} else "failed"
@@ -265,6 +277,7 @@ def onboard(
                 output_root=state / "work" / run_id / "wrapper",
                 frontend=frontend, expected_source_revision=revision.sha,
                 expected_config_sha256=config_sha,
+                extra_python_paths=(contracts.root,),
             )
             _record_wrapper(store, run_id, wrapper_result)
             reason = ("Inspector, Tests and Perf execution is not integrated"

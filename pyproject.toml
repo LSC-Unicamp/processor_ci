@@ -13,3 +13,10 @@ processorci = "processorci.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["processorci*"]
+
+[tool.setuptools.package-data]
+processorci = [
+  "vendor/configuration_contracts/manifest.json",
+  "vendor/configuration_contracts/processor_ci_configuration_contracts/*.py",
+  "vendor/configuration_contracts/processor_ci_configuration_contracts/schemas/*.json",
+]

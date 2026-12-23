@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://processorci.local/schemas/repair-result-v1.json",
+  "title": "ProcessorCI trusted repair result v1",
+  "type": "object",
+  "required": [
+    "kind",
+    "schema_version",
+    "proposal_digest",
+    "report_id",
+    "candidate_id",
+    "outcome",
+    "risk_class",
+    "validation_level"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "repair-result"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "proposal_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "report_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "candidate_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "outcome": {
+      "enum": [
+        "proposed",
+        "blocked",
+        "rejected",
+        "validated",
+        "published"
+      ]
+    },
+    "risk_class": {
+      "enum": [
+        "build-only",
+        "interface",
+        "behavior",
+        "unknown"
+      ]
+    },
+    "validation_level": {
+      "enum": [
+        "none",
+        "syntax",
+        "deterministic",
+        "full"
+      ]
+    },
+    "new_report_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "new_candidate_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    }
+  }
+}

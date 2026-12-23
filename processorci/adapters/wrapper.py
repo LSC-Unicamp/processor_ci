@@ -136,15 +136,12 @@ def run_wrapper_workflow(
     state.mkdir(mode=0o700)
     step_dir = state / "processorci_steps"
     step_dir.mkdir(mode=0o700)
-    roots = [str(component_root)]
-    contracts = component_root.parent / "configuration_contracts"
-    if contracts.is_dir():
-        roots.append(str((contracts / "src").resolve(strict=True)))
-    roots.extend(str(Path(path).resolve(strict=True)) for path in extra_python_paths)
+    roots = [*(str(Path(path).resolve(strict=True)) for path in extra_python_paths),
+             str(component_root)]
     env = os.environ.copy()
-    if env.get("PYTHONPATH"):
-        roots.append(env["PYTHONPATH"])
     env["PYTHONPATH"] = os.pathsep.join(roots)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["PYTHONPYCACHEPREFIX"] = str(output_root / "pycache")
     prefix = tuple(command or (sys.executable, "-m", "core.workflow_cli"))
     steps: list[WrapperStep] = []
     profile: str | None = None

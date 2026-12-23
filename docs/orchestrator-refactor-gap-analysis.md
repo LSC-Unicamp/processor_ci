@@ -394,6 +394,9 @@ to the source repository.
 ## Main integration gaps
 
 - A portable remote for `processor_ci_configuration_contracts` is absent.
+  URL onboarding temporarily uses a byte-verified vendored package snapshot
+  pinned to a local upstream commit; that snapshot is recorded in every run
+  and must become a reviewed `main` gitlink when the remote is available.
 - Existing component checkouts are on different branches and some worktrees
   are dirty. Select committed `main` SHAs for submodules and requalify exact
   cross-tool combinations; do not import worktree state as a pin.
