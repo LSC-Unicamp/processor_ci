@@ -321,6 +321,12 @@ def onboard(
         if source_sha is None and not (previous and revision.sha in
                                        previous.get("observed_history", [])):
             registry.upsert_observed(revision)
+    assigned_work = os.environ.get("PROCESSORCI_WORK_ROOT")
+    if assigned_work:
+        work_parent = Path(assigned_work)
+        if work_parent.is_symlink() or not work_parent.is_dir():
+            raise ValueError("scheduler work root is not a regular directory")
+        work_parent = work_parent.resolve(strict=True)
     store = RunStore(state)
     case_summary: dict[str, dict[str, Any]] = {}
     perf_summary: dict[str, dict[str, Any]] = {}
@@ -329,6 +335,10 @@ def onboard(
         previous["config"]["digest"] if previous and previous.get("config") else None,
         selected_pins,
     )
+    if assigned_work:
+        work_root = work_parent / run_id
+    else:
+        work_root = state / "work" / run_id
     assets = revision.assets.as_dict()
     store.record_stage(run_id, "source", "passed" if assets["complete"] else "blocked", details={
         "url": revision.url, "branch": revision.branch, "sha": revision.sha,
@@ -351,7 +361,7 @@ def onboard(
                 generated = discover_runner(
                     repository_url=revision.url,
                     source_root=revision.checkout,
-                    output_root=state / "work" / run_id / "discover",
+                    output_root=work_root / "discover",
                     component_root=Path(repository_root) / "components" / "discover",
                     core_name=revision.core_key.replace("/", "_"),
                     max_candidates=max_candidates,
@@ -394,7 +404,7 @@ def onboard(
                 replay = revalidation_runner(
                     config_path=config, prior_report_path=report,
                     source_root=revision.checkout,
-                    output_root=state / "work" / run_id / "discover",
+                    output_root=work_root / "discover",
                     component_root=Path(repository_root) / "components" / "discover",
                     extra_python_paths=(contracts.root,),
                 )
@@ -424,7 +434,7 @@ def onboard(
             discover = discover_runner(
                 repository_url=revision.url,
                 source_root=revision.checkout,
-                output_root=state / "work" / run_id / "discover",
+                output_root=work_root / "discover",
                 component_root=Path(repository_root) / "components" / "discover",
                 core_name=revision.core_key.replace("/", "_"),
                 max_candidates=max_candidates,
@@ -485,7 +495,7 @@ def onboard(
             wrapper_result = wrapper_runner(
                 config_path=config, source_root=revision.checkout,
                 component_root=Path(repository_root) / "components" / "wrapper",
-                output_root=state / "work" / run_id / "wrapper",
+                output_root=work_root / "wrapper",
                 frontend=frontend, expected_source_revision=revision.sha,
                 expected_config_sha256=config_sha,
                 extra_python_paths=(contracts.root,),
@@ -544,7 +554,7 @@ def onboard(
                     endpoint_path = wrapper_root / "internal/vexriscv_wb_word30_endpoint.sv"
                     memory_path = controller_root / "rtl/memory.sv"
                     tests_root = Path(repository_root) / "components" / "tests"
-                    harness_root = state / "work" / run_id / "tests" / "vex-basic-harness"
+                    harness_root = work_root / "tests" / "vex-basic-harness"
                     materialize_vex_basic_harness(
                         output_root=harness_root, image_sha256=direct_case.memory_sha256,
                     )
@@ -588,7 +598,7 @@ def onboard(
                     store.record_artifact(run_id, "target_facts", harness_root / "profile.json")
                 elif pico_case is not None:
                     tests_root = Path(repository_root) / "components" / "tests"
-                    harness_root = state / "work" / run_id / "tests" / "pico-basic-harness"
+                    harness_root = work_root / "tests" / "pico-basic-harness"
                     materialize_pico_basic_harness(
                         output_root=harness_root, handoff=wrapper_result,
                         case=pico_case, tests_root=tests_root,
@@ -638,7 +648,7 @@ def onboard(
                     target_facts=target_facts,
                 )
                 store.bind_packages(run_id, _case_package_digests(preflight))
-                selected_assets = state / "work" / run_id / "tests" / "selected-assets.tar"
+                selected_assets = work_root / "tests" / "selected-assets.tar"
                 selected_assets_sha256 = archive_selected_assets(
                     preflight=preflight,
                     component_root=Path(repository_root) / "components" / "tests",
@@ -653,7 +663,7 @@ def onboard(
                         if (direct_case is not None
                                 and selected_case.case_id == direct_case.case_id
                                 and direct_files is not None and direct_pins is not None):
-                            case_root = state / "work" / run_id / "tests" / "vex-basic-run"
+                            case_root = work_root / "tests" / "vex-basic-run"
                             try:
                                 executed = probe_vex_basic_target(
                                     files=direct_files, pins=direct_pins,
@@ -675,7 +685,7 @@ def onboard(
                                 outcome["status"] = "blocked"
                                 outcome["reasons"] = [f"target:{exc}"]
                         elif pico_case is not None and selected_case.case_id == pico_case.case_id:
-                            case_root = state / "work" / run_id / "tests" / "pico-basic-run"
+                            case_root = work_root / "tests" / "pico-basic-run"
                             try:
                                 executed = run_pico_controller_basic(
                                     handoff=wrapper_result, case=pico_case,
@@ -786,7 +796,7 @@ def onboard(
                         expected_repository_url=revision.url,
                         selection_path=target.selection_path,
                         stage_config_path=stage_config.path,
-                        output_root=(state / "work" / run_id / "perf" /
+                        output_root=(work_root / "perf" /
                                      f"{target.stage}-{target.target_id}"),
                         extra_python_paths=(contracts.root,),
                     )
@@ -809,7 +819,7 @@ def onboard(
                             planned=perf,
                             component_root=Path(repository_root) / "components" / "perf",
                             catalog_path=Path(selected_catalog["catalog_path"]),
-                            output_root=(state / "work" / run_id / "perf" /
+                            output_root=(work_root / "perf" /
                                          f"{target.stage}-{target.target_id}-execution"),
                             extra_python_paths=(contracts.root,),
                         )
@@ -899,4 +909,5 @@ def onboard(
         registry.mark_tested(revision.core_key, revision.sha, qualified=False)
         return final
     finally:
-        shutil.rmtree(state / "work" / run_id, ignore_errors=True)
+        if not assigned_work:
+            shutil.rmtree(work_root, ignore_errors=True)

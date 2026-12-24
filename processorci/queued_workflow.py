@@ -7,8 +7,9 @@ from pathlib import Path
 from typing import Callable, Mapping
 
 from processorci.reconcile import (claim_queued_item, finish_queued_item,
-                                   interrupt_queued_item)
+                                   interrupt_queued_item, read_queue)
 from processorci.registry import CoreRegistry
+from processorci.results import RunStore
 from processorci.workflow import component_pins, onboard
 
 
@@ -65,3 +66,25 @@ def run_queued_item(
     except Exception:
         interrupt_queued_item(state, item_id, claim.attempt_id)
         raise
+
+
+def verify_queued_item(state_root: Path, item_id: str) -> dict:
+    """Verify a terminal queue attempt against its exact retained run receipt."""
+    state = Path(state_root).resolve()
+    rows = [row for row in read_queue(state)["items"] if row["item_id"] == item_id]
+    if len(rows) != 1 or rows[0]["status"] not in {
+            "passed", "failed", "blocked", "unsupported", "crashed"}:
+        raise ValueError("queued item has no terminal run")
+    item = rows[0]
+    run_id = item["attempts"][-1]["run_id"]
+    if not run_id:
+        raise ValueError("queued item has no retained run ID")
+    receipt = RunStore(state).get_run(run_id)
+    if (receipt["status"] != item["status"] or receipt["core_key"] != item["core_key"]
+            or receipt["branch"] != item["branch"]
+            or receipt["source_sha"] != item["sha"]
+            or receipt["config_digest"] != item["config_digest"]
+            or receipt["component_pins"] != item["component_pins"]):
+        raise ValueError("queued run receipt differs from its immutable selection")
+    return {"status": "verified", "run_status": item["status"],
+            "item_id": item_id, "run_id": run_id}

@@ -3,10 +3,11 @@
 import hashlib
 import json
 
-from processorci.queued_workflow import run_queued_item
+from processorci.queued_workflow import run_queued_item, verify_queued_item
 from processorci.reconcile import read_queue
 from processorci.registry import CoreRegistry
 from processorci.repository import RepositoryRevision
+from processorci.results import RunStore
 
 
 def test_queued_run_uses_exact_snapshot_and_blocks_changed_tool_pin(tmp_path):
@@ -52,3 +53,28 @@ def test_queued_run_uses_exact_snapshot_and_blocks_changed_tool_pin(tmp_path):
     assert read_queue(state)["items"][0]["attempts"][-1]["run_id"] == "c" * 32
     assert registry.get(revision.core_key)["config"] == {
         "digest": digest, "path": "configs/admitted.json"}
+
+
+def test_terminal_failed_core_run_still_has_verified_queue_receipt(tmp_path):
+    state = tmp_path / "state"
+    state.mkdir()
+    digest = "d" * 64
+    sha = "a" * 40
+    pins = {"wrapper": "b" * 40}
+    store = RunStore(state)
+    run_id = store.start_run("example/core", "main", sha, digest, pins)
+    store.finish_run(run_id, "failed")
+    item_id = hashlib.sha256(f"example/core\0{sha}".encode()).hexdigest()
+    (state / "reconcile-queue.json").write_text(json.dumps({
+        "schema_version": 1,
+        "items": [{"item_id": item_id, "core_key": "example/core", "sha": sha,
+                   "url": "https://github.com/example/core.git", "branch": "main",
+                   "config_digest": digest, "config_path": "configs/a.json",
+                   "component_pins": pins, "status": "failed",
+                   "attempts": [{"attempt_id": "c" * 32, "status": "failed",
+                                 "started_at_ns": 1, "finished_at_ns": 2,
+                                 "run_id": run_id}]}], "diagnostics": [],
+    }))
+    assert verify_queued_item(state, item_id) == {
+        "status": "verified", "run_status": "failed",
+        "item_id": item_id, "run_id": run_id}

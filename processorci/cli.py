@@ -4,15 +4,19 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
+import subprocess
 import sys
 
 from processorci.registry import CoreRegistry
-from processorci.queued_workflow import run_queued_item
+from processorci.queued_workflow import run_queued_item, verify_queued_item
 from processorci.reconcile import (read_queue, reconcile_all_tracked,
                                    reconcile_tracked_core, retry_queued_item)
 from processorci.repository import RepositoryError
 from processorci.results import RunStore
+from processorci.scheduler import run_plan
+from processorci.sweep import build_queued_plan
 from processorci.workflow import component_pins, onboard
 
 
@@ -21,6 +25,21 @@ def _positive(value: str) -> int:
     if number < 1:
         raise argparse.ArgumentTypeError("must be positive")
     return number
+
+
+def _processorci_revision() -> str:
+    root = Path(__file__).resolve().parents[1]
+    run = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                         capture_output=True, text=True, check=True)
+    revision = run.stdout.strip()
+    expected = os.environ.get("PROCESSORCI_PLAN_REVISION")
+    if expected is not None and expected != revision:
+        raise ValueError("ProcessorCI source revision differs from immutable job plan")
+    changed = subprocess.run(["git", "-C", str(root), "diff", "--quiet", "HEAD", "--",
+                              "processorci"], check=False)
+    if changed.returncode:
+        raise ValueError("ProcessorCI source has uncommitted changes")
+    return revision
 
 
 def parser() -> argparse.ArgumentParser:
@@ -44,8 +63,20 @@ def parser() -> argparse.ArgumentParser:
     reconcile.add_argument("core_key", nargs="?", help="one tracked core; omit for scheduled scan")
     reconcile.add_argument("--push", action="store_true", help="scan after a push notification")
     commands.add_parser("queue", help="show the durable moving-core queue")
+    commands.add_parser("plan-queue", help="show the immutable queued-core dependency plan")
+    run_queue = commands.add_parser("run-queue", help="execute queued cores with resource limits")
+    run_queue.add_argument("--mode", choices=("serial", "parallel"), default="parallel")
+    run_queue.add_argument("--max-jobs", type=_positive, default=2)
+    run_queue.add_argument("--memory-budget-gib", type=_positive, default=24)
+    run_queue.add_argument("--scratch-budget-gib", type=_positive, default=8)
     run_queued = commands.add_parser("run-queued", help="run one queued exact core revision")
     run_queued.add_argument("item_id")
+    execute_queued = commands.add_parser(
+        "execute-queued", help="execute a queued revision for the dependency scheduler")
+    execute_queued.add_argument("item_id")
+    verify_queued = commands.add_parser(
+        "verify-queued", help="verify a terminal queued run against its retained receipt")
+    verify_queued.add_argument("item_id")
     retry = commands.add_parser("retry-queued", help="requeue a terminal nonpass")
     retry.add_argument("item_id")
     return result
@@ -90,10 +121,29 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "queue":
             output = read_queue(state)
             code = 0
-        elif args.command == "run-queued":
+        elif args.command == "plan-queue":
+            output = build_queued_plan(
+                state, processorci_revision=_processorci_revision()).as_dict()
+            code = 0
+        elif args.command == "run-queue":
+            plan = build_queued_plan(state, processorci_revision=_processorci_revision())
+            sweep = run_plan(
+                plan, state, mode=args.mode, max_jobs=args.max_jobs,
+                memory_budget_bytes=args.memory_budget_gib * 1024 ** 3,
+                scratch_budget_bytes=args.scratch_budget_gib * 1024 ** 3)
+            output = sweep.as_dict()
+            code = 0 if sweep.status == "passed" else 2
+        elif args.command in {"run-queued", "execute-queued"}:
+            if args.command == "execute-queued":
+                _processorci_revision()
             output = run_queued_item(
                 state, Path(__file__).resolve().parents[1], args.item_id)
-            code = 0 if output["status"] == "passed" else 2
+            code = 0 if (output["status"] == "passed" or
+                         (args.command == "execute-queued" and "run" in output)) else 2
+        elif args.command == "verify-queued":
+            _processorci_revision()
+            output = verify_queued_item(state, args.item_id)
+            code = 0
         elif args.command == "retry-queued":
             output = retry_queued_item(state, args.item_id)
             code = 0
