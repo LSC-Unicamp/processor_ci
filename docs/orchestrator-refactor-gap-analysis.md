@@ -1,8 +1,108 @@
-# ProcessorCI orchestrator refactor: revised draft
+# ProcessorCI integration roadmap
 
-Status: planning draft, revised 2026-12-23. This document records the intended
-replacement architecture and observed integration gaps. It does not freeze
-checks or claim that the neighboring branches are installed here.
+Status: active integration roadmap, reconciled 2026-12-23. The integration
+gates below define the work needed to turn the current URL intake into a
+repeatable cross-tool workflow. Earlier sections retain the architecture and
+ownership decisions; the dated [URL onboarding checkpoint](url-onboarding-checkpoint.md)
+records the exact implemented commits and run evidence. A checked box means
+the stated bounded capability has executable evidence, not that every core or
+platform is qualified.
+
+## Integration gates and order
+
+Work on each gate in order unless an independent task has no prerequisite on
+the preceding gate. Keep source, config, component, package and target hashes
+in each attempt. A failing core or unavailable host tool produces a retained
+diagnostic and does not change the selected config or suppress other jobs.
+
+### I0 — URL intake and specialist handoff
+
+- [x] Fetch one GitHub URL at an exact branch commit, retain its source assets,
+  admit Discover's frontend-validated neutral config, and reuse those config
+  bytes on later commits.
+- [x] Run Wrapper's complete applicable public validation for the selected
+  route and retain candidate and suite identities. The pinned VexRiscv route
+  has a fully qualified Wrapper receipt.
+- [x] Select the finite committed Tests catalog using an explicitly labeled
+  source-backed ISA assumption while Inspector integration is deferred.
+- [x] Select and execute every compatible supported Perf target found on this
+  host. Retain each target's plan, native result, raw logs and unavailable
+  reason. The VexRiscv ECP5 and Vivado reports are partial; ASAP7 has a
+  retained synthesis memory-limit failure.
+- [ ] Define a multi-top policy: report each viable processor identity and
+  admit a separate config/job for each, or retain an explicit ambiguity. Do
+  not silently choose one top from a repository containing several.
+
+### I1 — Executable simulation target and package runs
+
+- [ ] Define a versioned, source-backed target-fact receipt for the exact
+  qualified Wrapper plus Controller and Communication revisions: reset PC and
+  sequence, memory map and size, image loading, clocks, cycle and wall limits,
+  completion observer, and host transport. Mark each fact verified, assumed
+  or unknown with its evidence source. Conflicts block dependent cases.
+- [ ] Construct one isolated RTL simulation target from those facts and prove
+  that it loads a pinned package and observes completion. A Wrapper protocol
+  pass alone cannot supply memory or completion facts.
+- [ ] Preflight every ISA-matching directed, ACT4 and riscv-dv package against
+  the target; execute every runnable package and retain a case-level blocked
+  reason for each unmet requirement. Keep package bytes, seed, oracle, argv,
+  transcript and first failing diagnostic in per-case receipts.
+- [ ] Exercise at least one package on a pinned real core through the public
+  URL command, then verify a deliberately unmet target requirement remains
+  blocked without hiding the runnable cases.
+
+### I2 — Result identity and cross-revision diagnosis
+
+- [ ] Bind the admitted simulation target digest and per-case package digests
+  to the run. Key Perf attempts by stage **and target**, so several FPGA or
+  ASIC targets remain distinct in comparisons and summaries.
+- [ ] Compare two exact core revisions only when config, target, component and
+  package identities are equivalent. Record new/fixed/unchanged failures and
+  non-equivalence with links to both retained raw logs; never infer an ISA
+  regression solely from a changed outcome.
+- [ ] Prove the latest-three-tested-commits raw-log window and compact older
+  summaries on the public update path, including a failed new commit and a
+  still-readable prior qualified result.
+
+### I3 — Complete specialist results and release pins
+
+- [ ] Normalize successful FPGA reports into typed Perf measurements instead
+  of leaving the generic result partial. Keep the raw ECP5 and Vivado reports
+  independently inspectable. Diagnose VexRiscv's ASAP7 memory-limit failure
+  through Perf's reviewed source/target repair path; do not turn it into a
+  pass by changing ProcessorCI's aggregation.
+- [ ] Requalify the selected Tests and Perf branch commits and promote them to
+  reviewed component `main` pins. Continue recording their exact gitlinks in
+  every run. The byte-verified configuration-contracts snapshot is an accepted
+  interim pin; replace it with a reviewed submodule when its hosted URL is
+  supplied.
+- [ ] Integrate Inspector's checked ISA handoff in a later component update.
+  Until then, keep the source-backed ISA assumption visible in selection and
+  prevent it from becoming a checked ISA or DUT behavior claim.
+
+### I4 — Moving core updates and parallel operation
+
+- [ ] Reconcile tracked branches on pushes and by scheduled fallback. Enqueue
+  every newly reachable commit, deduplicate by core and SHA, and diagnose
+  force-pushed or missing history without rewriting the admitted config.
+- [ ] Use one immutable dependency plan for serial and parallel modes. Admit
+  independent jobs within CPU, memory and scratch budgets, isolate build
+  roots, and serialize only named exclusive resources such as a board or
+  license. Record interrupted/crashed attempts and retry without overwriting
+  prior logs.
+- [ ] Demonstrate two independent core revisions or jobs overlapping while a
+  dependent job waits, then show the same job identities and outcomes in
+  serial mode. Add a local headless CI tier for these contracts.
+
+### I5 — Coordination and repository handoff
+
+- [ ] Expose the same registry, plan, target facts and result APIs through a
+  central MCP, including unresolved requirements and bounded repair proposals.
+  The ordinary URL workflow remains callable without an agent.
+- [ ] Remove replaced legacy orchestration and document the supported CLI,
+  target inventory, result retention and limits after the end-to-end command
+  and comparison checks pass. Board execution is an additional tier when a
+  physical board and pin binding exist.
 
 ## Two different kinds of revision
 
@@ -36,22 +136,21 @@ operational states, not three competing sources of core code. A failed test
 does not roll the observed commit back. Each result is keyed by its tested
 commit and configuration version.
 
-## Replacement scope
+## Replacement scope and legacy baseline
 
-The present repository is a legacy FPGA build/Jenkins utility. Its
+The repository began as a legacy FPGA build/Jenkins utility. Its
 [`main.py`](../main.py) and [`core/fpga.py`](../core/fpga.py) read flat JSON,
 select a local `rtl/<core>.sv`, create board Tcl and build or flash it. The
 [`config_generator.py`](../config_generator.py) duplicates Discover, while
 [`core/jenkins.py`](../core/jenkins.py) embeds old test commands and fixed
-serial ports. `config/` has 91 flat JSON files and `rtl/` has 94 SV wrappers;
-RV-Bench currently has 202 named configs. Main ProcessorCI has no common job
-plan or source-pinned cross-tool result.
+serial ports. `config/` held 91 flat JSON files and `rtl/` held 94 SV wrappers;
+the compared RV-Bench corpus had 202 named configs. These counts describe the
+baseline, not the current URL workflow or a qualification denominator.
 
-The new production path can be written from scratch in an isolated refactor
-branch. Keep the old tree available in Git history and capture a few legacy
-commands/results before removal. Replace the old root scripts, local wrapper
-collection, board build generator and Jenkins template after the new path has
-selected end-to-end evidence. Existing unrelated untracked work under
+The new production path is being built in an isolated refactor branch. Keep
+the old tree available in Git history and replace the root scripts, local
+wrapper collection, board build generator and Jenkins template after I1/I2
+provide selected end-to-end evidence. Existing unrelated untracked work under
 `config/regfile_interfaces/` must be left untouched during the replacement.
 
 RV-Bench provides the architectural pattern: a stable job key, prepared core
@@ -302,10 +401,11 @@ executed must produce a precise diagnostic, not a fabricated pass.
    of every required case qualifies that wrapper. A repair proposal gets its
    own candidate and full validation; it does not replace a passing wrapper
    or alter the core source without checked evidence.
-4. Ask Inspector for a checked ISA on the selected source and wrapper.
-   Select every ISA-matching case in the finite Tests catalogs by default.
-   An unknown ISA is a visible selection blocker, not a guessed successful
-   qualification.
+4. Use Inspector's checked ISA when that handoff is integrated. In the interim,
+   accept only an explicitly labeled, source-backed ISA assumption for package
+   selection. Select every matching case in the finite Tests catalogs by
+   default. An unknown ISA is a visible selection blocker, not a guessed
+   successful qualification.
 5. Build a simulator execution target from the qualified wrapper and checked
    Controller/Communication capabilities. Preflight every selected package
    for reset, memory, loading and completion. Run those whose target facts
@@ -317,14 +417,11 @@ executed must produce a precise diagnostic, not a fabricated pass.
    identities, and a diagnosis of the first failing boundary. Register the
    branch for future push-triggered runs with this config unchanged.
 
-The current gaps for this entry point are: a top-level URL resolver and
-multi-top identity policy; automatic promotion of a validated first config;
-a public Wrapper mapping from generated route to its full required validation
-suite; a typed Inspector ISA handoff; a finite cross-repository test catalog;
-an automatically constructed simulator target with checked Controller
-memory/reset/loading/completion facts; and an end-to-end planner that saves
-partial results. The existing specialist commands supply pieces of this path,
-but no ProcessorCI command composes them today.
+The public URL command now composes Discover, Wrapper, Tests selection and
+supported host Perf targets. Its next executable boundary is I1: checked
+Controller/Communication target facts and actual package execution. I0 also
+retains the multi-top identity gap. Inspector is explicitly deferred, and the
+remaining operational gates are listed above.
 
 ## Core update workflow
 
@@ -365,58 +462,16 @@ the same role if its history is retained. Run evidence belongs in an artifact
 store or results database so frequent upstream pushes do not add bulky logs
 to the source repository.
 
-## Initial implementation order
+## Completion rule
 
-1. Create a new refactor branch and capture the minimal legacy CLI/board
-   baseline. Add the component submodules from reviewed `main` commits once
-   the configuration-contracts remote exists. Record their gitlink SHAs in
-   every run.
-2. Implement the core registry, exact-SHA fetcher, update event/reconcile
-   path and immutable run/log store. Verify with a small local synthetic Git
-   repo that two pushes produce two separate retained runs while the reviewed
-   config remains byte-identical.
-3. Implement the job planner, serial and resource-aware parallel executors,
-   workspace, tool adapters, execution-target fact contract and
-   framework-owned result comparison. Start with a single
-   source-pinned core and Discover → Wrapper validation before expanding the
-   stage graph. Verify that an unchanged test passing at the old SHA and
-   failing at the new SHA retains both logs and is classified correctly.
-4. Add the central MCP as a facade over those same APIs. Exercise missing,
-   conflicting and reviewed execution-target facts before adding Perf stage
-   jobs and one Tests directed RTL package. Then add selected riscv-dv and
-   ACT4 packages; ACT4 needs its separately reviewed UDB/Sail/linker/macro
-   profile.
-5. Add a local headless CI tier and scheduled upstream reconciliation. Add
-   hosted CI or board execution only where tools and hardware are available.
-   Remove replaced legacy code and update user docs after selected command
-   and result checks pass.
-
-## Main integration gaps
-
-- A portable remote for `processor_ci_configuration_contracts` is absent.
-  URL onboarding temporarily uses a byte-verified vendored package snapshot
-  pinned to a local upstream commit; that snapshot is recorded in every run
-  and must become a reviewed `main` gitlink when the remote is available.
-- Existing component checkouts are on different branches and some worktrees
-  are dirty. Select committed `main` SHAs for submodules and requalify exact
-  cross-tool combinations; do not import worktree state as a pin.
-- Discover publishes one reviewed neutral config in this checkout. Other
-  cores need reviewed neutral configs or an explicitly labeled compatibility
-  path; the 91 old flat configs cannot be promoted by filename alone.
-- A versioned ProcessorCI execution-target contract and cross-tool run record
-  do not yet exist. The shared effective-job resolver handles inputs, while
-  ProcessorCI must capture target capabilities, final argv and observed
-  execution results.
-- URL-only onboarding, multi-top handling, first-config admission, complete
-  per-wrapper validation mapping, typed ISA handoff, and default selection
-  of the full finite ISA-matching test catalog are not integrated today.
-- Core update triggers, immutable raw-log storage, per-case regression
-  comparison, retry/deduplication and failure diagnosis are not present in
-  main ProcessorCI.
-- A shared dependency planner, resource-aware parallel executor, per-job
-  scratch isolation and crash receipts are not present in main ProcessorCI.
-- No central MCP or versioned target-fact contract currently coordinates
-  specialist evidence with ACT4/riscv-dv eligibility and execution needs.
+I1 and I2 establish the first complete, comparable URL-to-simulation run.
+I3 makes the selected specialist outputs and component pins suitable for a
+reviewed repository handoff. I4 supplies the moving-core and parallel service
+promised by ProcessorCI. I5 completes the coordination and cleanup layer.
+An individual target's synthesis or DUT test failure is an honest completed
+attempt when its inputs and logs are retained; it is not evidence that the
+whole workflow is qualified. Host-absent boards, unsupported target profiles
+and deferred Inspector work retain explicit scope labels.
 
 ## Source references
 
