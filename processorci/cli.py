@@ -71,7 +71,7 @@ def parser() -> argparse.ArgumentParser:
     run_queue.add_argument("--mode", choices=("serial", "parallel"), default="parallel")
     run_queue.add_argument("--max-jobs", type=_positive, default=2)
     run_queue.add_argument("--memory-budget-gib", type=_positive, default=24)
-    run_queue.add_argument("--scratch-budget-gib", type=_positive, default=8)
+    run_queue.add_argument("--scratch-budget-gib", type=_positive, default=12)
     run_queued = commands.add_parser("run-queued", help="run one queued exact core revision")
     run_queued.add_argument("item_id")
     execute_queued = commands.add_parser(
@@ -158,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "verify-queued":
             _processorci_revision()
             output = verify_queued_item(state, args.item_id)
-            code = 0
+            code = 0 if output["run_status"] == "passed" else 2
         elif args.command == "retry-queued":
             output = retry_queued_item(state, args.item_id)
             code = 0

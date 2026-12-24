@@ -102,17 +102,22 @@ source-backed ISA assumption.
 
 ### I4 — Moving core updates and parallel operation
 
-- [ ] Reconcile tracked branches on pushes and by scheduled fallback. Enqueue
+- [x] Reconcile tracked branches on pushes and by scheduled fallback. Enqueue
   every newly reachable commit, deduplicate by core and SHA, and diagnose
   force-pushed or missing history without rewriting the admitted config.
-- [ ] Use one immutable dependency plan for serial and parallel modes. Admit
+- [x] Use one immutable dependency plan for serial and parallel modes. Admit
   independent jobs within CPU, memory and scratch budgets, isolate build
   roots, and serialize only named exclusive resources such as a board or
   license. Record interrupted/crashed attempts and retry without overwriting
   prior logs.
-- [ ] Demonstrate two independent core revisions or jobs overlapping while a
+- [x] Demonstrate two independent core revisions or jobs overlapping while a
   dependent job waits, then show the same job identities and outcomes in
   serial mode. Add a local headless CI tier for these contracts.
+
+I4 local closure evidence is in `docs/i4-integration-checkpoint.md`. The
+full VexRiscv URL rerun produced retained FPGA and ASIC receipts; its ASIC
+profile failed the existing synthesis memory limit, which is recorded as a
+target outcome rather than a moving-core or scheduler failure.
 
 ### I5 — Coordination and repository handoff
 

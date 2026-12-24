@@ -56,7 +56,12 @@ def test_queued_plan_freezes_two_independent_runs_and_dependent_receipts(tmp_pat
                            "run_id": "2" * 32}]
     path.write_text(json.dumps({"schema_version": 1,
                                 "items": [first, second], "diagnostics": []}))
-    assert len(build_queued_plan(state, processorci_revision="e" * 40).jobs) == 2
+    remaining = build_queued_plan(state, processorci_revision="e" * 40).jobs
+    assert len(remaining) == 2
+    run = next(job for job in remaining if job.stage == "url_workflow")
+    assert (run.resources.cpu, run.resources.memory_bytes,
+            run.resources.scratch_bytes) == (4, 24 * 1024 ** 3,
+                                            12 * 1024 ** 3)
 
 
 def test_queued_plan_rejects_missing_work_and_unpinned_revision(tmp_path):

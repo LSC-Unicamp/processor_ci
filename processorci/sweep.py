@@ -40,7 +40,9 @@ def build_queued_plan(
             processorci_revision):
         raise ValueError("ProcessorCI revision must be a full Git SHA")
     state = Path(state_root).resolve()
-    run_need = run_resources or ResourceNeed(2, 12 * _GIB, 4 * _GIB, 7200)
+    # The default URL job includes a Perf ASIC container capped at 20 GiB;
+    # reserve headroom for its host-side orchestrator and temporary files.
+    run_need = run_resources or ResourceNeed(4, 24 * _GIB, 12 * _GIB, 7200)
     verify_need = verify_resources or ResourceNeed(1, 256 * 1024 ** 2,
                                                   64 * 1024 ** 2, 60)
     jobs: list[JobSpec] = []
