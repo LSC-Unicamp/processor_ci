@@ -291,6 +291,11 @@ class CoordinationActions(CoordinationService):
                 or result.get("plan_digest") != plan["plan_digest"]
                 or result.get("stage") != original["stage"]):
             raise ValueError("Perf replay result differs from admitted job")
+        if (_checked_file(catalog_path, catalog_sha256,
+                          maximum=16 * 1024 * 1024) is None
+                or _checked_file(review_path, reviewed["review_sha256"],
+                                 maximum=1024 * 1024) is None):
+            raise ValueError("Perf replay inputs changed during attachment")
         payload = {"schema_version": 1, "session_id": session_id,
                    "run_id": session["run_id"], "provider": "perf",
                    "component_revision": context["component_revision"],
@@ -300,6 +305,11 @@ class CoordinationActions(CoordinationService):
                    "original_job_id": original_job_id,
                    "candidate_catalog_sha256": catalog_sha256,
                    "candidate_catalog_path": str(catalog_path),
+                   "review_receipt_path": str(review_path),
+                   "review_receipt_sha256": reviewed["review_sha256"],
+                   "replay_admission_path": str(admission_path),
+                   "replay_admission_sha256": hashlib.sha256(
+                       admission_path.read_bytes()).hexdigest(),
                    "status": "validated" if result.get("status") == "succeeded"
                    else "evidence_only",
                    "specialist_result": {"status": result.get("status"),
@@ -331,9 +341,12 @@ class CoordinationActions(CoordinationService):
                             if key != "attachment_id"}) != attachment_id):
             raise ValueError("specialist attachment identity changed")
         if saved.get("candidate_catalog_sha256"):
-            path = Path(saved.get("candidate_catalog_path", ""))
-            if (not path.is_absolute() or not path.resolve(strict=False).is_relative_to(self.state)
-                    or _checked_file(path, saved["candidate_catalog_sha256"],
-                                     maximum=16 * 1024 * 1024) is None):
-                raise ValueError("Perf replay candidate catalog changed")
+            for name, maximum in (("candidate_catalog", 16 * 1024 * 1024),
+                                  ("review_receipt", 1024 * 1024),
+                                  ("replay_admission", 1024 * 1024)):
+                path = Path(saved.get(f"{name}_path", ""))
+                if (not path.is_absolute() or not path.resolve(strict=False).is_relative_to(self.state)
+                        or _checked_file(path, saved.get(f"{name}_sha256", ""),
+                                         maximum=maximum) is None):
+                    raise ValueError(f"Perf replay {name.replace('_', ' ')} changed")
         return saved
