@@ -345,6 +345,9 @@ def run_wrapper_workflow(
         return finish("unsupported", str(validated.get("reason") or "no source-bound behavioral oracle"))
     if validated.get("status") != "behavior_pass":
         return finish("failed", str(validated.get("reason") or "Wrapper behavioral oracle failed"))
+    if validated.get("qualification") == "protocol-only":
+        qualification = "protocol_only"
+        return finish("behavior_only", "bus workload passed; selected-core execution remains missing")
     if validated.get("qualification") != "fixed-fixture-behavior-only":
         return finish("failed", "Wrapper behavioral result has unexpected qualification")
     qualification = "fixed_fixture_behavior_only"

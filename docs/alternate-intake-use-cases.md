@@ -36,9 +36,10 @@ ordinary workflow only if Discover freshly publishes byte-identical neutral
 config input; a mismatch blocks before Wrapper. The snapshot of a supplied
 wrapper bundle is rechecked and imported as one private candidate when it
 contains exactly one HDL file. Its candidate goes through the same compile
-and behavioral suite as rendered candidates. A helper-file bundle or absent
-matching oracle remains unqualified; the historical wrapper label does not
-substitute for current evidence.
+  and behavioral suite as rendered candidates. Its bus fixture and a selected
+  processor program must both pass before full qualification. A missing
+  matching program or protocol fixture leaves `missing_suite` populated; the
+  historical wrapper label does not substitute for current evidence.
 
 `add --source-revision SHA` is available with supplied inputs to select the
 exact reviewed core commit before fresh validation.

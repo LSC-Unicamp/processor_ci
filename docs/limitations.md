@@ -21,9 +21,12 @@
   be imported and qualified only through the same exact compile and behavior
   suite as a rendered candidate. Imported SV/VHDL AHB-Lite, AXI4-Lite, simple
   AXI4 and supported direct Wishbone profiles can use checked single or dual
-  request protocol replay with helper HDL; its receipt states that the selected
-  core was compiled but not executed. Other imported profiles remain
-  unsupported without a matching reusable protocol suite. Focused
+  request protocol replay with helper HDL. That replay alone remains
+  `incomplete`: the selected core must also pass an admitted executable
+  workload. The exact pinned PicoRV32 and VexRiscv jobs have both workload
+  classes; other imported profiles retain `selected_core_execution_behavior`
+  in `missing_suite`. Other imported profiles remain unsupported without a
+  matching reusable protocol suite. Focused
   Tests selection labels the selected subset and does not establish complete
   ISA coverage or a general execution target.
   Of its 202 wrappers, 134 have a positive RV-Bench validation record, four

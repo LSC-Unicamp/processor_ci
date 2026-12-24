@@ -1,8 +1,8 @@
-"""Bounded protocol replay for two archived, imported real-core wrappers.
+"""Bounded protocol and program checks for archived imported wrappers.
 
 The selected real core and wrapper are analyzed together first. The replay then
-substitutes a bus stimulus with the selected core's exact entity declaration;
-it exercises wrapper wiring, not the processor's instruction execution.
+substitutes a bus stimulus with the selected core's exact entity declaration.
+Each selected processor also executes the pinned load/store program afterward.
 """
 
 import hashlib
@@ -10,12 +10,14 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "components/wrapper"))
 CORES = ROOT.parent / "RV-Bench" / "cores"
 ARCHIVE = "rvbench-v1.0-correction5-8653260"
 PINS = {
@@ -42,6 +44,7 @@ SV_PINS = {
         "9d2f042794f21067c5c7e31cdf00993ccdc87bb40342b226ef00d900ef66f698",
     ),
 }
+PROGRAM_SHA = "aac3831c11ff687cc973fa5e922e56a25def014d213f209366c9bacbce7692ab"
 
 
 def _run(argv, cwd, *, timeout=60):
@@ -49,6 +52,27 @@ def _run(argv, cwd, *, timeout=60):
     output = (result.stdout + result.stderr).decode(errors="replace")
     assert result.returncode == 0, output[:2000]
     return output
+
+
+def _program_image(path):
+    package = ROOT / "components/wrapper/tests/fixtures/wrapper_directed_load_store.json"
+    assert hashlib.sha256(package.read_bytes()).hexdigest() == PROGRAM_SHA
+    document = json.loads(package.read_text())
+    assert document["isa"] == "rv32i" and document["entry"] == 0
+    assert document["oracle"]["events"] == [
+        {"kind": "read", "address": 256, "value": 5},
+        {"kind": "write", "address": 260, "value": 5},
+        {"kind": "write", "address": 60, "value": 5},
+    ]
+    words = [0] * 1024
+    for segment in document["segments"]:
+        data = bytes.fromhex(segment["hex"])
+        assert len(data) == segment["file_size"] and len(data) % 4 == 0
+        for index in range(0, len(data), 4):
+            words[(segment["address"] + index) // 4] = int.from_bytes(
+                data[index:index + 4], "little")
+    path.write_text("".join(f"{word:08x}\n" for word in words))
+    return words
 
 
 @pytest.mark.parametrize("name", ("leaf", "potato"))
@@ -118,6 +142,27 @@ def test_archived_imported_wrapper_wishbone_protocol(tmp_path, name):
                    "--stop-time=500ns"), replay)
     assert output.count("WISHBONE_DIRECT_PROTOCOL_PASS requests=2 acks=2 memory=11bb33dd") == 1
 
+    from core.hdl_process import validate_wrapper_simulation
+    from core.vhdl_response_oracle import VhdlAckEvent
+
+    image = tmp_path / "program.hex"
+    words = _program_image(image)
+    order = ([0, 4, 8, 256, 12, ("W", 260), 16, ("W", 60)] if name == "leaf"
+             else [0, 4, 8, 256, 8, 12, ("W", 260), 12, 16, ("W", 60)])
+    expected = tuple(VhdlAckEvent(
+        isinstance(item, tuple), item[1] if isinstance(item, tuple) else item,
+        5 if isinstance(item, tuple) else 0,
+        0 if isinstance(item, tuple) else words[item // 4], 0) for item in order)
+    result = validate_wrapper_simulation(
+        name, [str(path) for path in sources], [], extra_flags=list(flags),
+        wrapper_path=wrapper, build_dir=tmp_path / "program-build", memory_file=image,
+        simulation_cycles=4000, timeout=120, is_vhdl=True, vhdl_standard="08",
+        vhdl_expected_ack_events=expected, vhdl_final_write=(60, 5),
+        vhdl_completion_on_signature=True)
+    assert (result["status"], result["stage"], result["smoke_only"]) == (
+        "pass", "directed", False), result
+    assert result["directed_validation"]["observed_count"] == len(expected)
+
 
 @pytest.mark.parametrize("name", tuple(SV_PINS))
 def test_archived_grande_risco_full_word_protocol(tmp_path, name):
@@ -181,3 +226,23 @@ def test_archived_grande_risco_full_word_protocol(tmp_path, name):
           str(testbench), str(substitute), str(wrapper)), tmp_path, timeout=120)
     output = _run((str(build / "Vtb"),), tmp_path)
     assert output.count("WISHBONE_DIRECT_PROTOCOL_PASS requests=2 acks=2 memory=aabbccdd") == 1
+
+    from core.hdl_process import validate_wrapper_simulation
+    from core.transaction_oracle import parse_accepted_events
+
+    image = tmp_path / "program.hex"
+    words = _program_image(image)
+    result = validate_wrapper_simulation(
+        name, [str(path) for path in sources], includes, wrapper_path=wrapper,
+        build_dir=tmp_path / "program-build", memory_file=image,
+        simulation_cycles=4000, timeout=120, trace_all_transactions=True)
+    assert result["status"] == "pass", result
+    events, malformed = parse_accepted_events(result["stdout_tail"])
+    assert malformed is None
+    expected = [(False, address, words[address // 4]) for address in (0, 4, 8)]
+    expected += [(False, 256, 5), (False, 12, words[3]), (True, 260, 5),
+                 (False, 16, words[4]), (True, 60, 5)]
+    assert [(event.we, event.addr, event.wdata if event.we else event.rdata)
+            for event in events[:len(expected)]] == expected
+    assert sum(event.we and event.addr == 60 and event.wdata == 5
+               for event in events) == 1

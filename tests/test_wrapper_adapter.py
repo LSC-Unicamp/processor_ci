@@ -40,7 +40,7 @@ for flag in ("config", "source-root", "frontend", "stage", "project-id", "interf
 a=p.parse_args()
 ids={name: (format(i,"x")*64)[:64] for i,name in enumerate(("inspect-project","inspect-interface","detect-bus","select-adapter","propose-connections","render-wrapper","compile-wrapper","validate-wrapper"),1)}
 mode=os.environ.get("FAKE_WRAPPER_RESULT","behavior_pass")
-status={"inspect-project":"inspected","inspect-interface":"ok","detect-bus":"identified","list-adapters":"available","select-adapter":"selected_for_binding","propose-connections":"admitted_for_render","render-wrapper":"rendered_unvalidated","compile-wrapper":"compiled","validate-wrapper":"behavior_pass" if mode=="full" else mode}[a.operation]
+status={"inspect-project":"inspected","inspect-interface":"ok","detect-bus":"identified","list-adapters":"available","select-adapter":"selected_for_binding","propose-connections":"admitted_for_render","render-wrapper":"rendered_unvalidated","compile-wrapper":"compiled","validate-wrapper":"behavior_pass" if mode in ("full","protocol") else mode}[a.operation]
 row={"status":status,"id":ids.get(a.operation)}
 if a.operation=="inspect-project":
  row["source_revision"]=subprocess.check_output(["git","-C",a.source_root,"rev-parse","HEAD"],text=True).strip()
@@ -58,7 +58,7 @@ if a.operation=="compile-wrapper":
  row["candidate_id"]=ids["render-wrapper"]
  row["profile"]="axi4lite-master32-single"
 if a.operation=="validate-wrapper":
- row["qualification"]="fully-qualified" if mode=="full" else "fixed-fixture-behavior-only" if status=="behavior_pass" else "none"
+ row["qualification"]="fully-qualified" if mode=="full" else "protocol-only" if mode=="protocol" else "fixed-fixture-behavior-only" if status=="behavior_pass" else "none"
  row["qualification_status"]="fully_qualified" if mode=="full" else "incomplete"
  row["candidate_id"]=ids["render-wrapper"]
  row["compile_id"]=ids["compile-wrapper"]
@@ -66,14 +66,15 @@ if a.operation=="validate-wrapper":
  row["source_sha256"]=os.environ["FAKE_SOURCE_SHA256"]
  row["profile"]="axi4lite-master32-single"
  row["required_suite"]=["selected_source_and_binding_integrity", "generated_candidate_compilation", "candidate_route_protocol_behavior", "selected_core_execution_behavior"]
- row["completed_suite"]=row["required_suite"] if mode=="full" else row["required_suite"][:2]
- row["missing_suite"]=[] if mode=="full" else row["required_suite"][2:]
+ row["completed_suite"]=row["required_suite"] if mode=="full" else row["required_suite"][:3] if mode=="protocol" else row["required_suite"][:2]
+ row["missing_suite"]=[] if mode=="full" else row["required_suite"][3:] if mode=="protocol" else row["required_suite"][2:]
  row["qualification_scope"]={"config_sha256":os.environ["FAKE_CONFIG_SHA256"],"source_revision":os.environ["FAKE_SOURCE_REVISION"],"source_sha256":row["source_sha256"],"candidate_sha256":row["candidate_sha256"],"profile":row["profile"]} if mode=="full" else None
  row["reason"]="no fixed oracle" if status=="unsupported" else None
 print(json.dumps(row))
 ''')
     for mode, expected_status, expected_qualification in (
         ("behavior_pass", "behavior_only", "fixed_fixture_behavior_only"),
+        ("protocol", "behavior_only", "protocol_only"),
         ("unsupported", "unsupported", "compiled_only"),
         ("full", "qualified", "fully_qualified"),
     ):
@@ -91,4 +92,5 @@ print(json.dumps(row))
                    and Path(step.stderr_path).is_file() for step in result.steps)
         assert result.as_dict()["steps"][-1]["operation"] == "validate-wrapper"
         assert result.missing_suite == (() if mode == "full" else
+                                        ("selected_core_execution_behavior",) if mode == "protocol" else
                                         ("candidate_route_protocol_behavior", "selected_core_execution_behavior"))
