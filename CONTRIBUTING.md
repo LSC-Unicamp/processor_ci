@@ -73,7 +73,7 @@ Thank you for considering contributing to the project! We’re happy to welcome 
   ```  
 - **Pylint**:  
   ```bash  
-  pylint $(git ls-files '*.py' ':!utils/*') --max-locals=30 --disable=duplicate-code,import-error  
+  pylint $(git ls-files '*.py') --max-locals=30 --disable=duplicate-code,import-error
   ```  
 
 ## Communication  

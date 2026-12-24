@@ -33,6 +33,7 @@ python jenkins_generator.py -d config/ -f "digilent_arty_a7_100t,xilinx_vc709"
 import os
 import json
 import argparse
+import shutil
 from pathlib import Path
 from typing import Dict, Any, List
 from core.config import load_config
@@ -135,9 +136,11 @@ def generate_single_jenkinsfile(
         extra_flags
     )
     
-    os.rename('Jenkinsfile', f'{DEFAULT_BASE_DIR}{config["name"]}.Jenkinsfile')
+    destination = Path(output_dir) / f'{processor_name}.Jenkinsfile'
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move('Jenkinsfile', destination)
 
-    return f'{DEFAULT_BASE_DIR}{config["name"]}.Jenkinsfile'
+    return str(destination)
 
 
 def generate_all_pipelines(

@@ -3,7 +3,7 @@
 Status: active integration roadmap, reconciled 2026-12-23. The integration
 gates below define the work needed to turn the current URL intake into a
 repeatable cross-tool workflow. Earlier sections retain the architecture and
-ownership decisions; the dated [URL onboarding checkpoint](url-onboarding-checkpoint.md)
+ownership decisions; the dated [URL onboarding checkpoint](evidence/url-onboarding-checkpoint.md)
 records the exact implemented commits and run evidence. A checked box means
 the stated bounded capability has executable evidence, not that every core or
 platform is qualified.
@@ -54,7 +54,7 @@ diagnostic and does not change the selected config or suppress other jobs.
   blocked without hiding the runnable cases.
 
 I1 closed for the reviewed PicoRV32 `picorv32_wb` URL target on 2026-12-23.
-The [I1 URL checkpoint](i1-url-target-checkpoint.md) pins the exact run,
+The [I1 URL checkpoint](evidence/i1-url-target-checkpoint.md) pins the exact run,
 selected package, target facts, raw asset archive and blocked decisions.
 It does not qualify other cores, top choices, target profiles or Perf jobs.
 
@@ -72,7 +72,7 @@ It does not qualify other cores, top choices, target profiles or Perf jobs.
   still-readable prior qualified result.
 
 I2 closed for the selected URL workflow on 2026-12-23. The
-[I2 result checkpoint](i2-result-identity-checkpoint.md) separates real
+[I2 result checkpoint](evidence/i2-result-identity-checkpoint.md) separates real
 same-target replay from the bounded four-revision orchestration test. It does
 not claim that the current PicoRV32 run has a complete Perf result.
 
@@ -95,7 +95,7 @@ not claim that the current PicoRV32 run has a complete Perf result.
 
 I3 current integration scope closed on 2026-12-23. The dated scope decision
 defers the Inspector handoff to a later component update; its frozen check
-remains open. The [I3 checkpoint](i3-specialist-results-release-pins.md)
+remains open. The [I3 checkpoint](evidence/i3-specialist-results-release-pins.md)
 records the reviewed FPGA measurements, ASIC memory diagnosis, and Tests/Perf
 `main` pins. No checked ISA or DUT behavior is inferred from the interim
 source-backed ISA assumption.
@@ -114,7 +114,7 @@ source-backed ISA assumption.
   dependent job waits, then show the same job identities and outcomes in
   serial mode. Add a local headless CI tier for these contracts.
 
-I4 local closure evidence is in `docs/i4-integration-checkpoint.md`. The
+I4 local closure evidence is in `docs/evidence/i4-integration-checkpoint.md`. The
 full VexRiscv URL rerun produced retained FPGA and ASIC receipts; its ASIC
 profile failed the existing synthesis memory limit, which is recorded as a
 target outcome rather than a moving-core or scheduler failure.
@@ -131,7 +131,7 @@ target outcome rather than a moving-core or scheduler failure.
 
 The implementation sequence, dated Perf replay scope amendment, and AI
 evidence boundaries are in `docs/i5-mcp-coordination-plan.md`. The
-[I5 checkpoint](i5-coordination-actions-checkpoint.md) records the two URL
+[I5 checkpoint](evidence/i5-coordination-actions-checkpoint.md) records the two URL
 runs, bounded target probe, specialist handoffs and replay disposition. The
 legacy command inventory found no root script whose caller and output were
 already covered by the URL CLI; those compatibility entry points remain.
@@ -181,11 +181,12 @@ serial ports. `config/` held 91 flat JSON files and `rtl/` held 94 SV wrappers;
 the compared RV-Bench corpus had 202 named configs. These counts describe the
 baseline, not the current URL workflow or a qualification denominator.
 
-The new production path is being built in an isolated refactor branch. Keep
-the old tree available in Git history and replace the root scripts, local
-wrapper collection, board build generator and Jenkins template after I1/I2
-provide selected end-to-end evidence. Existing unrelated untracked work under
-`config/regfile_interfaces/` must be left untouched during the replacement.
+The URL path is implemented on the refactor branch. The dated
+[artifact cleanup decision](decisions/repository-artifact-cleanup-2026-12-24.md)
+removes generated logs and Jenkinsfiles, groups pinned evidence, and retains
+legacy inputs and entrypoints where caller and output parity is still absent.
+Existing unrelated untracked work under `config/regfile_interfaces/` remains
+untouched. This status note does not change the frozen checks above.
 
 RV-Bench provides the architectural pattern: a stable job key, prepared core
 workspace, tool context, isolated scratch/results, resource-aware runner and
