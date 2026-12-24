@@ -59,6 +59,26 @@ qualify a current run. Parallel jobs use isolated workspaces and the same
 resource-aware scheduler as `run-queue`; the host may run fewer jobs than
 `--max-jobs` when memory or scratch is low.
 
+## Supplied inputs and focused Tests selection
+
+`validate-inputs` copies a neutral config or wrapper bundle into an immutable
+input snapshot and checks its structure without running HDL tools:
+
+```bash
+python -m processorci.cli --state-root STATE validate-inputs https://github.com/OWNER/CORE.git --config core.json --wrapper-bundle wrapper-files/
+python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.git --config core.json
+python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.git --extension M
+python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.git --case-id RV32I/basic/CASE
+```
+
+`add --config` proceeds only when a fresh Discover validation publishes the
+exact submitted neutral config bytes. A different config is retained and
+blocked before Wrapper. A supplied wrapper bundle is currently a snapshot for
+review; there is no imported-wrapper qualification claim. `--family`,
+`--extension`, and `--case-id` select from the pinned, ISA-compatible Tests
+inventory after Wrapper qualifies. The receipt identifies focused coverage
+separately from the default full compatible selection.
+
 For an interactive workflow, start
 `python -m processorci.mcp_server --state-root STATE`. It exposes the same
 read-only run views plus `open_specialist_session`,

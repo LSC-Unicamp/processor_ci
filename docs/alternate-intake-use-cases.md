@@ -1,8 +1,9 @@
 # Additional ProcessorCI entry paths — design review
 
-Date: 2026-12-24. The named catalog selection and parallel batch slice below
-is implemented. The other intake paths remain proposals. This does not amend
-the frozen I0–I5 checks.
+Date: 2026-12-24. Named catalog selection, parallel batch planning, supplied
+input snapshots, exact-match neutral config admission, and focused Tests
+selection are implemented. The other paths remain proposals. This does not
+amend the frozen I0–I5 checks.
 
 ## Implemented catalog slice
 
@@ -26,14 +27,28 @@ per-config receipts. The imported wrapper validation label is retained as
 provenance only. This slice does not admit a supplied wrapper, new config
 version for a moving core, or arbitrary flat-to-neutral conversion.
 
+`validate-inputs URL --config FILE [--wrapper-bundle DIR]` also snapshots
+bounded user files with hashes and validates a neutral config against the
+pinned Infrastructure schema, URL and optional top/revision. It does not run
+Discover, Wrapper or Tests. `add URL --config FILE` proceeds through the
+ordinary workflow only if Discover freshly publishes byte-identical neutral
+config input; a mismatch blocks before Wrapper. The snapshot of a supplied
+wrapper bundle remains pending a public Wrapper import-candidate API.
+`add URL [--family FAMILY] [--extension EXT] [--case-id ID]` filters only the
+already pinned, ISA-compatible Tests inventory after Wrapper qualification.
+The run records selected and excluded IDs, a selection digest, and whether
+coverage was focused or full compatible. Tests not selected by a focused run
+are never counted as passed.
+
 ## Current boundary
 
 `add URL` fetches a GitHub revision, runs Discover, admits its published neutral
 config and same-run report, asks Wrapper to generate and fully qualify a
 candidate, then selects ISA-compatible Tests and host Perf targets. `--top`
 restricts Discover's choice. The registry holds one immutable config per
-tracked core and branch. The CLI has no supplied-config, supplied-wrapper or
-test-filter options. A new config digest cannot replace the admitted one.
+tracked core and branch. A new config digest cannot replace the admitted one.
+Supplied wrapper qualification and a separate ad hoc replay command are not
+yet available.
 
 Discover's current `revalidate` operation needs a prior Discover report. Its
 `--core-config` option is a bounded embedded-patch discovery path for Verilog,
@@ -42,8 +57,9 @@ workflow renders its own candidate and validates that candidate ID. It has no
 public operation for a supplied wrapper file. Test selection inventories all
 compatible committed cases. Actual RTL execution is presently tied to pinned
 PicoRV32 and VexRiscv target harnesses; other cases remain visibly blocked.
-The versioned RV-Bench catalog is static reference material, not an automatic
-input to `add` or a source of current Wrapper qualification.
+The versioned RV-Bench catalog remains historical reference material; named
+catalog jobs and `add --config` never treat its old Wrapper labels as current
+qualification.
 
 ## Use cases and required outcomes
 
@@ -70,9 +86,10 @@ assumption, not checked ISA evidence. Conflicting or absent evidence must
 remain visible. A test failure can then be diagnosed without automatically
 changing the admitted ISA.
 
-## Proposed CLI
+## Target CLI
 
-Keep `add URL` unchanged. Extend it with optional, explicit candidate inputs:
+The commands above implement a subset of this target interface. Remaining
+options below still need their validation and execution paths:
 
 ```text
 processorci add URL [--branch BRANCH] [--top TOP]

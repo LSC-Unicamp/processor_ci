@@ -20,7 +20,7 @@ from processorci.adapters.perf import inspect_perf_readiness
 from processorci.adapters.perf_execution import execute_perf_job
 from processorci.adapters.tests import select_tests
 from processorci.adapters.wrapper import WrapperHandoff, run_wrapper_workflow
-from processorci.contracts import infrastructure_contracts
+from processorci.contracts import contract_api, infrastructure_contracts
 from processorci.generator_profiles import select_generator_profile
 from processorci.host_perf import discover_host_perf_targets
 from processorci.perf_targets import REQUIRED_STAGES, select_perf_targets
@@ -45,6 +45,7 @@ from processorci.stage_configs import publish_perf_stage_config
 from processorci.test_profiles import select_test_isa_profile
 from processorci.target_facts import build_target_fact_receipt
 from processorci.test_execution import archive_selected_assets, preflight_tests
+from processorci.test_filters import filter_test_selection
 
 
 _COMPONENTS = (
@@ -336,6 +337,11 @@ def onboard(
     catalog_config_path: Path | None = None,
     catalog_config_sha256: str | None = None,
     allow_locked_initial: bool = False,
+    submitted_config_path: Path | None = None,
+    submitted_config_sha256: str | None = None,
+    test_family: str | None = None,
+    test_extension: str | None = None,
+    test_case_id: str | None = None,
 ) -> dict[str, Any]:
     """Run the finite URL-only slice and report every unqualified stage.
 
@@ -345,9 +351,27 @@ def onboard(
     """
     state = Path(state_root).resolve()
     state.mkdir(parents=True, exist_ok=True)
-    canonical_repository_url(url, allow_local=allow_local)
+    selected_repository, _ = canonical_repository_url(url, allow_local=allow_local)
     if top_module is not None and not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_$]*", top_module):
         raise ValueError("requested top module is invalid")
+    if submitted_config_path is not None:
+        submitted = Path(submitted_config_path)
+        if submitted.is_symlink() or not submitted.is_file():
+            raise ValueError("submitted config snapshot is unavailable")
+        submitted_config_path = submitted.resolve(strict=True)
+        if (submitted_config_sha256 is None or
+                hashlib.sha256(submitted_config_path.read_bytes()).hexdigest()
+                != submitted_config_sha256):
+            raise ValueError("submitted config differs from its input snapshot")
+        submitted_core = contract_api().load_core(
+            json.loads(submitted_config_path.read_bytes())).raw
+        if (canonical_repository_url(submitted_core["repository"],
+                                     allow_local=allow_local)[0]
+                != selected_repository):
+            raise ValueError("submitted config repository differs from selected URL")
+        if (top_module is not None and
+                submitted_core["elaboration"]["top"] != top_module):
+            raise ValueError("submitted config top differs from requested top")
     contracts = infrastructure_contracts()
     selected_pins = dict(pins) if pins is not None else component_pins(repository_root)
     expected_contract_pins = {
@@ -361,6 +385,9 @@ def onboard(
     if source_sha is not None:
         fetch_options["selected_sha"] = source_sha
     revision = fetcher(url, state / "repositories", **fetch_options)
+    if (submitted_config_path is not None
+            and submitted_core.get("source_revision") not in (None, revision.sha)):
+        raise ValueError("submitted config source revision differs from fetched source")
     if catalog_config_path is not None:
         selected_catalog_path = Path(catalog_config_path)
         if selected_catalog_path.is_symlink() or not selected_catalog_path.is_file():
@@ -405,6 +432,7 @@ def onboard(
     store = RunStore(state)
     case_summary: dict[str, dict[str, Any]] = {}
     perf_summary: dict[str, dict[str, Any]] = {}
+    test_choice = None
     run_id = store.start_run(
         revision.core_key, revision.branch, revision.sha,
         previous["config"]["digest"] if previous and previous.get("config") else None,
@@ -425,6 +453,12 @@ def onboard(
             "path": str(catalog_config_path), "sha256": catalog_config_sha256,
             "source_revision": revision.sha,
         })
+    if submitted_config_path is not None:
+        store.record_artifact(run_id, "submitted_config", submitted_config_path)
+        store.record_stage(run_id, "submitted_config", "passed", details={
+            "sha256": submitted_config_sha256, "source_revision": revision.sha,
+            "scope": "schema checked; exact Discover publication still required",
+        })
     try:
         if not assets["complete"]:
             reason = f"source assets incomplete: {assets['block_code']}"
@@ -437,6 +471,15 @@ def onboard(
             return final
         if previous and previous.get("config"):
             config, report, config_sha = _previous_artifacts(state, previous)
+            if (submitted_config_sha256 is not None
+                    and config_sha != submitted_config_sha256):
+                reason = "submitted config differs from the admitted version; use a new profile"
+                store.record_stage(run_id, "config_alignment", "blocked",
+                                   details={"reason": reason})
+                _blocked_downstream(store, run_id, reason)
+                final = store.finish_run(run_id, "blocked", summary={"reason": reason})
+                registry.mark_tested(revision.core_key, revision.sha, qualified=False)
+                return final
             if previous.get("observed_commit") == revision.sha and _has_generator(config):
                 profile = select_generator_profile(state, revision.url, revision.sha)
                 generated = discover_runner(
@@ -552,6 +595,23 @@ def onboard(
                 return final
             if not discover.config_path or not discover.config_sha256 or not discover.report_path or not discover.report_sha256:
                 raise ValueError("validated Discover result has incomplete artifact identity")
+            if submitted_config_path is not None:
+                matches = (hashlib.sha256(submitted_config_path.read_bytes()).hexdigest()
+                           == submitted_config_sha256 == discover.config_sha256
+                           and Path(discover.config_path).read_bytes()
+                           == submitted_config_path.read_bytes())
+                reason = ("submitted config exactly matches the fresh Discover publication"
+                          if matches else "submitted config differs from fresh Discover publication")
+                store.record_stage(run_id, "config_alignment",
+                                   "passed" if matches else "blocked",
+                                   details={"reason": reason,
+                                            "submitted_sha256": submitted_config_sha256,
+                                            "discover_sha256": discover.config_sha256})
+                if not matches:
+                    _blocked_downstream(store, run_id, reason)
+                    final = store.finish_run(run_id, "blocked", summary={"reason": reason})
+                    registry.mark_tested(revision.core_key, revision.sha, qualified=False)
+                    return final
             if catalog_config_path is not None:
                 matches, reason = _catalog_source_parity(
                     catalog_config_path, Path(discover.config_path), Path(discover.report_path))
@@ -626,6 +686,25 @@ def onboard(
                     march_evidence_sha256=isa_profile.evidence_sha256 if isa_profile else None,
                     expected_component_revision=selected_pins["tests"],
                 )
+                try:
+                    test_choice = filter_test_selection(
+                        selection, family=test_family, extension=test_extension,
+                        case_id=test_case_id)
+                except ValueError as exc:
+                    if not any(value is not None for value in
+                               (test_family, test_extension, test_case_id)):
+                        raise
+                    reason = f"Tests selection blocked: {exc}"
+                    store.record_stage(run_id, "tests_selection", "blocked",
+                                       details={"reason": reason})
+                    _blocked_downstream(store, run_id, reason, ("tests", "perf"))
+                    final = store.finish_run(run_id, "blocked", summary={"reason": reason,
+                                                                           "tests_scope": "focused"})
+                    registry.mark_tested(revision.core_key, revision.sha, qualified=False)
+                    return final
+                selection = test_choice.selection
+                store.record_stage(run_id, "tests_selection", "passed",
+                                   details=test_choice.as_dict())
                 controller_root = Path(repository_root) / "components" / "controller"
                 communication_root = Path(repository_root) / "components" / "communication"
                 direct_case = next((case for case in selection.cases
@@ -989,6 +1068,8 @@ def onboard(
             "reason": reason, "config_path": str(config), "discover_report_path": str(report),
             "discover_validation_level": discovery_level,
             "wrapper_qualification": wrapper_result.qualification if wrapper_result else "none",
+            "tests_scope": test_choice.scope if test_choice else None,
+            "tests_selection_digest": test_choice.digest if test_choice else None,
             "cases": case_summary, "perf_targets": perf_summary,
         })
         registry.mark_tested(revision.core_key, revision.sha,

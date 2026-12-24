@@ -143,7 +143,7 @@ def execute_catalog_entry(
             allow_locked_initial=True,
         )
         status = workflow["status"]
-        if status not in {"passed", "blocked", "unsupported", "failed"}:
+        if status not in {"passed", "blocked", "unsupported", "failed", "crashed"}:
             raise ValueError("catalog workflow returned an invalid status")
         workflow_id = workflow["run_id"]
         store.record_stage(run_id, "workflow", status, details={
@@ -182,7 +182,7 @@ def summarize_catalog_sweep(sweep, plan, scheduler_root: Path) -> dict[str, Any]
             value = json.loads(output.read_bytes())
             expected_ref = job.argv[job.argv.index("catalog-execute") + 1]
             if (value.get("catalog_ref") != expected_ref
-                    or value.get("status") not in {"passed", "blocked", "unsupported", "failed"}):
+                    or value.get("status") not in {"passed", "blocked", "unsupported", "failed", "crashed"}):
                 raise ValueError("catalog job returned a mismatched result")
             jobs[job.name] = {key: value[key] for key in
                               ("status", "reason", "run_id", "catalog_ref", "receipt")}

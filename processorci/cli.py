@@ -14,6 +14,7 @@ from processorci.coordination import CoordinationService
 from processorci.catalog import Catalog, DEFAULT_CATALOG
 from processorci.catalog_runs import (build_catalog_plan, execute_catalog_entry,
                                       summarize_catalog_sweep)
+from processorci.input_intake import prepare_inputs
 from processorci.target_proposals import TargetProposals
 from processorci.registry import CoreRegistry
 from processorci.queued_workflow import (recover_interrupted_queue,
@@ -62,6 +63,19 @@ def parser() -> argparse.ArgumentParser:
                      help="request a specific processor top; otherwise use Discover's selection")
     add.add_argument("--max-candidates", type=_positive, default=3)
     add.add_argument("--discover-timeout", type=_positive, default=900)
+    add.add_argument("--config", type=Path,
+                     help="neutral config; proceed only if fresh Discover publishes exact bytes")
+    add.add_argument("--family", choices=("directed_basic", "directed_advanced",
+                                           "act4", "riscv_dv"))
+    add.add_argument("--extension", help="select cases for one extension of the admitted ISA")
+    add.add_argument("--case-id", help="select one exact committed Tests case")
+    validate_inputs = commands.add_parser(
+        "validate-inputs", help="snapshot and structurally check a supplied config or wrapper bundle")
+    validate_inputs.add_argument("url", help="HTTPS GitHub repository root URL")
+    validate_inputs.add_argument("--config", type=Path)
+    validate_inputs.add_argument("--wrapper-bundle", type=Path)
+    validate_inputs.add_argument("--source-revision")
+    validate_inputs.add_argument("--top", dest="top_module")
     configs = commands.add_parser("configs", help="inspect exact versioned configuration names")
     config_commands = configs.add_subparsers(dest="config_command", required=True)
     config_list = config_commands.add_parser("list", help="list catalog configurations")
@@ -177,6 +191,9 @@ def main(argv: list[str] | None = None) -> int:
     state = args.state_root.resolve()
     try:
         if args.command == "add":
+            selected_input = (prepare_inputs(
+                url=args.url, state_root=state, config_path=args.config,
+                top_module=args.top_module) if args.config is not None else None)
             receipt = onboard(
                 args.url,
                 state_root=state,
@@ -185,9 +202,20 @@ def main(argv: list[str] | None = None) -> int:
                 top_module=args.top_module,
                 max_candidates=args.max_candidates,
                 discover_timeout=args.discover_timeout,
+                test_family=args.family, test_extension=args.extension,
+                test_case_id=args.case_id,
+                **({"submitted_config_path": Path(selected_input["config_path"]),
+                    "submitted_config_sha256": selected_input["config_sha256"]}
+                   if selected_input else {}),
             )
             output = receipt
             code = 0 if receipt["status"] == "passed" else 2
+        elif args.command == "validate-inputs":
+            output = prepare_inputs(
+                url=args.url, state_root=state, config_path=args.config,
+                wrapper_bundle=args.wrapper_bundle,
+                source_revision=args.source_revision, top_module=args.top_module)
+            code = 0
         elif args.command == "configs":
             root = Path(__file__).resolve().parents[1]
             if args.config_command == "show":
