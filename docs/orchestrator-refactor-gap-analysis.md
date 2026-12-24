@@ -93,6 +93,13 @@ not claim that the current PicoRV32 run has a complete Perf result.
   Until then, keep the source-backed ISA assumption visible in selection and
   prevent it from becoming a checked ISA or DUT behavior claim.
 
+I3 current integration scope closed on 2026-12-23. The dated scope decision
+defers the Inspector handoff to a later component update; its frozen check
+remains open. The [I3 checkpoint](i3-specialist-results-release-pins.md)
+records the reviewed FPGA measurements, ASIC memory diagnosis, and Tests/Perf
+`main` pins. No checked ISA or DUT behavior is inferred from the interim
+source-backed ISA assumption.
+
 ### I4 — Moving core updates and parallel operation
 
 - [ ] Reconcile tracked branches on pushes and by scheduled fallback. Enqueue

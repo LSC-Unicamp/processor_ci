@@ -48,7 +48,8 @@ Perf's public planner from the retained neutral config and checked source:
 ECP5, Vivado and ASAP7 each returned `planned` under the new component
 revision. This planning check launched no synthesis or simulator process.
 
-Inspector remains deferred under the earlier integration scope. The public
-workflow labels its selected ISA as a source-backed assumption and records
-Inspector as deferred; neither is a checked ISA or DUT behavior claim. The
-fourth frozen I3 item remains open pending the integration-scope decision.
+The user confirmed on 2026-12-23 that Inspector remains deferred for I3's
+current integration scope. The public workflow labels its selected ISA as a
+source-backed assumption and records Inspector as deferred; neither is a
+checked ISA or DUT behavior claim. The fourth frozen I3 check remains open
+for a later component update. I3's current integration scope is closed.
