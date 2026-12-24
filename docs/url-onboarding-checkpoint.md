@@ -381,3 +381,27 @@ promotion if the selected top differs from the request and retains the report
 for diagnosis. A later request for a different top cannot silently replace an
 already admitted config; it needs a separate reviewed config version. A pinned
 offline generator profile still constrains the generated top it can prepare.
+
+## Infrastructure main and URL rerun (2026-12-23)
+
+Infrastructure `main` was fast-forwarded and pushed to
+`92bab5f2548ef77c9fc1b2388801e39218958332`. ProcessorCI now follows
+`main` for its Infrastructure submodule at that same gitlink. The no-`--top`
+VexRiscv URL run `2e63010946124626b83385dbb5f5cc28` selected `VexRiscv`
+automatically and retained `candidate_top_modules=["VexRiscv"]` in its Discover
+stage. This pinned Vex generator profile limits Discover to that one candidate;
+ordinary unpinned discovery retains its attempted and untried top candidates
+within the configured candidate limit. An explicit `--top` request is checked
+against the selected result before config promotion.
+
+The retained receipt is
+`/tmp/processorci-url-vex-integration3/state/runs/2e63010946124626b83385dbb5f5cc28/receipt.json`
+(SHA-256 `312e9b7a2e60b09f65df3476df69ed7daf4b8b95273e49df619ca5ed5fc40166`).
+Discover and Wrapper passed; Wrapper was fully qualified for the selected
+candidate. Inspector remained deferred and Tests blocked on execution-target
+facts. ECP5 and Vivado each produced a target report but their native Perf
+results remain `partial`; ASAP7 failed synthesis at `Synthesized memory size
+4096 exceeds SYNTH_MEMORY_MAX_BITS`. Therefore the aggregate URL result is
+`failed`, not a qualified all-stage pass. The exported JSON at
+`/tmp/processorci-url-vex-infrastructure-main.json` has SHA-256
+`ab752a88275f7766d64fd00b3c550ed881a55c2023319dab503ee90291fdc3a9`.
