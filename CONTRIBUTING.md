@@ -26,7 +26,9 @@ Thank you for considering contributing to the project! We’re happy to welcome 
    Implement the necessary changes in the code while adhering to the project standards.  
 
 5. **Test Your Changes**  
-   Ensure your changes do not introduce issues. Run the existing tests and add new ones if necessary.  
+   Install the refactored orchestrator with `python -m pip install -e '.[test]'`
+   and run `python -m pytest -q tests`. Add focused tests when a changed
+   behavior needs a check.
 
 6. **Commit and Push**  
    Commit your changes with a clear and concise message explaining what was modified. Then, push your changes to your forked repository.  
@@ -59,7 +61,7 @@ Thank you for considering contributing to the project! We’re happy to welcome 
 
 ## Coding Standards  
 
-- Indentation: tabs (4 spaces).  
+- Indentation: 4 spaces.
 - Lines up to 88 characters.  
 - PEP 8 compliance.  
 - Use docstrings for functions, methods, and files.  

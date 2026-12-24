@@ -235,6 +235,15 @@ waive source/config/tool pin checks. A later reviewed memory catalog can use
 the existing private `attach-perf-replay` path and still needs its own Perf
 admission and applicable rerun before selection.
 
+### Dated repository cleanup decision — 2026-12-24
+
+After I5 closure, the user selected the refactored URL workflow as the only
+supported repository path and authorized removal of the historical scripts
+and inputs. This replaces I5-E's compatibility retention rule for those
+paths; it does not change the frozen I5 validation checks or their evidence.
+The exact removal scope is in the
+[repository layout decision](decisions/refactored-repository-layout-2026-12-24.md).
+
 ## Test and parallel-work policy
 
 Use focused schema and fail-closed tests for new proposal/fact transitions,

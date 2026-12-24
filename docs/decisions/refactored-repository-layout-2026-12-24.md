@@ -1,0 +1,23 @@
+# Refactored repository layout — 2026-12-24
+
+The URL workflow is the supported ProcessorCI entrypoint. With the user's
+authorization, the historical flat-config, local-wrapper, FPGA board and
+Jenkins workflow was removed from this checkout. Git history retains the old
+files for provenance; the old commands are no longer advertised.
+
+| Role | Location |
+| --- | --- |
+| URL CLI, coordination MCP, registry, jobs and results | `processorci/` |
+| Reviewed specialist and hardware components | `components/` gitlinks |
+| Current orchestrator contract checks | `tests/`, `scripts/` |
+| Roadmap, limits, decisions and retained run evidence | `docs/` |
+
+Removed tracked inputs and scripts: `config/`, `rtl/`, `internal/`, `core/`,
+`constraints/`, `build_scripts/`, `makefiles/`, `main.py`, `simulate.py`,
+`config_generator.py`, `jenkins_generator.py`, and the legacy requirements
+lock. The earlier cleanup removed generated logs, pipeline copies and batch
+utilities. No `processorci/` production import depended on the removed root
+modules; Wrapper and Perf invocations use their own component roots.
+
+The untracked `config/regfile_interfaces/` directory is local work and was
+left untouched. The frozen I1–I5 checks and pinned receipts were not revised.

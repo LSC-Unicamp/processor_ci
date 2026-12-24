@@ -1,5 +1,9 @@
 # Repository artifact cleanup — 2026-12-24
 
+This first cleanup decision is superseded by the later
+[refactored repository layout decision](refactored-repository-layout-2026-12-24.md).
+Its account of the first cleanup commit is retained as historical evidence.
+
 The URL workflow now stores exact run receipts, logs and prepared sources in
 its state root. The root `logs/` JSON snapshots and `archive/logs.tar.xz`
 belonged to the earlier flat-config workflow; no production reader or test
@@ -20,7 +24,8 @@ was retained under the role-based name
 The 91 flat `config/` entries, 94 `rtl/` files, root legacy entrypoints and their
 board assets remain in the checkout because the historical manual FPGA/Jenkins
 commands do not have exact caller and output parity with `processorci add`.
-Their usage is grouped in the [compatibility guide](../guides/legacy-commands.md).
+Their usage was grouped in a compatibility guide, which was removed in the
+later cleanup.
 The historical `config_generator.py` is retained as a reference, but its
 missing top-level runner imports prevent it from starting in this checkout;
 this pre-existing limitation is documented rather than counted as a working

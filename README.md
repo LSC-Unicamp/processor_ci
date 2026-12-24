@@ -1,9 +1,17 @@
 # ProcessorCI
 
-The URL-only orchestrator is available on the refactor branch. Its
-commands and exact qualification limits are documented in the
-[URL onboarding checkpoint](docs/evidence/url-onboarding-checkpoint.md). The legacy
-FPGA/Jenkins commands remain in the [compatibility guide](docs/guides/legacy-commands.md).
+The URL-only orchestrator coordinates the reviewed Discover, Wrapper, Tests,
+Perf, Controller and Communication components. Its commands and qualification
+limits are documented in the
+[URL onboarding checkpoint](docs/evidence/url-onboarding-checkpoint.md).
+
+Clone with submodules and install the orchestrator package:
+
+```bash
+git clone --recurse-submodules https://github.com/LSC-Unicamp/processor_ci.git
+cd processor_ci
+python -m pip install -e .
+```
 
 ## URL workflow and coordination
 

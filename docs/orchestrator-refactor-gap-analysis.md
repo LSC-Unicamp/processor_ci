@@ -172,21 +172,20 @@ commit and configuration version.
 
 ## Replacement scope and legacy baseline
 
-The repository began as a legacy FPGA build/Jenkins utility. Its
-[`main.py`](../main.py) and [`core/fpga.py`](../core/fpga.py) read flat JSON,
-select a local `rtl/<core>.sv`, create board Tcl and build or flash it. The
-[`config_generator.py`](../config_generator.py) duplicates Discover, while
-[`core/jenkins.py`](../core/jenkins.py) embeds old test commands and fixed
+The repository began as a legacy FPGA build/Jenkins utility. Its historical
+`main.py` and `core/fpga.py` read flat JSON, selected a local `rtl/<core>.sv`,
+and created board Tcl to build or flash it. The old `config_generator.py`
+duplicated Discover, while `core/jenkins.py` embedded test commands and fixed
 serial ports. `config/` held 91 flat JSON files and `rtl/` held 94 SV wrappers;
 the compared RV-Bench corpus had 202 named configs. These counts describe the
 baseline, not the current URL workflow or a qualification denominator.
 
 The URL path is implemented on the refactor branch. The dated
-[artifact cleanup decision](decisions/repository-artifact-cleanup-2026-12-24.md)
-removes generated logs and Jenkinsfiles, groups pinned evidence, and retains
-legacy inputs and entrypoints where caller and output parity is still absent.
-Existing unrelated untracked work under `config/regfile_interfaces/` remains
-untouched. This status note does not change the frozen checks above.
+[repository layout decision](decisions/refactored-repository-layout-2026-12-24.md)
+records the removal of the legacy root scripts and inputs after the user
+selected the refactored workflow as the only supported path. The unrelated
+untracked `config/regfile_interfaces/` work remains untouched. This status
+note does not change the frozen checks above.
 
 RV-Bench provides the architectural pattern: a stable job key, prepared core
 workspace, tool context, isolated scratch/results, resource-aware runner and

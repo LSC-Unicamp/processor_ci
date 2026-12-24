@@ -103,3 +103,7 @@ records in the final parity check.
 The Vex memory candidate remains unsupported until a specialist catalog is
 reviewed. No replay result was represented as validated. Both frozen I5
 checks are closed for the current URL integration scope.
+
+The later [repository layout decision](../decisions/refactored-repository-layout-2026-12-24.md)
+removes the historical root workflow under explicit user direction. That
+cleanup does not change this I5 run evidence.
