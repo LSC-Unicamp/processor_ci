@@ -67,6 +67,20 @@ def _lock(state: Path) -> Iterator[None]:
             fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
 
+@contextmanager
+def lock_reconciliation(state_root: Path) -> Iterator[None]:
+    """Serialize direct observation with branch scans and queue updates."""
+    with _lock(Path(state_root).resolve()):
+        yield
+
+
+def read_queue(state_root: Path) -> dict:
+    """Read a validated queue snapshot without exposing mutable state."""
+    state = Path(state_root).resolve()
+    with _lock(state):
+        return copy.deepcopy(_queue(state / "reconcile-queue.json"))
+
+
 def _queue(path: Path) -> dict:
     if not path.exists() and not path.is_symlink():
         return {"schema_version": 1, "items": [], "diagnostics": []}

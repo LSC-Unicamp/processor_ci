@@ -8,9 +8,12 @@ from pathlib import Path
 import sys
 
 from processorci.registry import CoreRegistry
+from processorci.queued_workflow import run_queued_item
+from processorci.reconcile import (read_queue, reconcile_all_tracked,
+                                   reconcile_tracked_core, retry_queued_item)
 from processorci.repository import RepositoryError
 from processorci.results import RunStore
-from processorci.workflow import onboard
+from processorci.workflow import component_pins, onboard
 
 
 def _positive(value: str) -> int:
@@ -37,6 +40,14 @@ def parser() -> argparse.ArgumentParser:
     compare.add_argument("old_run_id")
     compare.add_argument("new_run_id")
     commands.add_parser("cores", help="show the moving core registry")
+    reconcile = commands.add_parser("reconcile", help="queue every new commit on tracked branches")
+    reconcile.add_argument("core_key", nargs="?", help="one tracked core; omit for scheduled scan")
+    reconcile.add_argument("--push", action="store_true", help="scan after a push notification")
+    commands.add_parser("queue", help="show the durable moving-core queue")
+    run_queued = commands.add_parser("run-queued", help="run one queued exact core revision")
+    run_queued.add_argument("item_id")
+    retry = commands.add_parser("retry-queued", help="requeue a terminal nonpass")
+    retry.add_argument("item_id")
     return result
 
 
@@ -61,6 +72,30 @@ def main(argv: list[str] | None = None) -> int:
             code = 0
         elif args.command == "compare":
             output = RunStore(state).compare_runs(args.old_run_id, args.new_run_id)
+            code = 0
+        elif args.command == "reconcile":
+            pins = component_pins(Path(__file__).resolve().parents[1])
+            if args.push and not args.core_key:
+                raise ValueError("push reconciliation requires a tracked core key")
+            if args.core_key:
+                result = reconcile_tracked_core(
+                    state, args.core_key, component_pins=pins,
+                    trigger="push" if args.push else "scheduled")
+                output = result.as_dict()
+                code = 0 if result.status != "blocked" else 2
+            else:
+                results = reconcile_all_tracked(state, component_pins=pins)
+                output = {"results": [item.as_dict() for item in results]}
+                code = 0 if all(item.status != "blocked" for item in results) else 2
+        elif args.command == "queue":
+            output = read_queue(state)
+            code = 0
+        elif args.command == "run-queued":
+            output = run_queued_item(
+                state, Path(__file__).resolve().parents[1], args.item_id)
+            code = 0 if output["status"] == "passed" else 2
+        elif args.command == "retry-queued":
+            output = retry_queued_item(state, args.item_id)
             code = 0
         else:
             output = CoreRegistry(state / "registry.json")._read()

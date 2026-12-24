@@ -141,6 +141,14 @@ def test_missing_worker_receipt_is_interrupted_and_next_attempt_can_pass(tmp_pat
 
 def test_plan_identity_rejects_pin_drift_and_invalid_dependency():
     first = _job("a/source", selection="1" * 64)
+    with_contract_manifest = JobSpec.create(
+        name="a/contracts", core_key="core/a", source_sha="a" * 40,
+        config_digest="b" * 64,
+        component_pins={"wrapper": "c" * 40,
+                        "configuration_contracts_manifest": "e" * 64},
+        stage="source", argv=(sys.executable, "-c", "pass"),
+        resources=ResourceNeed(1, _MEM, _SCRATCH, 5))
+    assert with_contract_manifest.job_id != first.job_id
     changed = _job("a/source", selection="2" * 64)
     assert first.job_id != changed.job_id
     assert build_plan([first]).plan_id != build_plan([changed]).plan_id

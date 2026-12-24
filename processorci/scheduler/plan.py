@@ -85,9 +85,9 @@ class JobSpec:
                 or tuple(sorted(self.component_pins)) != self.component_pins
                 or len({name for name, _ in self.component_pins}) != len(self.component_pins)
                 or any(not _valid_name(name) or not isinstance(pin, str)
-                       or not _SHA40.fullmatch(pin)
+                       or not (_SHA40.fullmatch(pin) or _SHA64.fullmatch(pin))
                        for name, pin in self.component_pins)):
-            raise ValueError("component pins must be sorted, unique full Git SHAs")
+            raise ValueError("component pins must be sorted, unique full digests")
         if (not isinstance(self.argv, tuple) or not self.argv
                 or any(not isinstance(arg, str) or not arg or "\0" in arg
                                  for arg in self.argv)):

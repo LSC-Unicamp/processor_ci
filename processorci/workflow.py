@@ -32,6 +32,7 @@ from processorci.pico_target import (
     run_pico_controller_basic, select_pico_rv32i_pilot,
 )
 from processorci.registry import CoreRegistry
+from processorci.reconcile import lock_reconciliation
 from processorci.repository import (
     RepositoryRevision, canonical_repository_url, fetch_repository,
 )
@@ -299,22 +300,27 @@ def onboard(
         fetch_options["selected_sha"] = source_sha
     revision = fetcher(url, state / "repositories", **fetch_options)
     registry = CoreRegistry(state / "registry.json")
-    previous = registry.get(revision.core_key)
-    if source_sha is not None and (revision.sha != source_sha or previous is None
-                                   or source_sha not in previous.get("observed_history", [])):
-        raise ValueError("queued source revision is not an observed exact commit")
-    if top_module is not None:
-        if previous and previous.get("config"):
-            prior_config, _, _ = _previous_artifacts(state, previous)
-            prior = json.loads(prior_config.read_bytes())
-            selected = prior.get("elaboration", {}).get("top")
-            if selected != top_module:
-                raise ValueError("requested top differs from the admitted config; use a new config version")
-        profile = select_generator_profile(state, revision.url, revision.sha)
-        if profile is not None and profile.top_module != top_module:
-            raise ValueError("requested top differs from the pinned generator profile")
-    if source_sha is None:
-        registry.upsert_observed(revision)
+    with lock_reconciliation(state):
+        previous = registry.get(revision.core_key)
+        if previous and (previous.get("url") != revision.url
+                         or previous.get("branch") != revision.branch):
+            raise ValueError("tracked core URL or branch changed")
+        if source_sha is not None and (revision.sha != source_sha or previous is None
+                                       or source_sha not in previous.get("observed_history", [])):
+            raise ValueError("queued source revision is not an observed exact commit")
+        if top_module is not None:
+            if previous and previous.get("config"):
+                prior_config, _, _ = _previous_artifacts(state, previous)
+                prior = json.loads(prior_config.read_bytes())
+                selected = prior.get("elaboration", {}).get("top")
+                if selected != top_module:
+                    raise ValueError("requested top differs from the admitted config; use a new config version")
+            profile = select_generator_profile(state, revision.url, revision.sha)
+            if profile is not None and profile.top_module != top_module:
+                raise ValueError("requested top differs from the pinned generator profile")
+        if source_sha is None and not (previous and revision.sha in
+                                       previous.get("observed_history", [])):
+            registry.upsert_observed(revision)
     store = RunStore(state)
     case_summary: dict[str, dict[str, Any]] = {}
     perf_summary: dict[str, dict[str, Any]] = {}
