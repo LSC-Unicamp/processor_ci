@@ -78,12 +78,12 @@ not claim that the current PicoRV32 run has a complete Perf result.
 
 ### I3 — Complete specialist results and release pins
 
-- [ ] Normalize successful FPGA reports into typed Perf measurements instead
+- [x] Normalize successful FPGA reports into typed Perf measurements instead
   of leaving the generic result partial. Keep the raw ECP5 and Vivado reports
   independently inspectable. Diagnose VexRiscv's ASAP7 memory-limit failure
   through Perf's reviewed source/target repair path; do not turn it into a
   pass by changing ProcessorCI's aggregation.
-- [ ] Requalify the selected Tests and Perf branch commits and promote them to
+- [x] Requalify the selected Tests and Perf branch commits and promote them to
   reviewed component `main` pins. Continue recording their exact gitlinks in
   every run.
 - [x] Move the neutral configuration package and schemas into Infrastructure,
