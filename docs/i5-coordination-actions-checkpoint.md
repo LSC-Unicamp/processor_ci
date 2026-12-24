@@ -44,6 +44,10 @@ classified the first ASIC synthesis failure as `memory_size_limit` at
 evidence only. A real Perf MCP replay request against the unchanged catalog
 returned typed `unreviewed_replay`; no memory candidate catalog has been
 reviewed for this Vex job. No replay was launched or counted as validated.
+The retained Vex Perf selection records no `memory_profile_digest`; Perf's
+reviewed memory replay gate requires a pinned nonempty before digest. A
+candidate would require specialist-owned catalog and gate work before this
+run can supply an admitted memory replay.
 The new URL run selected both available FPGA metrics targets and the ASIC
 target; its ASIC stage also failed, with a separately recorded execution
 resource diagnosis. This is a target outcome, not a change to the selected
