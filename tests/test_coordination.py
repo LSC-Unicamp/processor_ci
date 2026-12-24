@@ -53,6 +53,13 @@ def test_cli_mcp_and_service_share_saved_ids_and_blockers(
         ("inspector", "checked_isa"), ("perf", "perf_asic:asap7"),
     }
     assert service.inspect_run(run_id)["case_statuses"] == {"blocked": 1, "passed": 1}
+    first = service.plan_work(run_id, limit=1)
+    second = service.plan_work(run_id, offset=first["next_offset"], limit=1)
+    assert first["selected_case_count"] == 2
+    assert first["work_view_digest"] == second["work_view_digest"]
+    assert {row["case_id"] for row in first["cases"] + second["cases"]} == {
+        "RV32I/basic/add", "RV32I/basic/sub"}
+    assert first["cases"][0]["owners"] == ["processorci_target", "tests"]
     assert main(["--state-root", str(tmp_path), "unresolved", run_id]) == 0
     assert json.loads(capsys.readouterr().out) == expected
 

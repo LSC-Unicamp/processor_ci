@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 from processorci.coordination import CoordinationService
+from processorci.target_proposals import TargetProposals
 from processorci.registry import CoreRegistry
 from processorci.queued_workflow import (recover_interrupted_queue,
                                          run_queued_item, verify_queued_item)
@@ -69,6 +70,10 @@ def parser() -> argparse.ArgumentParser:
     inspect_plan.add_argument("plan_id")
     unresolved = commands.add_parser("unresolved", help="group a run's unresolved requirements")
     unresolved.add_argument("run_id")
+    work_view = commands.add_parser("plan-work", help="page the complete saved Tests selection")
+    work_view.add_argument("run_id")
+    work_view.add_argument("--offset", type=int, default=0)
+    work_view.add_argument("--limit", type=int, default=128)
     evidence = commands.add_parser("evidence", help="read one stage's bounded evidence")
     evidence.add_argument("run_id")
     evidence.add_argument("attempt_id")
@@ -76,6 +81,28 @@ def parser() -> argparse.ArgumentParser:
     specialist.add_argument("run_id")
     specialist.add_argument("provider", choices=("discover", "wrapper", "perf"))
     specialist.add_argument("--target-id")
+    open_specialist = commands.add_parser("open-specialist", help="open a private specialist MCP session")
+    open_specialist.add_argument("run_id")
+    open_specialist.add_argument("provider", choices=("discover", "wrapper", "perf"))
+    open_specialist.add_argument("--target-id")
+    attach = commands.add_parser("attach-specialist", help="attach a specialist's saved result")
+    attach.add_argument("session_id")
+    attach.add_argument("result_id")
+    attached = commands.add_parser("specialist-attachment", help="read a saved specialist attachment")
+    attached.add_argument("session_id")
+    attached.add_argument("attachment_id")
+    propose = commands.add_parser("propose-target", help="stage one bounded target profile claim")
+    propose.add_argument("run_id")
+    propose.add_argument("--profile", required=True)
+    propose.add_argument("--case-id", required=True)
+    propose.add_argument("--fact-name", required=True)
+    propose.add_argument("--fact-json", required=True)
+    propose.add_argument("--reason", required=True)
+    propose.add_argument("--attempt-number", type=int, default=1)
+    validate = commands.add_parser("validate-target", help="run one private pinned target probe")
+    validate.add_argument("proposal_id")
+    candidate = commands.add_parser("target-candidate", help="read a target proposal result")
+    candidate.add_argument("proposal_id")
     commands.add_parser("cores", help="show the moving core registry")
     reconcile = commands.add_parser("reconcile", help="queue every new commit on tracked branches")
     reconcile.add_argument("core_key", nargs="?", help="one tracked core; omit for scheduled scan")
@@ -124,7 +151,7 @@ def main(argv: list[str] | None = None) -> int:
             output = RunStore(state).compare_runs(args.old_run_id, args.new_run_id)
             code = 0
         elif args.command in {"inspect-core", "inspect-run", "inspect-plan",
-                              "unresolved", "evidence", "specialist-context"}:
+                              "unresolved", "plan-work", "evidence", "specialist-context"}:
             service = CoordinationService(state, Path(__file__).resolve().parents[1])
             if args.command == "inspect-core":
                 output = service.inspect_core(args.core_key)
@@ -134,12 +161,36 @@ def main(argv: list[str] | None = None) -> int:
                 output = service.inspect_plan(args.plan_id)
             elif args.command == "unresolved":
                 output = service.list_unresolved(args.run_id)
+            elif args.command == "plan-work":
+                output = service.plan_work(args.run_id, offset=args.offset, limit=args.limit)
             elif args.command == "evidence":
                 output = service.collect_evidence(args.run_id, args.attempt_id)
             else:
                 output = service.specialist_context(args.run_id, args.provider,
                                                     args.target_id)
             code = 0
+        elif args.command in {"open-specialist", "attach-specialist", "specialist-attachment", "propose-target",
+                              "validate-target", "target-candidate"}:
+            service = TargetProposals(state, Path(__file__).resolve().parents[1])
+            if args.command == "open-specialist":
+                output = service.open_specialist_session(args.run_id, args.provider,
+                                                         args.target_id)
+            elif args.command == "attach-specialist":
+                output = service.attach_specialist_receipt(args.session_id, args.result_id)
+            elif args.command == "specialist-attachment":
+                output = service.specialist_attachment(args.session_id, args.attachment_id)
+            elif args.command == "propose-target":
+                if len(args.fact_json.encode()) > 64 * 1024:
+                    raise ValueError("target fact JSON exceeds byte limit")
+                output = service.propose_target_profile(
+                    args.run_id, profile=args.profile, case_id=args.case_id,
+                    fact_name=args.fact_name, fact_value=json.loads(args.fact_json),
+                    reason=args.reason, attempt_number=args.attempt_number)
+            elif args.command == "validate-target":
+                output = service.validate_target_profile(args.proposal_id)
+            else:
+                output = service.target_candidate_result(args.proposal_id)
+            code = 0 if output.get("status") not in {"blocked", "rejected"} else 2
         elif args.command == "reconcile":
             pins = component_pins(Path(__file__).resolve().parents[1])
             if args.push and not args.core_key:

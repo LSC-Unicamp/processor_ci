@@ -222,6 +222,51 @@ class CoordinationService:
         return {"schema_version": 1, "run_id": run_id,
                 "requirements": ordered[:256], "truncated": len(ordered) > 256}
 
+    def plan_work(self, run_id: str, *, offset: int = 0, limit: int = 128) -> dict:
+        """Page the entire saved Tests selection without changing its membership."""
+        if (type(offset) is not int or offset < 0 or type(limit) is not int
+                or not 1 <= limit <= 128):
+            raise ValueError("work view page is invalid")
+        receipt = self._run(run_id)
+        tests = _last(receipt, "tests")
+        selected = tests.get("details", {}).get("case_outcomes", []) if tests else []
+        if not isinstance(selected, list) or len(selected) > 10000:
+            raise ValueError("saved Tests selection is malformed")
+        cases = []
+        seen = set()
+        for row in selected:
+            if (not isinstance(row, dict) or not isinstance(row.get("case_id"), str)
+                    or row["case_id"] in seen or not isinstance(row.get("status"), str)
+                    or not isinstance(row.get("reasons", []), list)):
+                raise ValueError("saved Tests case is malformed or duplicated")
+            seen.add(row["case_id"])
+            cases.append({"case_id": row["case_id"], "family": row.get("family"),
+                          "status": row["status"],
+                          "reasons": row.get("reasons", []),
+                          "owners": sorted({_owner(reason) for reason in row.get("reasons", [])})})
+        cases.sort(key=lambda row: row["case_id"])
+        discovery = _last(receipt, "discover")
+        target = _last(receipt, "target_facts")
+        identity = {"run_id": run_id, "source_sha": receipt["source_sha"],
+                    "config_digest": receipt["config_digest"],
+                    "component_pins": receipt["component_pins"],
+                    "target_digest": receipt.get("target_digest"),
+                    "package_digests": receipt.get("package_digests", {}),
+                    "selected_cases": [row["case_id"] for row in cases]}
+        return {"schema_version": 1, "run_id": run_id,
+                "work_view_digest": _digest(identity),
+                "selected_case_count": len(cases), "offset": offset, "limit": limit,
+                "next_offset": min(offset + limit, len(cases))
+                if offset + limit < len(cases) else None,
+                "cases": cases[offset:offset + limit],
+                "target_fact_statuses": {
+                    name: value.get("status") for name, value in sorted(
+                        target.get("details", {}).get("facts", {}).items())
+                } if target else {},
+                "discover_alternatives": (discovery.get("details", {}).get(
+                    "candidate_top_modules", [])[:32] if discovery else []),
+                "requirements": self.list_unresolved(run_id)["requirements"]}
+
     def collect_evidence(self, run_id: str, attempt_id: str) -> dict:
         if not _RUN_ID.fullmatch(attempt_id):
             raise ValueError("attempt ID is invalid")
@@ -348,27 +393,50 @@ class CoordinationService:
                 result["reason"] = "discover_successful_report_mcp_view_unavailable"
         elif provider == "wrapper":
             stage = _last(receipt, "wrapper")
-            if stage is not None:
-                config = self._admitted_config(receipt)
-                source = self._selected_source(receipt)
-                details = stage.get("details", {})
-                frontend = details.get("frontend")
+            config = self._admitted_config(receipt)
+            source = self._selected_source(receipt)
+            discover = _last(receipt, "discover")
+            if (config is not None and source is not None and discover is not None
+                    and discover["status"] == "passed"):
+                from processorci.workflow import _frontend
+                frontend = _frontend(config)
+                config_object = json.loads(config.read_bytes())
+                preparation = config_object.get("preparation")
+                generated = (isinstance(preparation, dict)
+                             and isinstance(preparation.get("generator"), dict))
+                report = None
+                if generated:
+                    reports = [row for row in receipt["artifacts"]
+                               if row.get("stage") == "discover"
+                               and row.get("name") == "report.json"
+                               and row.get("sha256") == discover.get("details", {}).get(
+                                   "report_sha256")]
+                    report = (self._artifact_path(run_id, reports[0])
+                              if len(reports) == 1 else None)
+                details = stage.get("details", {}) if stage else {}
                 candidate_sha = details.get("candidate_sha256")
-                if (config is not None and source is not None
-                        and frontend in {"verilator", "ghdl"}
-                        and details.get("source_revision") == receipt["source_sha"]
-                        and details.get("config_sha256") == receipt["config_digest"]
-                        and details.get("component_revision") == pin
-                        and isinstance(candidate_sha, str)
-                        and re.fullmatch(r"[0-9a-f]{64}", candidate_sha)):
+                recorded = candidate_sha is not None
+                if (frontend in {"verilator", "ghdl"}
+                        and (not generated or report is not None)
+                        and (not recorded or (
+                            details.get("source_revision") == receipt["source_sha"]
+                            and details.get("config_sha256") == receipt["config_digest"]
+                            and details.get("component_revision") == pin
+                            and details.get("frontend") == frontend
+                            and isinstance(candidate_sha, str)
+                            and re.fullmatch(r"[0-9a-f]{64}", candidate_sha)))):
                     result.update(status="available", reason=None,
                                   config_path=str(config), source_root=str(source),
                                   frontend=frontend,
-                                  candidate_sha256=candidate_sha,
+                                  discovery_report_path=str(report) if report else None,
+                                  candidate_sha256=candidate_sha if recorded else None,
+                                  parent_wrapper_status=stage["status"] if stage else "not_started",
                                   mcp_module="core.workflow_mcp",
                                   state_requirement="new_private_state_from_admitted_config")
                 else:
-                    result["reason"] = "admitted_config_clean_source_or_frontend_unavailable"
+                    result["reason"] = "frontend_publication_or_wrapper_pin_unavailable"
+            else:
+                result["reason"] = "admitted_config_clean_source_or_discover_unavailable"
         else:
             candidates = [row for row in receipt["attempts"]
                           if row["stage"].startswith("perf_")

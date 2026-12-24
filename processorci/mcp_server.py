@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from processorci.coordination import CoordinationService
+from processorci.target_proposals import TargetProposals
 
 
 MAX_OUTPUT = 128 * 1024
@@ -17,7 +18,7 @@ def create_server(*, state_root: str | Path,
     from fastmcp import FastMCP  # Optional for ordinary URL and queue commands.
 
     root = Path(repository_root or Path(__file__).resolve().parents[1])
-    service = CoordinationService(Path(state_root), root)
+    service = TargetProposals(Path(state_root), root)
     server = FastMCP("ProcessorCI workflow coordination")
 
     def response(value: dict) -> str:
@@ -47,6 +48,11 @@ def create_server(*, state_root: str | Path,
         return response(service.list_unresolved(run_id))
 
     @server.tool
+    def plan_work(run_id: str, offset: int = 0, limit: int = 128) -> str:
+        """Page every selected case and its owner-attributed blockers."""
+        return response(service.plan_work(run_id, offset=offset, limit=limit))
+
+    @server.tool
     def collect_evidence(run_id: str, attempt_id: str) -> str:
         """Read one attributed stage's hashes and bounded retained log excerpts."""
         return response(service.collect_evidence(run_id, attempt_id))
@@ -56,6 +62,41 @@ def create_server(*, state_root: str | Path,
                            target_id: str | None = None) -> str:
         """Get a pinned handoff to Discover, Wrapper or Perf's own MCP."""
         return response(service.specialist_context(run_id, provider, target_id))
+
+    @server.tool
+    def open_specialist_session(run_id: str, provider: str,
+                                target_id: str | None = None) -> str:
+        """Open private state for a pinned existing specialist MCP."""
+        return response(service.open_specialist_session(run_id, provider, target_id))
+
+    @server.tool
+    def attach_specialist_receipt(session_id: str, result_id: str) -> str:
+        """Re-read and attach one exact specialist result without promotion."""
+        return response(service.attach_specialist_receipt(session_id, result_id))
+
+    @server.tool
+    def specialist_attachment(session_id: str, attachment_id: str) -> str:
+        """Read one saved attachment after a client reconnects."""
+        return response(service.specialist_attachment(session_id, attachment_id))
+
+    @server.tool
+    def propose_target_profile(run_id: str, profile: str, case_id: str,
+                               fact_name: str, fact_value: object,
+                               reason: str, attempt_number: int = 1) -> str:
+        """Stage one pinned execution-target claim for the selected fixed probe."""
+        return response(service.propose_target_profile(
+            run_id, profile=profile, case_id=case_id, fact_name=fact_name,
+            fact_value=fact_value, reason=reason, attempt_number=attempt_number))
+
+    @server.tool
+    def validate_target_profile(proposal_id: str) -> str:
+        """Run or read one bounded private target probe under scheduler exclusion."""
+        return response(service.validate_target_profile(proposal_id))
+
+    @server.tool
+    def target_candidate_result(proposal_id: str) -> str:
+        """Read one private proposal result and verify its retained probe hash."""
+        return response(service.target_candidate_result(proposal_id))
 
     @server.tool
     def compare_runs(old_run_id: str, new_run_id: str) -> str:
