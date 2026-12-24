@@ -129,6 +129,9 @@ target outcome rather than a moving-core or scheduler failure.
   and comparison checks pass. Board execution is an additional tier when a
   physical board and pin binding exist.
 
+The proposed implementation sequence and AI evidence boundaries for these
+unchanged checks are in `docs/i5-mcp-coordination-plan.md`.
+
 ## Two different kinds of revision
 
 **ProcessorCI tool repositories are Git submodules.** Discover, Wrapper,
