@@ -6,10 +6,30 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from processorci.results import RunStore
+from processorci.results import RunStore, _outcome_change
 
 
 class RunStoreTests(unittest.TestCase):
+    def test_nonexecuted_cases_are_not_classified_as_failures(self) -> None:
+        expected = {
+            (None, "blocked"): "new_blocked",
+            ("blocked", "blocked"): "unchanged_blocked",
+            ("passed", "blocked"): "new_blocked",
+            ("failed", "unsupported"): "new_unsupported",
+            ("unsupported", "unsupported"): "unchanged_unsupported",
+            ("passed", "deferred"): "new_deferred",
+            ("skipped", "skipped"): "unchanged_skipped",
+            ("blocked", "failed"): "new_failure",
+            ("passed", "crashed"): "new_failure",
+            ("failed", "failed"): "unchanged_failure",
+            ("failed", "crashed"): "changed_failure",
+            ("failed", "passed"): "fixed_failure",
+            ("blocked", "passed"): "new_pass",
+        }
+        for (old, new), change in expected.items():
+            with self.subTest(old=old, new=new):
+                self.assertEqual(_outcome_change(old, new), change)
+
     def test_four_revisions_keep_three_raw_log_sets_and_all_summaries(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             store = RunStore(directory)

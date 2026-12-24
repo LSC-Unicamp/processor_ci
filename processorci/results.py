@@ -44,17 +44,21 @@ def _atomic_json(path: Path, value: dict[str, Any]) -> None:
 
 def _outcome_change(old: str | None, new: str | None) -> str:
     passes = {"passed", "validated", "success"}
+    failures = {"failed", "crashed"}
+    not_executed = {"blocked", "unsupported", "deferred", "skipped"}
     if new is None:
         return "not_run"
-    if old is None:
-        return "new_pass" if new in passes else "new_failure"
-    if old in passes and new not in passes:
+    if new in not_executed:
+        return f"unchanged_{new}" if old == new else f"new_{new}"
+    if new in passes:
+        if old in failures:
+            return "fixed_failure"
+        return "unchanged_pass" if old in passes else "new_pass"
+    if new in failures:
+        if old in failures:
+            return "unchanged_failure" if old == new else "changed_failure"
         return "new_failure"
-    if old not in passes and new in passes:
-        return "fixed_failure"
-    if old == new:
-        return "unchanged_pass" if new in passes else "unchanged_failure"
-    return "changed_failure"
+    return "unchanged_status" if old == new else "changed_status"
 
 
 def _case_status(value: Any) -> str | None:
