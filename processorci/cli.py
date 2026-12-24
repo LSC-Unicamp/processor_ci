@@ -210,8 +210,8 @@ def main(argv: list[str] | None = None) -> int:
             revision = _processorci_revision()
             pins = component_pins(root)
             if args.plan_id:
-                if args.plan or args.all_profiles:
-                    raise ValueError("saved plan cannot be combined with --plan or --all-profiles")
+                if args.all_profiles:
+                    raise ValueError("saved plan cannot be combined with --all-profiles")
                 if not re.fullmatch(r"[0-9a-f]{64}", args.plan_id):
                     raise ValueError("invalid catalog plan ID")
                 plan = Plan.from_dict(read_json(
