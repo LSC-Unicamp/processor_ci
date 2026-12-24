@@ -1,0 +1,33 @@
+{
+    "name": "mriscv",
+    "folder": "mriscv",
+    "repository": "https://github.com/onchipuis/mriscv",
+    "top_module": "mriscvcore",
+    "files": [
+        "mriscvcore/DECO_INSTR/DECO_INSTR.v",
+        "mriscvcore/FSM/FSM.v",
+        "mriscvcore/MEMORY_INTERFACE/MEMORY_INTERFACE.v",
+        "mriscvcore/ALU/ALU.v",
+        "mriscvcore/UTILITIES/UTILITY.v",
+        "mriscvcore/mriscvcore.v",
+        "mriscvcore/IRQ/IRQ.v",
+        "mriscvcore/MULT/MULT.v",
+        "mriscvcore/REG_FILE/REG_FILE.v"
+    ],
+    "include_dirs": [
+        "mriscvcore",
+        "mriscvcore/IRQ",
+        "mriscvcore/DECO_INSTR",
+        "mriscvcore/FSM",
+        "mriscvcore/MEMORY_INTERFACE",
+        "mriscvcore/REG_FILE",
+        "mriscvcore/ALU",
+        "mriscvcore/UTILITIES",
+        "mriscvcore/MULT"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

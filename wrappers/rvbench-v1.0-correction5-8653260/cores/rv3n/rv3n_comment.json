@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Success",
+  "comment": "Mudei o endereço de reset para 0x0. localparam START_ADDR",
+  "two_memories": true,
+  "pipelined_wishbone": true,
+  "regfile_array_available": true
+}

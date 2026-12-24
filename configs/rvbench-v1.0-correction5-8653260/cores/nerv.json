@@ -1,0 +1,15 @@
+{
+    "name": "nerv",
+    "folder": "nerv",
+    "repository": "https://github.com/YosysHQ/nerv",
+    "top_module": "nerv",
+    "files": [
+        "nerv.sv"
+    ],
+    "include_dirs": [],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

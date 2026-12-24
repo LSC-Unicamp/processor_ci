@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Small Fail",
+  "comment": "Faltou pipelined wishbone.",
+  "two_memories": true,
+  "pipelined_wishbone": true,
+  "regfile_array_available": true
+}

@@ -1,0 +1,39 @@
+{
+    "name": "fazyrv",
+    "folder": "fazyrv",
+    "repository": "https://github.com/meiniKi/FazyRV",
+    "license": "MIT",
+    "submodule_excludes": ["embench-iot"],
+    "top_module": "fazyrv_top",
+    "files": [
+        "rtl/fazyrv_top.sv",
+        "rtl/fazyrv_core.sv",
+        "rtl/fazyrv_align.sv",
+        "rtl/fazyrv_alu.sv",
+        "rtl/fazyrv_cntrl.sv",
+        "rtl/fazyrv_csr.sv",
+        "rtl/fazyrv_decode.sv",
+        "rtl/fazyrv_decode_mem1.sv",
+        "rtl/fazyrv_pc.sv",
+        "rtl/fazyrv_ram_dp.sv",
+        "rtl/fazyrv_ram_sp.sv",
+        "rtl/fazyrv_rf.sv",
+        "rtl/fazyrv_rf_lut.sv",
+        "rtl/fazyrv_rvc.sv",
+        "rtl/fazyrv_shftreg.sv",
+        "rtl/fazyrv_spm_a.sv",
+        "rtl/fazyrv_spm_d.sv",
+        "rtl/fazyrv_cmp.v",
+        "rtl/fazyrv_fadd.v",
+        "rtl/fazyrv_hadd.v"
+    ],
+    "include_dirs": [
+        "rtl"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true,
+    "notes": "Auto-generated config - review required (2026-09-14); Dependency discovery applied before validation"
+}

@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Fail",
+  "comment": "Faltou core_we = wstrb != 0",
+  "two_memories": false,
+  "pipelined_wishbone": false,
+  "regfile_array_available": true
+}

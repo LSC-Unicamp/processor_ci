@@ -1,0 +1,41 @@
+{
+    "name": "Grande-Risco-5_min",
+    "folder": "Grande-Risco-5",
+    "repository": "https://github.com/JN513/Grande-Risco-5",
+    "description": "Minimal Grande-Risco-5 configuration: the bare pipeline (Core) with separate instruction/data buses, a 64-entry branch predictor and no multiply/divide unit",
+    "param_family": "grande-risco-5",
+    "parameters": {
+        "BRANCH_PREDICTION_SIZE": 64,
+        "ENABLE_MDU": false
+    },
+    "top_module": "Core",
+    "files": [
+        "rtl/core/grande_risco5_types.sv",
+        "rtl/core/core.sv",
+        "rtl/core/registers.sv",
+        "rtl/core/csr_unit.sv",
+        "rtl/core/immediate_generator.sv",
+        "rtl/core/mdu.sv",
+        "rtl/core/invalid_ir_check.sv",
+        "rtl/core/ir_decomp.sv",
+        "rtl/core/forwarding_unit.sv",
+        "rtl/core/mux.sv",
+        "rtl/core/alu.sv",
+        "rtl/core/branch_prediction.sv",
+        "rtl/core/alu_control.sv",
+        "rtl/core/EXMEM.sv",
+        "rtl/core/IDEX.sv",
+        "rtl/core/IFID.sv",
+        "rtl/core/MEMWB.sv"
+    ],
+    "sim_files": [],
+    "include_dirs": [
+        "rtl/core"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2023",
+    "extra_flags": [],
+    "is_simulable": true,
+    "notes": "Named v1.3 design preset. Its chosen parameters must be applied and verified by RV-Bench before this configuration is used for measurements."
+}

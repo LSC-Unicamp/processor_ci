@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Fail",
+  "comment": "Inventou sinais no processador (Context?). Aplanou o regfile em vários regs. Simulação travou, usei vhdl (FSM do wb_ctrl?)",
+  "two_memories": false,
+  "pipelined_wishbone": false,
+  "regfile_array_available": false
+}

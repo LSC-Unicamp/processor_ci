@@ -1,0 +1,45 @@
+{
+    "name": "Sodor_3stage",
+    "folder": "Sodor",
+    "repository": "https://github.com/ucb-bar/riscv-sodor",
+    "license": "BSD-3-Clause",
+    "pre_script": "sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -Dchisel3Version=3.4.3 \"project rv32_3stage\" \"set Compile / run / fork := true\" \"run -td .\"",
+    "top_module": "Core",
+    "source_files": [
+        "src/common/abstract_commands.scala",
+        "src/common/configurations.scala",
+        "src/common/consts.scala",
+        "src/common/csr.scala",
+        "src/common/debug.scala",
+        "src/common/dm_registers.scala",
+        "src/common/instructions.scala",
+        "src/common/memory.scala",
+        "src/common/package.scala",
+        "src/common/util.scala",
+        "src/rv32_3stage/alu.scala",
+        "src/rv32_3stage/arbiter.scala",
+        "src/rv32_3stage/consts.scala",
+        "src/rv32_3stage/core.scala",
+        "src/rv32_3stage/cpath.scala",
+        "src/rv32_3stage/dpath.scala",
+        "src/rv32_3stage/frontend.scala",
+        "src/rv32_3stage/package.scala",
+        "src/rv32_3stage/tile.scala",
+        "src/rv32_3stage/top.scala"
+    ],
+    "files": [
+        "Top.v",
+        "vsrc/SyncMem.sv"
+    ],
+    "sim_files": [
+        "Top.v",
+        "vsrc/SyncMem.sv"
+    ],
+    "prefer_sim_files": true,
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true,
+    "notes": "ucb-bar/riscv-sodor, sodor-old branch. Sibling of sodor_1stage/2stage/5stage, same folder=Sodor, same graduated-family rationale and Chisel-version pin -- see sodor_1stage.json's notes for the full explanation, not repeated per file."
+}

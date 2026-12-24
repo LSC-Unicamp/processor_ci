@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Fail",
+  "comment": "Faltou powerup_ack = 1; unblock_in = 1; dbg_halt_on_reset = 0; .hrdata(HRDATA); HREADY; HRESP",
+  "two_memories": false,
+  "pipelined_wishbone": false,
+  "regfile_array_available": false 
+}

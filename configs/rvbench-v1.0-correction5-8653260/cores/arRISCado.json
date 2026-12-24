@@ -1,0 +1,40 @@
+{
+    "name": "arRISCado",
+    "folder": "arRISCado",
+    "repository": "https://github.com/arRISCado/arRISCado",
+    "patch": "overlay/_repos/arRISCado/patches/arRISCado.patch",
+    "top_module": "cpu",
+    "files": [
+        "project/top.v",
+        "project/peripheral/buttons.v",
+        "project/cpu/register_bank.v",
+        "project/uart.v",
+        "project/cpu/decode.v",
+        "project/cpu/writeback.v",
+        "project/ram.v",
+        "project/cpu/fetch.v",
+        "project/cpu/divider.v",
+        "project/cpu/alu.v",
+        "project/cpu/execute.v",
+        "project/cpu/memory.v",
+        "project/peripheral/pwm_port.v",
+        "project/peripheral/peripheral_manager.v",
+        "project/mmu.v",
+        "project/cpu.v",
+        "project/rom.v"
+    ],
+    "include_dirs": [
+        "project/peripheral",
+        "project",
+        "project/cpu"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [
+        "+define+UART_FILE=uart.txt",
+        "--language",
+        "1364-2005"
+    ],
+    "is_simulable": true
+}

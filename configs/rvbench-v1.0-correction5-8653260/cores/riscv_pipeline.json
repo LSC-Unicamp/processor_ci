@@ -1,0 +1,34 @@
+{
+    "name": "riscv_pipeline",
+    "folder": "riscv_pipeline",
+    "repository": "https://github.com/Crzax/riscv_pipeline",
+    "top_module": "xgriscv_480",
+    "files": [
+        "vivado/xgriscv_regfile.v",
+        "modelsim/xgriscv_mem.v",
+        "vivado/xgriscv_ctl.v",
+        "vivado/xgriscv_alu.v",
+        "vivado/xgriscv_muxs.v",
+        "vivado/xgriscv_cpu.v",
+        "vivado/xgriscv_pp.v"
+    ],
+    "sim_files": [
+        "vivado/xgriscv_pp.v",
+        "vivado/xgriscv_mem.v",
+        "vivado/xgriscv_cpu.v",
+        "vivado/xgriscv_ctl.v",
+        "modelsim/xgriscv_mem.v",
+        "vivado/xgriscv_regfile.v",
+        "vivado/xgriscv_muxs.v",
+        "vivado/xgriscv_alu.v"
+    ],
+    "include_dirs": [
+        "modelsim",
+        "vivado"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

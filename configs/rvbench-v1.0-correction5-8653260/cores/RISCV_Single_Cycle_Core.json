@@ -1,0 +1,18 @@
+{
+    "name": "RISCV_Single_Cycle_Core",
+    "folder": "RISCV_Single_Cycle_Core",
+    "repository": "https://github.com/merldsu/RISCV_Single_Cycle_Core",
+    "patch": "overlay/_repos/RISCV_Single_Cycle_Core/patches/RISCV_Single_Cycle_Core.patch",
+    "top_module": "Single_Cycle_Top",
+    "files": [
+        "src/Single_Cycle_Top.v"
+    ],
+    "include_dirs": [
+        "src"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

@@ -1,0 +1,17 @@
+{
+    "name": "ataradov_riscv",
+    "folder": "ataradov_riscv",
+    "repository": "https://github.com/ataradov/riscv",
+    "top_module": "riscv_core",
+    "files": [
+        "rtl/riscv_core.v"
+    ],
+    "include_dirs": [
+        "rtl"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

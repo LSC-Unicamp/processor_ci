@@ -1,0 +1,17 @@
+{
+    "name": "RISCV-CPU",
+    "folder": "RISCV-CPU",
+    "repository": "https://github.com/woshiyyya/RISCV-CPU",
+    "top_module": "openmips_min_sopc",
+    "files": [
+        "CPU_with_2-way-assocative_cache/openmips_min_sopc.v"
+    ],
+    "include_dirs": [
+        "CPU_with_2-way-assocative_cache"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

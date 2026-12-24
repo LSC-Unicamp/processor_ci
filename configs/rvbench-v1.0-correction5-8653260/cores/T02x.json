@@ -1,0 +1,53 @@
+{
+    "name": "T02x",
+    "folder": "T02x",
+    "repository": "https://github.com/klessydra/T02x",
+    "patch": "overlay/_repos/T02x/patches/T02x.patch",
+    "top_module": "klessydra_t0_2th_core",
+    "files": [
+        "klessydra-t0-2th/PKG_RiscV_Klessydra_thread_parameters.vhd",
+        "klessydra-t0-2th/PKG_RiscV_Klessydra.vhd",
+        "klessydra-t0-2th/STR-Klessydra_top.vhd",
+        "klessydra-t0-2th/RTL-Processing_Pipeline.vhd",
+        "klessydra-t0-2th/RTL-Program_Counter_unit.vhd",
+        "klessydra-t0-2th/RTL-CSR_Unit.vhd",
+        "klessydra-t0-2th/RTL-Debug_Unit.vhd"
+    ],
+    "include_dirs": [],
+    "march": "rv32i",
+    "two_memory": false,
+    "interface": {
+        "bus_type": "Custom",
+        "memory_interface": "Dual"
+    },
+    "connections": {
+        "core_cyc": "instr_req_o",
+        "core_stb": "instr_req_o",
+        "core_we": null,
+        "core_sel": null,
+        "core_addr": "instr_addr_o",
+        "core_data_out": null,
+        "core_data_in": "instr_rdata_i",
+        "core_ack": "instr_rvalid_i",
+        "data_mem_cyc": "data_req_o",
+        "data_mem_stb": "data_req_o",
+        "data_mem_we": "data_we_o",
+        "data_mem_sel": "data_be_o",
+        "data_mem_addr": "data_addr_o",
+        "data_mem_data_out": "data_wdata_o",
+        "data_mem_data_in": "data_rdata_i",
+        "data_mem_ack": "data_rvalid_i",
+        "instr_gnt_i": "(core_cyc)",
+        "data_gnt_i": "(data_mem_cyc)",
+        "clock_en_i": "1'b1",
+        "fetch_enable_i": "1'b1"
+    },
+    "language_version": "08",
+    "extra_flags": ["--latches"],
+    "simulation_extra_flags": [
+        "-DPIPELINED_WISHBONE"
+    ],
+    "is_simulable": true,
+    "inspector_simulator": "nvc",
+    "wrapper_validation_ghdl": "ghdl-6.0.0"
+}

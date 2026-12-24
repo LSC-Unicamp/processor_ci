@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Fail",
+  "comment": "Faltou pipelined wishbone. Faltou core_sel = 4'b1111; data_mem_we = _data_mem_sel != 4'b0000",
+  "two_memories": true,
+  "pipelined_wishbone": true,
+  "regfile_array_available": true
+}

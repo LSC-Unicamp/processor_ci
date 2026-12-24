@@ -1,0 +1,30 @@
+{
+    "name": "RISCuinho",
+    "folder": "RISCuinho",
+    "repository": "https://github.com/RISCuinho/core",
+    "patch": "overlay/_repos/RISCuinho/patches/RISCuinho.patch",
+    "top_module": "RISCuin",
+    "files": [
+        "src/BranchControlUnit.v",
+        "src/DataBusControl.v",
+        "src/InstructionDecoderCSO.v",
+        "src/InstructionDecoderRV32I.v",
+        "src/IntegerBasicALU.v",
+        "src/IVerilogInstructionTable.v",
+        "src/ProgramCountControlUnit.v",
+        "src/ProgramMemory.v",
+        "src/RegisterBank.v",
+        "src/RISCuin.v"
+    ],
+    "include_dirs": [
+        "src"
+    ],
+    "synth_fpga_metrics_defines": ["SIMULATION"],
+    "synth_fpga_metrics_exclude_files": ["src/ProgramMemory.v"],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "2005",
+    "extra_flags": [],
+    "is_simulable": true,
+    "notes": "PINNED TO BRANCH beta_0.x: the default branch (main) carries no RTL at all (only LibFPGA/memory submodule pointers and docs); the CPU lives on the beta_0.x integration branch. Top RISCuin (src/RISCuin.v) instantiates these 10 modules; config.vh/MemoryMap.vh/*_OpCodes.vh are `include'd from src. RISCuin_tb.v, RISCUIN_Quartus.v, RISCuin_XISE.v (board tops) and ControlSistemOperation.v/DataMemory.v (not in RISCuin's closure) are excluded. Reviewed 2026-09-30, replacing auto-generated config that listed the VGA demo submodule. RISCuinho.patch exposes the internal program and data buses under SIMULATION so the wrapper can use the validation memories; normal builds retain the original memories."
+}

@@ -1,0 +1,36 @@
+{
+    "name": "riscv-self",
+    "folder": "riscv-self",
+    "repository": "https://github.com/citrus-lemon/riscv-self",
+    "pre_script": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -batch \"runMain rself.Compile generated Datapath\"",
+    "pre_script_timeout": 3600,
+    "top_module": "Datapath",
+    "source_files": [
+        "build.sbt",
+        "project/build.properties",
+        "src/main/scala/ALU.scala",
+        "src/main/scala/BranchCond.scala",
+        "src/main/scala/Compile.scala",
+        "src/main/scala/Constants.scala",
+        "src/main/scala/Control.scala",
+        "src/main/scala/Datapath.scala",
+        "src/main/scala/Execute.scala",
+        "src/main/scala/ImmGen.scala",
+        "src/main/scala/Interface.scala",
+        "src/main/scala/Jump.scala",
+        "src/main/scala/LoadStore.scala",
+        "src/main/scala/RegFile.scala",
+        "src/main/scala/SystemOperation.scala",
+        "src/main/scala/Utils.scala"
+    ],
+    "files": [
+        "generated/Datapath.v"
+    ],
+    "include_dirs": [],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true,
+    "notes": "Chisel 3.4.3 / sbt 1.4.9 -- old ChiselStage era: Compile.scala drives chisel3.Driver.emit + firrtl.VerilogCompiler (SFC), so NO firtool is involved (the era-SFC branch of the chisel recipes, new KB datum). The repo's own Compile main already parameterizes module-by-name; 'runMain rself.Compile generated Datapath' emits the book's complete mini-kernel (Datapath.scala:87 -- imem/dmem ports, internal sequencer over Execute/WriteBack/Control), no patch needed. march rv32i: single-cycle teaching kernel (instruction subset is below full RV32I -- see README; recorded as rv32i, not more). Reviewed 2026-09-30, replacing the add-core auto-generated stub."
+}

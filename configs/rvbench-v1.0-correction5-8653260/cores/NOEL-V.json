@@ -1,0 +1,453 @@
+{
+  "name": "NOEL-V",
+  "folder": "NOEL-V",
+  "repository": "https://github.com/annngineer/grlib",
+  "license": "GPL-3.0",
+  "patch": "overlay/_repos/NOEL-V/patches/NOEL-V.patch",
+  "top_module": "noelvcpu",
+  "files": [
+    {
+      "file": "lib/gaisler/arith/arith.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/pkg/noelv_cfg.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/grlib/modgen/leaves.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/modgen/multlib.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/riscv/riscv.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/sparc/sparc.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/stdlib/config_types.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/stdlib/config.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/stdlib/stdio.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/stdlib/version.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/techmap/alltech/allmem.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/alltech/allmul.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/alltech/alltap.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/gencomp/gencomp.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/inferred/ddr_inferred.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/inferred/ddrphy_datapath.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/inferred/lpddr2_phy_inferred.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/gaisler/misc/rstgen.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/grlib/stdlib/stdlib.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/stdlib/testlib.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/techmap/alltech/allclkgen.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/alltech/allddr.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/alltech/allpads.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/inferred/ddr_phy_inferred.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/inferred/memory_inferred.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/inferred/sim_pll.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/gaisler/arith/div32.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/arith/mul32.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/charrom_package.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/charrom.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/grlib/amba/amba.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/amba/apbctrldp.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/amba/apbctrlsp.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/amba/apbctrl.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/amba/defmst.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/amba/devices.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/amba/dma2ahb_pkg.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/amba/dma2ahb_tp.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/amba/dma2ahb.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/riscv/riscv_disas.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/sparc/sparc_disas.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/techmap/gencomp/netcomp.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/maps/techmult.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/maps/syncram.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/maps/syncram_2p.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/maps/syncram_dp.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/maps/syncrambw.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/techmap/maps/syncram64.vhd",
+      "library": "techmap"
+    },
+    {
+      "file": "lib/gaisler/misc/ahbdpram.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/ahbmmux.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/ahbram.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/ahbsmux.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/ahbtrace_mmb.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/apb3cdc.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/grgprbank.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/misc.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/svgactrl.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/subsys/dummy_pnp.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/uart/uart.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/grlib/amba/ahbctrl.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/amba/ahblitm2ahbm.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/amba/ahbmst.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/amba/amba_tp.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/amba/apbctrlx.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/grlib/riscv/cpu_disas.vhd",
+      "library": "grlib"
+    },
+    {
+      "file": "lib/gaisler/misc/ahbdma.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/ahb_mst_iface.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/ahbstat.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/ahbtrace_mb.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/ahbtrace.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/apbps2.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/apbvga.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/gptimer.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/gracectrl.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/grgpio.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/grgpreg.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/grsysmon.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/grversion.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/misc/logan.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/pkg/noelv.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/uart/apbuart.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/uart/libdcom.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/clint/clint_ahb.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/clint/clint.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/noelvint.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/progbuf.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/rasnv.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/regfile64dffnv.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/regfile64sramnv.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/rvdm.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/rvdmx.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/tbufmemnv.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/utilnv.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/subsys/noelvcpu.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/uart/ahbuart.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/uart/dcom_uart.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/uart/dcom.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/bhtnv.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/btbnv.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/cachememnv.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/div64.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/fakefpunv.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/mmuconfig.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/mul64.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/nanofpunv.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/cctrlnv.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/cpucorenv.vhd",
+      "library": "gaisler"
+    },
+    {
+      "file": "lib/gaisler/noelv/core/iunv.vhd",
+      "library": "gaisler"
+    }
+  ],
+  "include_dirs": [],
+  "work_library": "gaisler",
+  "march": "rv64imafd",
+  "language_version": "93c",
+  "extra_flags": [
+    "-Wno-hide"
+  ],
+  "is_simulable": true,
+  "inspector_simulator": "nvc",
+  "inspector_vhdl_lib_order": ["grlib", "techmap", "gaisler"],
+  "wrapper_validation_ghdl": "ghdl-6.0.0",
+  "notes": "NOEL-V (Gaisler RISC-V, space-grade) inside the GRLIB distribution; annngineer/grlib is an UNOFFICIAL mirror (no dedicated NOEL-V repo exists -- recorded 2026-09-29). Same grlib-framework-core pattern as ReonV, unblocked by the identical manual-extraction recipe + the multi-library GHDL cwd fix (see ReonV notes). top_module=noelvcpu (lib/gaisler/noelv/subsys): cpucorenv + L1 caches + MMU + trace/debug interfaces = the CPU the noelv-* designs hang on an AHB bus; NOT noelvsys (multi-core cluster + clint -- subsystem, failed analysis and out of scope anyway) and NOT cpucorenv alone (needs external cache/regfile wiring). Closure = GRLIB's OWN dependency-ordered list lib/gaisler/noelv/vhdlsyn.txt PLUS the libraries it references: grlib/{stdlib,amba,sparc,modgen,riscv}, techmap/{gencomp,alltech,inferred}, gaisler/{arith,misc,uart}. vhdlsyn.txt does NOT cover subsys/ -- noelvcpu lives there. Two GRLIB traps found: (1) unit-name COLLISION -- entity grlib.cpu_disas exists in BOTH lib/grlib/sparc and lib/grlib/riscv; analyzing both into library grlib in find-order lets SPARC obsolete the RISC-V one iunv needs (ports disasg/ivalid vanish); sparc/cpu_disas.vhd is EXCLUDED. (2) xconfig *.in.vhd templates are not standalone units -- excluded. Excluded-but-unneeded (same broken trio as ReonV, NOT in this closure): techmap/inferred/{mul,fifo}_inferred.vhd (-fsynopsys + absent gen_mult_pipe), gaisler/misc/grtachom.vhd. Elaboration exit 0, 23 -Wbinding warnings = GRLIB-normal unbound techmap cells (rams/mults bind per tech at design time). ISA read off source: NV_XLEN=64 is COMMITTED (pkg/noelv_cfg.vhd:31); local NOEL-V.patch supplies standalone defaults for noelvcpu generics; cfg=0 selects HPP = cfg_c(0) HPP: ext_m=1, ext_a=1, fpulen=64 (F+D), mode_s/u=1, ext_c=0 even though the inline comment says 'Should be enabled' -- hence rv64imafd, not gc. xconfig's own fresh-design default is TIN (cfg=5, RV32IM) -- a different integer would be a per-design decision via generics. GPL-3.0 per the mirror's LICENSE file (unit headers say GPL-2.0+; ok under D11, no RTL redistribution). Wrapper signature validation passes with receipt-verified GHDL 6.0.0; the wrapper adapts AHB records to the diagnostic memory bus."}

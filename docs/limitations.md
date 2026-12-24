@@ -10,6 +10,11 @@
   Tests and Perf when that exact qualification is absent. Wrapper's own
   [limitations](../components/wrapper/docs/limitations.md) cover protocol and
   generated-route boundaries.
+- The RV-Bench v1.0 correction 5 catalog is a static historical reference.
+  Of its 202 wrappers, 134 have a positive RV-Bench validation record, four
+  have a negative record, and 64 have no record. None receives a ProcessorCI
+  `fully_qualified` handoff solely from that archive; its configs may also
+  require external source checkouts and preparation.
 - Inspector's checked ISA handoff is deferred. The admitted ISA profile drives
   test selection, and unverified cases remain blocked.
 - The execution-target proposal probe covers one pinned VexRiscv direct-memory

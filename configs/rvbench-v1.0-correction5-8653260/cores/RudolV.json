@@ -1,0 +1,22 @@
+{
+    "name": "RudolV",
+    "folder": "RudolV",
+    "repository": "https://github.com/bobbl/rudolv",
+    "license": "ISC",
+    "top_module": "Pipeline",
+    "files": [
+        "pipeline.v",
+        "src/csr.v",
+        "src/memory.v",
+        "src/regset.v"
+    ],
+    "include_dirs": [
+        "src"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "2005",
+    "extra_flags": [],
+    "is_simulable": true,
+    "notes": "Auto-generated config - review required (2026-09-14); Dependency discovery applied before validation"
+}

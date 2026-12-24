@@ -1,0 +1,25 @@
+{
+    "name": "RISC-V_Angelo",
+    "folder": "RISC-V_Angelo",
+    "repository": "https://github.com/AngeloJacobo/RISC-V",
+    "top_module": "rv32i_core",
+    "files": [
+        "rtl/rv32i_core.v",
+        "rtl/rv32i_alu.v",
+        "rtl/rv32i_basereg.v",
+        "rtl/rv32i_csr.v",
+        "rtl/rv32i_decoder.v",
+        "rtl/rv32i_fetch.v",
+        "rtl/rv32i_forwarding.v",
+        "rtl/rv32i_memoryaccess.v",
+        "rtl/rv32i_writeback.v"
+    ],
+    "include_dirs": [
+        "rtl"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

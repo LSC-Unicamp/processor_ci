@@ -1,0 +1,27 @@
+{
+    "name": "harv",
+    "folder": "harv",
+    "repository": "https://github.com/xarc/harv",
+    "top_module": "harv",
+    "files": [
+        "hdl/ft_components/hamming_pkg.vhd",
+        "hdl/harv_pkg.vhd",
+        "hdl/alu.vhd",
+        "hdl/ft_components/alu_tmr.vhd",
+        "hdl/ft_components/hamming_encoder.vhd",
+        "hdl/ft_components/hamming_decoder.vhd",
+        "hdl/regfile.vhd",
+        "hdl/ft_components/hamming_register.vhd",
+        "hdl/instr_fetch.vhd",
+        "hdl/csr.vhd",
+        "hdl/control.vhd",
+        "hdl/ft_components/control_tmr.vhd",
+        "hdl/harv.vhd"
+    ],
+    "include_dirs": [],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "08",
+    "extra_flags": ["--latches"],
+    "is_simulable": true
+}

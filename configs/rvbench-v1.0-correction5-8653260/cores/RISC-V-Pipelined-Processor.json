@@ -1,0 +1,25 @@
+{
+    "name": "RISC-V-Pipelined-Processor",
+    "folder": "RISC-V-Pipelined-Processor",
+    "repository": "https://github.com/AkeelMedina22/RISC-V-Pipelined-Processor",
+    "patch": "overlay/_repos/RISC-V-Pipelined-Processor/patches/RISC-V-Pipelined-Processor.patch",
+    "top_module": "RISC_V_Processor",
+    "files": [
+        "RISC-V Pipelined Processor/RISC-V/design.sv"
+    ],
+    "sim_files": [
+        "RISC-V Pipelined Processor/RISC-V/design.sv"
+    ],
+    "include_dirs": [
+        "RISC-V Pipelined Processor/RISC-V"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "interface": {
+        "bus_type": "Custom",
+        "memory_interface": "Dual"
+    },
+    "language_version": "1800-2023",
+    "extra_flags": [],
+    "is_simulable": true
+}

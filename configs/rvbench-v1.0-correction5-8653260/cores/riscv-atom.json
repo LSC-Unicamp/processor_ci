@@ -1,0 +1,27 @@
+{
+    "name": "riscv-atom",
+    "folder": "riscv-atom",
+    "repository": "https://github.com/saursin/riscv-atom.git",
+    "patch": "overlay/_repos/riscv-atom/patches/riscv-atom.patch",
+    "top_module": "AtomRV_wb",
+    "files": [
+        "rtl/core/Alu.v",
+        "rtl/core/RegisterFile.v",
+        "rtl/core/CSR_Unit.v",
+        "rtl/core/RVC_Decoder.v",
+        "rtl/core/RVC_Aligner.v",
+        "rtl/core/Decode.v",
+        "rtl/core/AtomRV.v",
+        "rtl/core/AtomRV_wb.v"
+    ],
+    "sim_files": [],
+    "include_dirs": [
+        "rtl/core",
+        "rtl/common"
+    ],
+    "march": "rv32ic",
+    "two_memory": true,
+    "language_version": "1800-2023",
+    "extra_flags": [],
+    "is_simulable": true
+}

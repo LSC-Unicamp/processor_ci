@@ -17,6 +17,7 @@ the executable component versions.
 | Receipts, log retention and comparisons | `processorci/results.py` |
 | Optional cross-component coordination | `processorci/coordination.py`, `processorci/coordination_actions.py`, `processorci/mcp_server.py` |
 | Reviewed configuration contract | `components/infrastructure/` |
+| Versioned RV-Bench reference configs and wrapper HDL | `configs/`, `wrappers/` |
 
 ## One URL run
 
@@ -34,6 +35,10 @@ the executable component versions.
 4. Only a `qualified` Wrapper handoff with `fully_qualified` scope and an empty
    missing suite advances to Tests and Perf. A compile pass or a passing
    fixed-fixture probe alone does not qualify a new core.
+
+The versioned RV-Bench catalogs are retained references and are never
+automatically selected in this run. Their historical wrapper-validation
+labels do not replace the exact handoff in step 4.
 5. Tests selection uses an admitted ISA profile while Inspector's checked ISA
    handoff is deferred. Execution requires a checked target. Perf selects
    available FPGA and ASIC targets from host and reviewed target inventories;

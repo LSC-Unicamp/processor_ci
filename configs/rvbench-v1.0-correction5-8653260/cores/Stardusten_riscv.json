@@ -1,0 +1,30 @@
+{
+    "name": "Stardusten_riscv",
+    "folder": "Stardusten_riscv",
+    "repository": "https://github.com/Stardusten/riscv",
+    "patch": "overlay/_repos/Stardusten_riscv/patches/Stardusten_riscv.patch",
+    "top_module": "riscv",
+    "files": [
+        "ex_mem.v",
+        "br_pred.v",
+        "id_ex.v",
+        "if_id.v",
+        "id.v",
+        "mem_wb.v",
+        "stall_ctl.v",
+        "regfile.v",
+        "ex.v",
+        "mem.v",
+        "pc.v",
+        "riscv.v"
+    ],
+    "sim_files": [
+        "riscv.v"
+    ],
+    "include_dirs": [],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

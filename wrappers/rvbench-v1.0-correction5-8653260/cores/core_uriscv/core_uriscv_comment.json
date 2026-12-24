@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Fail",
+  "comment": "Manually filled wrapper. Accept_i must occur one cycle before valid_i. wr_o mixes stb with sel.",
+  "two_memories": true,
+  "pipelined_wishbone": true,
+  "regfile_array_available": true 
+}

@@ -1,0 +1,47 @@
+{
+  "name": "Zhulong-RISCV-CPU",
+  "folder": "Zhulong-RISCV-CPU",
+  "repository": "https://github.com/peilin-chen/Zhulong-RISCV-CPU",
+  "patch": "overlay/_repos/Zhulong-RISCV-CPU/patches/Zhulong-RISCV-CPU.patch",
+  "top_module": "TOP_RISCV",
+  "files": [
+    "src/TOP_RISCV.v",
+    "src/CHECK.v",
+    "src/CLINT.v",
+    "src/CSR_REGS.v",
+    "src/CTRL.v",
+    "src/Divider.v",
+    "src/EX.v",
+    "src/EX_MEM.v",
+    "src/ID.v",
+    "src/ID_EX.v",
+    "src/IF.v",
+    "src/IF_ID.v",
+    "src/MEM.v",
+    "src/MEM_WB.v",
+    "src/Multiplier.v",
+    "src/PC.v",
+    "src/REGS.v",
+    "src/WB.v",
+    "src/DFF_SET.v"
+  ],
+  "sim_files": [
+    "src/TOP_RISCV.v"
+  ],
+  "include_dirs": [
+    "modelsim_simulation_win11/rtl",
+    "src"
+  ],
+  "march": "rv32i",
+  "two_memory": true,
+  "interface": {
+    "bus_type": "Custom",
+    "memory_interface": "Dual"
+  },
+  "language_version": "1800-2017",
+  "extra_flags": [],
+  "simulation_extra_flags": [
+    "-DPIPELINED_WISHBONE"
+  ],
+  "is_simulable": true
+}

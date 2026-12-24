@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "fail",
+  "comment": "Errou o top module. Pegou o SoC em vez do core.",
+  "two_memories": false,
+  "pipelined_wishbone": true,
+  "regfile_array_available": true
+}

@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "fail",
+  "comment": "Pegou top em vez de core. Tem 16 registradores.",
+  "two_memories": false,
+  "pipelined_wishbone": false,
+  "regfile_array_available": true
+}

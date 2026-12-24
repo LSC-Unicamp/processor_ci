@@ -1,0 +1,21 @@
+{
+    "name": "phoeniX",
+    "folder": "phoeniX",
+    "repository": "https://github.com/phoeniX-Digital-Design/phoeniX",
+    "patch": "overlay/_repos/phoeniX/patches/phoeniX.patch",
+    "top_module": "phoeniX",
+    "files": [
+        "Synthesis/OSU018/phoeniX.v"
+    ],
+    "sim_files": [
+        "Synthesis/OSU018/phoeniX.v"
+    ],
+    "include_dirs": [
+        "Synthesis/OSU018"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

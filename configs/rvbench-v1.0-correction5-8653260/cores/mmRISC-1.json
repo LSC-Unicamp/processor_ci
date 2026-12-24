@@ -1,0 +1,35 @@
+{
+    "name": "mmRISC-1",
+    "folder": "mmRISC-1",
+    "repository": "https://github.com/munetomo-maruyama/mmRISC-1",
+    "patch": "overlay/_repos/mmRISC-1/patches/mmRISC-1.patch",
+    "top_module": "mmRISC",
+    "files": [
+        "verilog/cpu/cpu_debug.v",
+        "verilog/cpu/cpu_pipeline.v",
+        "verilog/cpu/cpu_csr_int.v",
+        "verilog/debug/debug_cdc.v",
+        "verilog/cpu/cpu_fpu32.v",
+        "verilog/mmRISC/bus_m_ahb.v",
+        "verilog/cpu/cpu_csr.v",
+        "verilog/debug/debug_dm.v",
+        "verilog/cpu/cpu_fetch.v",
+        "verilog/cpu/cpu_csr_dbg.v",
+        "verilog/debug/debug_dtm_jtag.v",
+        "verilog/debug/debug_top.v",
+        "verilog/cpu/cpu_datapath.v",
+        "verilog/cpu/cpu_top.v",
+        "verilog/mmRISC/mmRISC.v"
+    ],
+    "include_dirs": [
+        "verilog/cpu",
+        "verilog/debug",
+        "verilog/mmRISC",
+        "verilog/common"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

@@ -1,0 +1,32 @@
+{
+    "name": "learn-rv32i-asap",
+    "folder": "learn-rv32i-asap",
+    "repository": "https://github.com/watz0n/learn-rv32i-asap",
+    "patch": "overlay/_repos/learn-rv32i-asap/patches/learn-rv32i-asap.patch",
+    "pre_script": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -Dchisel3Version=3.0.2 -Dchisel-iotestersVersion=1.1.2 -J-Xmx2G -J-XX:ActiveProcessorCount=4 -batch \"runMain rvtop.elaborate --target-dir generated\"",
+    "pre_script_timeout": 3600,
+    "top_module": "rvcore",
+    "source_files": [
+        "build.sbt",
+        "src/main/scala/common/rvconst.scala",
+        "src/main/scala/common/rvcsr.scala",
+        "src/main/scala/common/rvdm.scala",
+        "src/main/scala/common/rvmram.scala",
+        "src/main/scala/common/rvsimdtm.scala",
+        "src/main/scala/rv32/rvcore.scala",
+        "src/main/scala/rv32/rvcpath.scala",
+        "src/main/scala/rv32/rvdpath.scala",
+        "src/main/scala/rv32/rvtile.scala",
+        "src/main/scala/rv32/rvtop.scala"
+    ],
+    "files": [
+        "generated/rvtop.v"
+    ],
+    "include_dirs": [],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true,
+    "notes": "Chisel 3.0.+ / iotesters 1.1.+ / Scala 2.11.11. config/comments/learn-rv32i-asap.patch fixes build.sbt's scalaMajor type and pins sbt 1.9.6. The rvtop.elaborate generator emits rvcore inside generated/rvtop.v. The selected rvcore top exposes instruction and data memory ports and avoids rvtop's simulation DTM blackbox. The wrapper selects reset PC zero through io_dbg_sel_unit. SFC-era emit needs no firtool. march rv32i."
+}

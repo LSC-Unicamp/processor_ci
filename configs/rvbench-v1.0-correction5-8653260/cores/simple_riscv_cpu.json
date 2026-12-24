@@ -1,0 +1,26 @@
+{
+    "name": "simple_riscv_cpu",
+    "folder": "simple_riscv_cpu",
+    "repository": "https://github.com/damdoy/simple_riscv_cpu",
+    "top_module": "simple_cpu",
+    "files": [
+        "simple_cpu/register_file/register_file.v",
+        "simple_cpu/alu/alu.v",
+        "simple_cpu/simple_cpu.v"
+    ],
+    "sim_files": [
+        "simple_cpu/simple_cpu.v",
+        "simple_cpu/alu/alu.v",
+        "simple_cpu/register_file/register_file.v"
+    ],
+    "include_dirs": [
+        "simple_cpu",
+        "simple_cpu/alu",
+        "simple_cpu/register_file"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

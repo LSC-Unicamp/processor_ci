@@ -36,6 +36,11 @@ work. `plan-work` pages every selected Tests case and keeps blocked cases
 visible. Each run records the host's selected FPGA and ASIC target inventory;
 board execution requires a detected board and its checked binding.
 
+The versioned [configuration](configs/README.md) and
+[wrapper](wrappers/README.md) catalogs preserve RV-Bench v1.0 correction 5's
+202 selected cases. They are reference inputs with explicit validation
+labels; URL runs continue to generate and qualify their own artifacts.
+
 For an interactive workflow, start
 `python -m processorci.mcp_server --state-root STATE`. It exposes the same
 read-only run views plus `open_specialist_session`,

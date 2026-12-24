@@ -1,0 +1,28 @@
+{
+  "name": "yarvi",
+  "folder": "yarvi",
+  "repository": "https://github.com/tommythorn/yarvi",
+  "top_module": "yarvi",
+  "files": [
+    "rtl/yarvi.v",
+    "rtl/yarvi_dec_reg_usage.v",
+    "rtl/alu.v",
+    "rtl/yarvi_st_align.v",
+    "rtl/yarvi_ld_align.v"
+  ],
+  "include_dirs": [
+    "rtl"
+  ],
+  "defines": ["QUIET"],
+  "synth_memory_images": {
+    "init_mem.0.hex": "target/DE2-115/init_mem.0.hex",
+    "init_mem.1.hex": "target/DE2-115/init_mem.1.hex",
+    "init_mem.2.hex": "target/DE2-115/init_mem.2.hex",
+    "init_mem.3.hex": "target/DE2-115/init_mem.3.hex"
+  },
+  "march": "rv32i",
+  "two_memory": false,
+  "language_version": "1800-2017",
+  "extra_flags": [],
+  "is_simulable": true
+}

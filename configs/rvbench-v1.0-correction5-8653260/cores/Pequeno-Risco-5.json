@@ -1,0 +1,26 @@
+{
+    "name": "Pequeno-Risco-5",
+    "folder": "Pequeno-Risco-5",
+    "repository": "https://github.com/JN513/Pequeno-Risco-5",
+    "top_module": "Core",
+    "files": [
+        "src/registers.v",
+        "src/immediate_generator.v",
+        "src/alu_control.v",
+        "src/pc.v",
+        "src/instruction_memory.v",
+        "src/mux.v",
+        "src/data_memory.v",
+        "src/control_unit.v",
+        "src/alu.v",
+        "src/core.v"
+    ],
+    "include_dirs": [
+        "src"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

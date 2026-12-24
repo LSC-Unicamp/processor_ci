@@ -1,0 +1,37 @@
+{
+    "name": "F03x",
+    "folder": "F03x",
+    "repository": "https://github.com/klessydra/F03x",
+    "patch": "overlay/_repos/F03x/patches/F03x.patch",
+    "top_module": "klessydra_f0_3th_core",
+    "files": [
+        "klessydra-f0-3th/PKG_RiscV_Klessydra_thread_parameters.vhd",
+        "klessydra-f0-3th/PKG_RiscV_Klessydra.vhd",
+        "klessydra-f0-3th/TMR_REG_PKG.vhd",
+        "klessydra-f0-3th/STR-Klessydra_top.vhd",
+        "klessydra-f0-3th/RTL-Processing_Pipeline_TMR.vhd",
+        "klessydra-f0-3th/CMP-TMR_REG.vhd",
+        "klessydra-f0-3th/RTL-Debug_Unit.vhd",
+        "klessydra-f0-3th/RTL-Program_Counter_unit_TMR.vhd",
+        "klessydra-f0-3th/RTL-CSR_Unit_TMR.vhd"
+    ],
+    "include_dirs": [],
+    "march": "rv32i",
+    "two_memory": false,
+    "interface": {
+        "bus_type": "Custom",
+        "memory_interface": "Dual"
+    },
+    "language_version": "08",
+    "extra_flags": [
+        "-frelaxed",
+        "-Wno-hide",
+        "-fsynopsys",
+        "--latches"
+    ],
+    "simulation_extra_flags": [
+        "-DPIPELINED_WISHBONE"
+    ],
+    "is_simulable": true,
+    "inspector_simulator": "nvc"
+}

@@ -1,0 +1,35 @@
+{
+  "name": "Evensgn_RISC-V-CPU",
+  "folder": "Evensgn_RISC-V-CPU",
+  "repository": "https://github.com/Evensgn/RISC-V-CPU",
+  "top_module": "riscv_cpu",
+  "files": [
+    "src/cpu/stage_ex.v",
+    "src/cpu/reg_mem_wb.v",
+    "src/cpu/stage_mem.v",
+    "src/cpu/reg_pc.v",
+    "src/cpu/cache.v",
+    "src/cpu/regfile.v",
+    "src/cpu/stage_if.v",
+    "src/cpu/stage_id.v",
+    "src/cpu/ctrl.v",
+    "src/cpu/reg_if_id.v",
+    "src/cpu/reg_id_ex.v",
+    "src/cpu/reg_ex_mem.v",
+    "src/cpu/riscv_cpu.v"
+  ],
+  "sim_files": [
+    "src/cpu/riscv_cpu.v"
+  ],
+  "include_dirs": [
+    "src/cpu"
+  ],
+  "march": "rv32i",
+  "two_memory": true,
+  "language_version": "1800-2017",
+  "extra_flags": [],
+  "simulation_extra_flags": [
+    "-DPIPELINED_WISHBONE"
+  ],
+  "is_simulable": true
+}

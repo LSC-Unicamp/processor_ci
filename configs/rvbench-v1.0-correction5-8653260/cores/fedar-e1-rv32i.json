@@ -1,0 +1,20 @@
+{
+    "name": "fedar-e1-rv32i",
+    "folder": "fedar-e1-rv32i",
+    "repository": "https://github.com/eminfedar/fedar-e1-rv32i.git",
+    "top_module": "CPU",
+    "files": [
+        "src/CPU.v"
+    ],
+    "include_dirs": [
+        "src"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true,
+    "synth_slang_args": [
+        "--ignore-initial"
+    ]
+}

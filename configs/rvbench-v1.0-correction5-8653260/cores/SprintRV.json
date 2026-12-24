@@ -1,0 +1,33 @@
+{
+    "name": "SprintRV",
+    "folder": "SprintRV",
+    "repository": "https://github.com/CastoHu/SprintRV.git",
+    "patch": "overlay/_repos/SprintRV/patches/SprintRV.patch",
+    "top_module": "core_top",
+    "files": [
+        "rtl/core/ifu/ifu.v",
+        "rtl/core/ifu/if_id.v",
+        "rtl/core/ifu/bp.v",
+        "rtl/core/dec/id.v",
+        "rtl/core/dec/id_ex.v",
+        "rtl/core/exu/ex.v",
+        "rtl/core/exu/ex_mem.v",
+        "rtl/core/exu/div.v",
+        "rtl/core/lsu/mem.v",
+        "rtl/core/lsu/mem_wb.v",
+        "rtl/core/wb/csr.v",
+        "rtl/core/wb/gpr.v",
+        "rtl/core/ctrl/ctrl.v",
+        "rtl/core/core_top.v"
+    ],
+    "sim_files": [],
+    "include_dirs": [
+        "rtl/core",
+        "rtl/core/include"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2023",
+    "extra_flags": [],
+    "is_simulable": true
+}

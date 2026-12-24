@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Fail",
+  "comment": "Makefile incompleto. Wrapper incompleto.",
+  "two_memories": true,
+  "pipelined_wishbone": true,
+  "regfile_array_available": true
+}

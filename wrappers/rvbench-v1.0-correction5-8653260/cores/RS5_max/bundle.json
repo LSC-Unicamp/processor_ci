@@ -1,0 +1,5 @@
+{
+  "validated": true,
+  "validated_by": "rv-bench validate-wrappers (RS5_max vector signature simulation)",
+  "validation_reason": "The diagnostic performs 256-bit vector stores and loads and reads the upper lane through a scalar load before writing the expected signature."
+}

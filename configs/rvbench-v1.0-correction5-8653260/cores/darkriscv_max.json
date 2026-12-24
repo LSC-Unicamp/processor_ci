@@ -1,0 +1,30 @@
+{
+    "name": "darkriscv_max",
+    "folder": "darkriscv",
+    "repository": "https://github.com/darklife/darkriscv",
+    "description": "Maximal darkriscv configuration: RV32I on the 3-stage pipeline with CSRs, 64-bit performance counters, interrupts, ebreak debug support and the coprocessor interface",
+    "param_family": "darkriscv",
+    "parameters": {
+        "__COPROCESSOR__": true,
+        "__CSR__": true,
+        "__CSR_ESSENTIAL__": true,
+        "__INTERRUPT__": true,
+        "__EBREAK__": true
+    },
+    "top_module": "darkriscv",
+    "files": [
+        "rtl/darkspi.v",
+        "rtl/darkriscv.v"
+    ],
+    "include_dirs": [
+        "rtl"
+    ],
+    "march": "rv32i",
+    "clock_port": "CLK",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true,
+    "wrapper_validation_memory_file": "overlay/_shared/wrappers/darkriscv_signature.hex",
+    "notes": "Named v1.3 design preset. Its chosen parameters must be applied and verified by RV-Bench before this configuration is used for measurements."
+}

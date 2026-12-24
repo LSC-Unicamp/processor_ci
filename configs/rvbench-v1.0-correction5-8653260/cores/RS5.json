@@ -1,0 +1,41 @@
+{
+    "name": "RS5",
+    "folder": "RS5",
+    "repository": "https://github.com/gaph-pucrs/RS5",
+    "param_family": "RS5",
+    "parameters": {},
+    "top_module": "RS5",
+    "files": [
+        "RingBuffer/rtl/RingBuffer.sv",
+        "rtl/aes_unit.sv",
+        "rtl/amo.sv",
+        "rtl/CSRBank.sv",
+        "rtl/decode.sv",
+        "rtl/decompresser.sv",
+        "rtl/div.sv",
+        "rtl/execute.sv",
+        "rtl/fetch.sv",
+        "rtl/lrsc.sv",
+        "rtl/mmu.sv",
+        "rtl/mulNbits.sv",
+        "rtl/mul.sv",
+        "rtl/plic.sv",
+        "rtl/regbank.sv",
+        "rtl/retire.sv",
+        "rtl/rtc.sv",
+        "rtl/vectorUnit.sv",
+        "rtl/RS5.sv"
+    ],
+    "include_dirs": [
+        "rtl",
+        "RingBuffer/rtl"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true,
+    "synth_slang_args": [
+        "--single-unit"
+    ]
+}

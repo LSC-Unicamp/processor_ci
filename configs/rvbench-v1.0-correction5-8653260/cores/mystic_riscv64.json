@@ -1,0 +1,25 @@
+{
+  "name": "mystic_riscv64",
+  "folder": "mystic_riscv64",
+  "repository": "https://github.com/muhammedkocaoglu/mystic_riscv64",
+  "top_module": "mystic_riscv",
+  "files": [
+    "src/mystic_riscv.v",
+    "src/mystic_compressed_decoder.v",
+    "src/mystic_main_decoder.v",
+    "src/mystic_zicsr.v",
+    "src/mystic_regfile.v",
+    "src/mystic_PC_controller.v",
+    "src/mystic_alu.v",
+    "src/mystic_multiplier.v",
+    "src/mystic_divider.v"
+  ],
+  "include_dirs": [
+    "src"
+  ],
+  "march": "rv32i",
+  "two_memory": false,
+  "language_version": "1800-2017",
+  "extra_flags": [],
+  "is_simulable": true
+}

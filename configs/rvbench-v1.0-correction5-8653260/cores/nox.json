@@ -1,0 +1,34 @@
+{
+    "name": "nox",
+    "folder": "nox",
+    "repository": "https://github.com/aignacio/nox",
+    "top_module": "nox",
+    "files": [
+        "bus_arch_sv_pkg/amba_axi_pkg.sv",
+        "bus_arch_sv_pkg/amba_ahb_pkg.sv",
+        "rtl/inc/nox_utils_pkg.sv",
+        "rtl/reset_sync.sv",
+        "rtl/csr.sv",
+        "rtl/fifo_nox.sv",
+        "rtl/register_file.sv",
+        "rtl/fetch.sv",
+        "rtl/cb_to_axi.sv",
+        "rtl/lsu.sv",
+        "rtl/execute.sv",
+        "rtl/decode.sv",
+        "rtl/wb.sv",
+        "rtl/nox.sv"
+    ],
+    "include_dirs": [
+        "rtl/inc",
+        "bus_arch_sv_pkg",
+        "rtl"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": ["-DTARGET_IF_AXI"],
+    "is_simulable": true,
+    "synth_fpga_slang_args": ["--ignore-assertions"],
+    "synth_fpga_latches": "warn"
+}

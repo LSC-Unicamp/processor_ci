@@ -1,0 +1,67 @@
+{
+    "name": "T13x",
+    "folder": "T13x",
+    "repository": "https://github.com/klessydra/T13x",
+    "patch": "overlay/_repos/T13x/patches/T13x.patch",
+    "top_module": "klessydra_t1_3th_core",
+    "files": [
+        "klessydra-t1-3th/PKG_RiscV_Klessydra.vhd",
+        "klessydra-t1-3th/RTL-Scratchpad_Memory_Interface.vhd",
+        "klessydra-t1-3th/RTL-Registerfile.vhd",
+        "klessydra-t1-3th/RTL-IE_STAGE.vhd",
+        "klessydra-t1-3th/STR-Klessydra_top.vhd",
+        "klessydra-t1-3th/RTL-ID_STAGE.vhd",
+        "klessydra-t1-3th/RTL-Scratchpad_Memory.vhd",
+        "klessydra-t1-3th/RTL-Program_Counter_unit.vhd",
+        "klessydra-t1-3th/RTL-Debug_Unit.vhd",
+        "klessydra-t1-3th/RTL-Load_Store_Unit.vhd",
+        "klessydra-t1-3th/RTL-DSP_Unit.vhd",
+        "klessydra-t1-3th/RTL-CSR_Unit.vhd",
+        "klessydra-t1-3th/RTL-Processing_Pipeline.vhd",
+        "klessydra-t1-3th/RTL-IF_STAGE.vhd",
+        "klessydra-t1-3th/RTL-Accumulator.vhd"
+    ],
+    "sim_files": [],
+    "include_dirs": [],
+    "work_library": "work",
+    "march": "rv32i",
+    "two_memory": false,
+    "interface": {
+        "bus_type": "Custom",
+        "memory_interface": "Dual"
+    },
+    "connections": {
+        "core_cyc": "instr_req_o",
+        "core_stb": "instr_req_o",
+        "core_we": null,
+        "core_sel": null,
+        "core_addr": "instr_addr_o",
+        "core_data_out": null,
+        "core_data_in": "instr_rdata_i",
+        "core_ack": "instr_rvalid_i",
+        "data_mem_cyc": "data_req_o",
+        "data_mem_stb": "data_req_o",
+        "data_mem_we": "data_we_o",
+        "data_mem_sel": "data_be_o",
+        "data_mem_addr": "data_addr_o",
+        "data_mem_data_out": "data_wdata_o",
+        "data_mem_data_in": "data_rdata_i",
+        "data_mem_ack": "data_rvalid_i",
+        "instr_gnt_i": "(core_cyc)",
+        "data_gnt_i": "(data_mem_cyc)",
+        "clock_en_i": "1'b1",
+        "fetch_enable_i": "1'b1"
+    },
+    "language_version": "08",
+    "extra_flags": [
+        "-fsynopsys",
+        "-frelaxed",
+        "-Wno-hide",
+        "--latches"
+    ],
+    "simulation_extra_flags": [
+        "-DPIPELINED_WISHBONE"
+    ],
+    "is_simulable": true,
+    "inspector_simulator": "nvc"
+}

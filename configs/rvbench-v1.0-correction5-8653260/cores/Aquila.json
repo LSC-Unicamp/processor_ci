@@ -1,0 +1,50 @@
+{
+    "name": "Aquila",
+    "folder": "Aquila",
+    "repository": "https://github.com/eisl-nctu/aquila",
+    "license": "BSD-3-Clause",
+    "patch": "overlay/_repos/Aquila/patches/Aquila.patch",
+    "top_module": "aquila_top",
+    "files": [
+        "hw/ip_repo/aquila/hdl/aquila.v",
+        "hw/ip_repo/aquila/hdl/aquila_M_IMEM_PORT.v",
+        "hw/ip_repo/aquila/hdl/aquila_M_DMEM_PORT.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/aquila_config.vh",
+        "hw/ip_repo/aquila/hdl/core_rtl/csr_file.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/alu.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/aquila_top.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/atomic_unit.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/bcu.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/bpu.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/clint.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/core_top.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/dcache.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/decode.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/distri_ram.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/execute.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/fetch.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/forwarding_unit.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/icache.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/memory.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/muldiv.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/pipeline_control.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/program_counter.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/reg_file.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/sram_dp.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/sram.v",
+        "hw/ip_repo/aquila/hdl/core_rtl/writeback.v"
+    ],
+    "include_dirs": [
+        "hw/ip_repo/aquila/hdl",
+        "hw/ip_repo/aquila/hdl/core_rtl"
+    ],
+    "synth_memory_images": {
+        "uartboot.mem": "hw/ip_repo/aquila/hdl/mem/uartboot.mem"
+    },
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "2005",
+    "extra_flags": [],
+    "is_simulable": true,
+    "notes": "The aquila_top CPU has separate instruction and data requests. Aquila.patch exposes them through its external memory ports only under SIMULATION, bypassing the private TCM at reset PC zero. The wrapper aligns the first live fetch with the signature test image. Individually validated with the expected signature."
+}

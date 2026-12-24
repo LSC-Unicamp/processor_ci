@@ -1,0 +1,22 @@
+{
+    "name": "riskow",
+    "folder": "riskow",
+    "repository": "https://github.com/racerxdl/riskow",
+    "top_module": "CPU",
+    "files": [
+        "cpu/register_bank.v",
+        "cpu/instruction_decoder.v",
+        "cpu/program_counter.v",
+        "cpu/alu.v",
+        "cpu/cpu.v",
+        "cpu/comp.v"
+    ],
+    "include_dirs": [
+        "cpu"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

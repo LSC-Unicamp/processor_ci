@@ -1,0 +1,30 @@
+{
+    "name": "wb_riscvscale",
+    "folder": "wb_riscvscale",
+    "repository": "https://github.com/heshamelmatary/wb_riscvscale",
+    "top_module": "wb_vscale",
+    "files": [
+        "vscale_csr_file.v",
+        "vscale_imm_gen.v",
+        "vscale_PC_mux.v",
+        "vscale_mul_div.v",
+        "vscale_ctrl.v",
+        "vscale_alu.v",
+        "vscale_src_a_mux.v",
+        "vscale_src_b_mux.v",
+        "vscale_regfile.v",
+        "vscale_pipeline.v",
+        "wb_vscale.v"
+    ],
+    "sim_files": [
+        "wb_vscale.v"
+    ],
+    "include_dirs": [
+        "."
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

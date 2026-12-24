@@ -1,0 +1,29 @@
+{
+    "name": "riscv-invicta",
+    "folder": "riscv-invicta",
+    "repository": "https://github.com/qmn/riscv-invicta",
+    "patch": "overlay/_repos/riscv-invicta/patches/riscv-invicta.patch",
+    "top_module": "datapath",
+    "files": [
+        "hardware/src/datapath.v",
+        "hardware/src/decode.v",
+        "hardware/src/regfile.v",
+        "hardware/src/alu_dec.v",
+        "hardware/src/multiplier.v",
+        "hardware/src/alu.v",
+        "hardware/src/branch_jump.v",
+        "hardware/src/data_memory.v",
+        "hardware/src/control_processor.v",
+        "hardware/src/arbiter.v"
+    ],
+    "include_dirs": [
+        "hardware/src"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [
+        "-Wno-BLKANDNBLK"
+    ],
+    "is_simulable": true
+}

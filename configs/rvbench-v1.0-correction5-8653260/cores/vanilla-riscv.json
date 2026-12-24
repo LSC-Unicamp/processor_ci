@@ -1,0 +1,38 @@
+{
+    "name": "vanilla-riscv",
+    "folder": "vanilla-riscv",
+    "repository": "https://github.com/ben-marshall/vanilla-riscv",
+    "patch": "overlay/_repos/vanilla-riscv/patches/vanilla-riscv.patch",
+    "top_module": "frv_core",
+    "files": [
+        "rtl/core/frv_pipeline_register.v",
+        "rtl/core/frv_interrupts.v",
+        "rtl/core/frv_core_fetch_buffer.v",
+        "rtl/core/frv_csrs.v",
+        "rtl/core/frv_pipeline_decode.v",
+        "rtl/core/frv_counters.v",
+        "rtl/core/frv_lsu.v",
+        "rtl/core/frv_pipeline_memory.v",
+        "rtl/core/frv_alu.v",
+        "rtl/core/frv_gprs.v",
+        "rtl/core/frv_pipeline_fetch.v",
+        "rtl/core/frv_pipeline_writeback.v",
+        "rtl/core/frv_alu_muldiv.v",
+        "rtl/core/frv_pipeline_execute.v",
+        "rtl/core/frv_pipeline.v",
+        "rtl/core/frv_core.v",
+        "rtl/core/frv_alu_mul_serial.v"
+    ],
+    "sim_files": [
+        "rtl/core/frv_core.v",
+        "rtl/core/frv_interrupts.v"
+    ],
+    "include_dirs": [
+        "rtl/core"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

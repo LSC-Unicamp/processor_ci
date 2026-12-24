@@ -1,0 +1,26 @@
+{
+    "name": "RPU",
+    "folder": "RPU",
+    "repository": "https://github.com/Domipheus/RPU",
+    "top_module": "core",
+    "files": [
+        "vhdl/constants.vhd",
+        "vhdl/unit_alu_RV32_I.vhd",
+        "vhdl/unit_decoder_RV32I.vhd",
+        "vhdl/register_set.vhd",
+        "vhdl/core.vhd",
+        "vhdl/pc_unit.vhd",
+        "vhdl/lint_unit.vhd",
+        "vhdl/control_unit.vhd",
+        "vhdl/mem_controller.vhd",
+        "vhdl/csr_unit.vhd",
+        "vhdl/alu_int32_div.vhd"
+    ],
+    "include_dirs": [],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "08",
+    "extra_flags": [],
+    "is_simulable": true,
+    "inspector_simulator": "nvc"
+}

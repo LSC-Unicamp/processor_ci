@@ -1,0 +1,37 @@
+{
+    "name": "leaf",
+    "folder": "leaf",
+    "repository": "https://github.com/daniel-santos-7/leaf",
+    "patch": "overlay/_repos/leaf/patches/leaf.patch",
+    "top_module": "leaf",
+    "files": [
+        "cpu/rtl/core_pkg.vhdl",
+        "cpu/rtl/imm_gen.vhdl",
+        "cpu/rtl/br_detector.vhdl",
+        "cpu/rtl/int_strg.vhdl",
+        "cpu/rtl/lsu.vhdl",
+        "cpu/rtl/if_stage.vhdl",
+        "cpu/rtl/main_ctrl.vhdl",
+        "cpu/rtl/id_block.vhdl",
+        "cpu/rtl/alu_ctrl.vhdl",
+        "cpu/rtl/alu.vhdl",
+        "cpu/rtl/ex_block.vhdl",
+        "cpu/rtl/id_ex_stage.vhdl",
+        "cpu/rtl/core.vhdl",
+        "cpu/rtl/wb_ctrl.vhdl",
+        "cpu/rtl/csrs.vhdl",
+        "cpu/rtl/reg_file.vhdl",
+        "cpu/rtl/leaf.vhdl"
+    ],
+    "include_dirs": [],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "08",
+    "extra_flags": [
+        "-fsynopsys",
+        "-frelaxed",
+        "--latches"
+    ],
+    "is_simulable": true,
+    "inspector_simulator": "nvc"
+}

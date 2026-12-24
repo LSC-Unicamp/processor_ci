@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Fail",
+  "comment": "Dois adaptadores com o mesmo nome. Sinais do adaptador com prefixo `adapter`. Completar wrapper.",
+  "two_memories": true,
+  "pipelined_wishbone": false,
+  "regfile_array_available": true
+}

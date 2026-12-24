@@ -1,0 +1,32 @@
+{
+    "name": "riscv_fpga",
+    "folder": "riscv_fpga",
+    "repository": "https://github.com/mikeakohn/riscv_fpga",
+    "patch": "overlay/_repos/riscv_fpga/patches/riscv_fpga.patch",
+    "top_module": "riscv",
+    "files": [
+        "src/spi.v",
+        "src/peripherals.v",
+        "src/rom.v",
+        "src/ram.v",
+        "src/memory_bus.v",
+        "src/ciscv.v",
+        "src/eeprom.v",
+        "src/mandelbrot.v",
+        "src/uart.v"
+    ],
+    "sim_files": [
+        "src/ciscv.v"
+    ],
+    "include_dirs": [
+        "src"
+    ],
+    "synth_fpga_metrics_defines": ["PROCESSOR_CI"],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [
+        "-DPROCESSOR_CI"
+    ],
+    "is_simulable": true
+}

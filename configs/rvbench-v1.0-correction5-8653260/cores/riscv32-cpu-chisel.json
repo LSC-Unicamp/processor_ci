@@ -1,0 +1,30 @@
+{
+    "name": "riscv32-cpu-chisel",
+    "folder": "riscv32-cpu-chisel",
+    "repository": "https://github.com/rhysd/riscv32-cpu-chisel",
+    "patch": "overlay/_repos/riscv32-cpu-chisel/patches/riscv32-cpu-chisel.patch",
+    "pre_script": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -batch \"runMain cpu.RvbEmit --target-dir generated\"",
+    "pre_script_timeout": 3600,
+    "top_module": "Core",
+    "source_files": [
+        "build.sbt",
+        "project/build.properties",
+        "project/plugins.sbt",
+        "src/main/scala/Consts.scala",
+        "src/main/scala/Core.scala",
+        "src/main/scala/Instructions.scala",
+        "src/main/scala/Main.scala",
+        "src/main/scala/Memory.scala",
+        "src/main/scala/Top.scala"
+    ],
+    "files": [
+        "generated/Core.v"
+    ],
+    "include_dirs": [],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true,
+    "notes": "Chisel 3.4.3 (SFC era -- no firtool). The repo main (cpu.MyCpuDriver) REQUIRES --memoryHexFile and emits Top = Core + hex-loaded Memory (a single-file mini computer); config/comments/riscv32-cpu-chisel.patch adds cpu.RvbEmit elaborating Core alone -- cores, not SoCs. Core keeps the memory requests on its ports (plus riscv-tests toasts: exit/gp/pc outputs). march rv32i (README: riscv-tests rv32ui only, no M/A/C). build.sc (mill) also exists but the CI era of this repo is sbt 1.4.9 (project/build.properties) -- one launcher chosen. Reviewed 2026-09-30, replacing the add-core auto-generated stub."
+}

@@ -1,0 +1,18 @@
+{
+    "name": "femtorv_gracilis",
+    "folder": "FemtoRV",
+    "repository": "https://github.com/BrunoLevy/learn-fpga",
+    "license": "BSD-3-Clause",
+    "top_module": "FemtoRV32",
+    "files": [
+        "FemtoRV/RTL/PROCESSOR/femtorv32_gracilis.v"
+    ],
+    "include_dirs": [
+        "FemtoRV/RTL/PROCESSOR"
+    ],
+    "march": "rv32imc",
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true,
+    "notes": "RV32IMC(+irq) step of the graduated FemtoRV family, see femtorv_quark for the shared-folder rationale. Single self-contained file (includes its own `decompressor` submodule), module FemtoRV32."
+}

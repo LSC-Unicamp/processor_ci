@@ -1,0 +1,29 @@
+{
+  "name": "azalea8_riscv_cpu",
+  "folder": "azalea8_riscv_cpu",
+  "repository": "https://github.com/Azalea8/riscv_cpu",
+  "patch": "overlay/_repos/azalea8_riscv_cpu/patches/azalea8_riscv_cpu.patch",
+  "top_module": "cpu",
+  "files": [
+    "single_cycle_cpu/design/cpu.v",
+    "single_cycle_cpu/design/pc.v",
+    "single_cycle_cpu/design/next_pc.v",
+    "single_cycle_cpu/design/controller.v",
+    "single_cycle_cpu/design/imm.v",
+    "single_cycle_cpu/design/id.v",
+    "single_cycle_cpu/design/instruction_mem.v",
+    "single_cycle_cpu/design/reg_file.v",
+    "single_cycle_cpu/design/mux_2.v",
+    "single_cycle_cpu/design/mux_3.v",
+    "single_cycle_cpu/design/alu.v",
+    "single_cycle_cpu/design/data_mem.v"
+  ],
+  "include_dirs": [
+    "single_cycle_cpu/design"
+  ],
+  "march": "rv32i",
+  "two_memory": false,
+  "language_version": "1800-2017",
+  "extra_flags": [],
+  "is_simulable": true
+}

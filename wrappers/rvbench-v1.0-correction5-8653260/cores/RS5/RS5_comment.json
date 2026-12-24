@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Fail",
+  "comment": "Caminho errado dos arquivos de config. Include (vectorALU.sv) do Verilator deu problema. Casca faltou sinal de we.",
+  "two_memories": true,
+  "pipelined_wishbone": true,
+  "regfile_array_available": true 
+}

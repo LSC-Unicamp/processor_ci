@@ -1,0 +1,22 @@
+{
+    "name": "Baby-Risco-5",
+    "folder": "Baby-Risco-5",
+    "repository": "https://github.com/JN513/Baby-Risco-5",
+    "top_module": "Core",
+    "files": [
+        "src/core/alu_control.v",
+        "src/core/control_unit.v",
+        "src/core/immediate_generator.v",
+        "src/core/alu.v",
+        "src/core/registers.v",
+        "src/core/core.v"
+    ],
+    "include_dirs": [
+        "src/core"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": ["-Wno-PROCASSWIRE"],
+    "is_simulable": true
+}

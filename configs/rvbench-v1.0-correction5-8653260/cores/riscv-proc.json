@@ -1,0 +1,39 @@
+{
+    "name": "riscv-proc",
+    "folder": "riscv-proc",
+    "repository": "https://github.com/NAvi349/riscv-proc",
+    "top_module": "riscv_pip_27",
+    "files": [
+        "source/top.sv",
+        "source/riscv_pip_27.sv",
+        "source/imem.sv",
+        "source/dmem.sv",
+        "source/controller.sv",
+        "source/hazardunit.sv",
+        "source/datapath.sv",
+        "source/maindec.sv",
+        "source/aludec.sv",
+        "source/c_ID_IEx.sv",
+        "source/c_IEx_IM.sv",
+        "source/c_IM_IW.sv",
+        "source/mux2.sv",
+        "source/flopenr.sv",
+        "source/adder.sv",
+        "source/IF_ID.sv",
+        "source/regfile.sv",
+        "source/extend.sv",
+        "source/ID_IEx.sv",
+        "source/mux3.sv",
+        "source/alu.sv",
+        "source/IEx_IMem.sv",
+        "source/IMem_IW.sv"
+    ],
+    "include_dirs": [
+        "source"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2023",
+    "extra_flags": [],
+    "is_simulable": true
+}

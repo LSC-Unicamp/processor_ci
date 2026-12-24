@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Fail",
+  "comment": "Required custom type expansion for memory buses. Added hallucinatory source files. Compilation is order dependent.",
+  "two_memories": true,
+  "pipelined_wishbone": true,
+  "regfile_array_available": true
+}

@@ -1,0 +1,19 @@
+{
+    "name": "riscv-multi-core-lotr",
+    "folder": "riscv-multi-core-lotr",
+    "repository": "https://github.com/amichai-bd/riscv-multi-core-lotr",
+    "top_module": "core_4t",
+    "files": [
+        "source/common/lotr_pkg.sv",
+        "source/gpc_4t/rtl/core_4t.sv"
+    ],
+    "include_dirs": [
+        "source/gpc_4t/rtl",
+        "source/common"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2023",
+    "extra_flags": [],
+    "is_simulable": true
+}

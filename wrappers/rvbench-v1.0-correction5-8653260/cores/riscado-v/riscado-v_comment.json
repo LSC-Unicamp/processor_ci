@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Success",
+  "comment": "Variável 'byte' não permitida em SV. Bug em auipc",
+  "two_memories": false,
+  "pipelined_wishbone": false,
+  "regfile_array_available": true
+}

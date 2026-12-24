@@ -1,0 +1,17 @@
+{
+    "name": "rvx",
+    "folder": "rvx",
+    "repository": "https://github.com/rafaelcalcada/rvx",
+    "top_module": "rvx_core",
+    "files": [
+        "hardware/rvx_core.v"
+    ],
+    "include_dirs": [
+        "hardware"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

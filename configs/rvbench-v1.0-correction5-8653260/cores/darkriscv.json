@@ -1,0 +1,22 @@
+{
+    "name": "darkriscv",
+    "folder": "darkriscv",
+    "repository": "https://github.com/darklife/darkriscv",
+    "param_family": "darkriscv",
+    "parameters": {},
+    "top_module": "darkriscv",
+    "files": [
+        "rtl/darkspi.v",
+        "rtl/darkriscv.v"
+    ],
+    "include_dirs": [
+        "rtl"
+    ],
+    "march": "rv32i",
+    "clock_port": "CLK",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true,
+    "wrapper_validation_memory_file": "overlay/_shared/wrappers/darkriscv_signature.hex"
+}

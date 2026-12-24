@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Success",
+  "comment": "Ligação correta mas simulação falhou. Simplesmente o banco de registradores não é lido na simulação. Usei o VHDL Original.",
+  "two_memories": false,
+  "pipelined_wishbone": false,
+  "regfile_array_available": true
+}

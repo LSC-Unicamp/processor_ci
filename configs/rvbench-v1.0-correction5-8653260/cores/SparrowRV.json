@@ -1,0 +1,29 @@
+{
+    "name": "SparrowRV",
+    "folder": "SparrowRV",
+    "repository": "https://github.com/xiaowuzxc/SparrowRV",
+    "patch": "overlay/_repos/SparrowRV/patches/SparrowRV.patch",
+    "top_module": "core",
+    "files": [
+        "rtl/core/idex.v",
+        "rtl/core/dpram.v",
+        "rtl/core/iram.v",
+        "rtl/core/csr.v",
+        "rtl/core/div.v",
+        "rtl/defines.v",
+        "rtl/core/regs.v",
+        "rtl/core/sctr.v",
+        "rtl/core/trap.v",
+        "rtl/core/rstc.v",
+        "rtl/core/core.v"
+    ],
+    "include_dirs": [
+        "rtl",
+        "rtl/core"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

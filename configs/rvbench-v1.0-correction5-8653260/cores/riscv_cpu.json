@@ -1,0 +1,27 @@
+{
+  "name": "riscv_cpu",
+  "folder": "riscv_cpu",
+  "repository": "https://github.com/yang-le/riscv_cpu",
+  "top_module": "cpu",
+  "files": [
+    "rtl/cpu.v",
+    "rtl/lsu.v",
+    "rtl/pipeline_regs.v",
+    "rtl/decode.v",
+    "rtl/mem.v",
+    "rtl/pc.v",
+    "rtl/hazard.v",
+    "rtl/forward.v",
+    "rtl/alu.v",
+    "rtl/csr.v",
+    "rtl/gpr.v"
+  ],
+  "include_dirs": [
+    "rtl"
+  ],
+  "march": "rv32i",
+  "two_memory": false,
+  "language_version": "1800-2017",
+  "extra_flags": [],
+  "is_simulable": true
+}

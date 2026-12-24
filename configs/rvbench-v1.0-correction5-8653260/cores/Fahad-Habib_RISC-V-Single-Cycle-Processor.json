@@ -1,0 +1,50 @@
+{
+    "name": "Fahad-Habib_RISC-V-Single-Cycle-Processor",
+    "folder": "Fahad-Habib_RISC-V-Single-Cycle-Processor",
+    "repository": "https://github.com/Fahad-Habib/RISC-V-Single-Cycle-Processor.git",
+    "patch": "overlay/_repos/Fahad-Habib_RISC-V-Single-Cycle-Processor/patches/Fahad-Habib_RISC-V-Single-Cycle-Processor.patch",
+    "top_module": "Processor",
+    "source_files": [
+        "DataMemory.sv",
+        "Add4.sv",
+        "PC.sv",
+        "Mux2.sv",
+        "WriteBack.sv",
+        "Controller.sv",
+        "ALU.sv",
+        "BranchCondition.sv",
+        "InstructionMemory.sv",
+        "ImmediateGenerator.sv",
+        "RegisterFile.sv",
+        "Processor.sv"
+    ],
+    "files": [
+        "DataMemory.sv",
+        "Add4.sv",
+        "PC.sv",
+        "Mux2.sv",
+        "WriteBack.sv",
+        "Controller.sv",
+        "ALU.sv",
+        "BranchCondition.sv",
+        "ImmediateGenerator.sv",
+        "RegisterFile.sv",
+        "Processor.sv"
+    ],
+    "sim_files": [
+        "Processor.sv"
+    ],
+    "include_dirs": [],
+    "defines": ["PROCESSOR_CI"],
+    "march": "rv32i",
+    "two_memory": true,
+    "interface": {
+        "bus_type": "Custom",
+        "memory_interface": "Dual"
+    },
+    "language_version": "1800-2023",
+    "extra_flags": [
+        "-DPROCESSOR_CI"
+    ],
+    "is_simulable": true
+}

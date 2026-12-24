@@ -1,0 +1,23 @@
+{
+    "name": "simodense",
+    "folder": "simodense",
+    "repository": "https://github.com/pphilippos/simodense.git",
+    "patch": "overlay/_repos/simodense/patches/simodense.patch",
+    "top_module": "Core",
+    "files": [
+        "FPGA_Implementation_AXI_peripheral/system.v"
+    ],
+    "source_files": [
+        "FPGA_Implementation_AXI_peripheral/system.v",
+        "FPGA_Implementation_AXI_peripheral/cpu.v"
+    ],
+    "include_dirs": [
+        "FPGA_Implementation_AXI_peripheral"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true,
+    "wrapper_validation_memory_define": "RVBENCH_SIM_MEMORY_FILE"
+}

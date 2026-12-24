@@ -1,0 +1,43 @@
+{
+    "name": "microrv32",
+    "folder": "microrv32",
+    "repository": "https://github.com/agra-uni-bremen/microrv32",
+    "pre_script": "cd microrv32 && sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-plugins.repositories}\" -Dsbt.override.build.repos=true \"runMain core.microrv32.SBRV32CoreTopVerilog\"",
+    "top_module": "SBRV32Core",
+    "source_files": [
+        "microrv32/src/main/scala/core/microrv32/Memory.scala",
+        "microrv32/src/main/scala/core/microrv32/MemoryRework.scala",
+        "microrv32/src/main/scala/core/microrv32/MicroRV32Top.scala",
+        "microrv32/src/main/scala/core/microrv32/MicroRV32TopHX8K.scala",
+        "microrv32/src/main/scala/core/microrv32/RV32RegisterFile.scala",
+        "microrv32/src/main/scala/core/microrv32/RVCLIC.scala",
+        "microrv32/src/main/scala/core/microrv32/RiscV32Core.scala",
+        "microrv32/src/main/scala/core/microrv32/SBRV32Core.scala",
+        "microrv32/src/main/scala/core/microrv32/bus/SimpleBusDecoder.scala",
+        "microrv32/src/main/scala/core/microrv32/dbg/ClockDivider.scala",
+        "microrv32/src/main/scala/core/microrv32/peripheral/GPIOLED.scala",
+        "microrv32/src/main/scala/core/microrv32/peripheral/Shutdown.scala",
+        "microrv32/src/main/scala/core/microrv32/peripheral/gpio/GPIOBank.scala",
+        "microrv32/src/main/scala/core/microrv32/peripheral/uart/SBUart.scala",
+        "microrv32/src/main/scala/core/microrv32/rv32core/ArithmeticLogicUnit.scala",
+        "microrv32/src/main/scala/core/microrv32/rv32core/ControlUnit.scala",
+        "microrv32/src/main/scala/core/microrv32/rv32core/DecoderUnit.scala",
+        "microrv32/src/main/scala/core/microrv32/rv32core/ExtensionUnit.scala",
+        "microrv32/src/main/scala/core/microrv32/rv32core/FetchUnit.scala",
+        "microrv32/src/main/scala/core/microrv32/rv32core/compressed/CompressedArbitrationController.scala",
+        "microrv32/src/main/scala/core/microrv32/rv32core/compressed/CompressedExtensionUnit.scala",
+        "microrv32/src/main/scala/core/microrv32/rv32core/compressed/DecompressorUnit.scala",
+        "microrv32/src/main/scala/core/microrv32/rv32core/compressed/ExpanderUnit.scala",
+        "microrv32/src/main/scala/core/microrv32/rv32core/muldiv/DivUnit.scala",
+        "microrv32/src/main/scala/core/microrv32/rv32core/muldiv/DivUnitControl.scala",
+        "microrv32/src/main/scala/core/microrv32/rv32core/muldiv/DivUnitTBTop.scala",
+        "microrv32/src/main/scala/core/microrv32/rv32core/muldiv/MulDivUnit.scala",
+        "microrv32/src/main/scala/core/microrv32/rv32core/muldiv/MulUnit.scala",
+        "microrv32/src/main/scala/core/microrv32/rv32core/muldiv/MulUnitControl.scala",
+        "microrv32/src/main/scala/core/microrv32/rv32core/muldiv/MulUnitTBTop.scala"
+    ],
+    "files": [
+        "microrv32/rtl/SBRV32Core.v"
+    ],
+    "is_simulable": true
+}

@@ -7,6 +7,8 @@
 - [Repository layout decision](decisions/refactored-repository-layout-2026-12-24.md)
 - [Host Perf target guide](guides/host-perf-targets.md)
 - [Current limitations](limitations.md)
+- [Reviewed RV-Bench configuration catalog](../configs/README.md)
+- [Reviewed RV-Bench wrapper catalog](../wrappers/README.md)
 - [Retained implementation evidence](evidence/README.md)
 
 The ordinary URL workflow is documented in the [repository README](../README.md).

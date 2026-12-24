@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Fail",
+  "comment": "Adaptador com nomes trocados (versão nova?)",
+  "two_memories": false,
+  "pipelined_wishbone": false,
+  "regfile_array_available": true
+}

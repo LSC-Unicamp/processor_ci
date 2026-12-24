@@ -1,0 +1,30 @@
+{
+    "name": "starsea_riscv",
+    "folder": "starsea_riscv",
+    "repository": "https://github.com/kisssko/starsea_riscv",
+    "top_module": "starsea_core",
+    "files": [
+        "rtl/core/alu.v",
+        "rtl/core/wb.v",
+        "rtl/core/ctrl.v",
+        "rtl/core/machine.v",
+        "rtl/core/id.v",
+        "rtl/core/regs.v",
+        "rtl/core/starsea_core.v",
+        "rtl/core/dram.v",
+        "rtl/core/iram.v",
+        "rtl/core/pc.v"
+    ],
+    "include_dirs": [
+        "rtl/core"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [
+        "-Wno-PINMISSING",
+        "-Wno-IMPLICIT",
+        "--timing"
+    ],
+    "is_simulable": true
+}

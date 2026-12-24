@@ -1,0 +1,27 @@
+{
+    "name": "SuperScalar-RISCV-CPU",
+    "folder": "SuperScalar-RISCV-CPU",
+    "repository": "https://github.com/risclite/SuperScalar-RISCV-CPU",
+    "top_module": "ssrv_top",
+    "files": [
+        "rtl/mul.v",
+        "rtl/predictor.v",
+        "rtl/alu.v",
+        "rtl/lsu.v",
+        "rtl/membuf.v",
+        "rtl/schedule.v",
+        "rtl/instrbits.v",
+        "rtl/instrman.v",
+        "rtl/sys_csr.v",
+        "rtl/mprf.v",
+        "rtl/ssrv_top.v"
+    ],
+    "include_dirs": [
+        "rtl"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

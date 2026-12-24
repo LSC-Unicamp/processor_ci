@@ -1,0 +1,5 @@
+{
+  "_comment": "Validation status of this core's wrapper. Previously encoded by which directory the wrapper sat in (wrappers_golden vs wrappers_not_tested); the overlay/work tiers mean curated-vs-generated, not validated-vs-not. It lives with the wrapper rather than with any one tool because the wrapper is shared: trace verification and synthesis both consume it.",
+  "validated": true,
+  "validated_by": "rv-bench validate-wrappers (2026-10-05)"
+}

@@ -1,0 +1,45 @@
+{
+    "name": "VexRiscv",
+    "folder": "VexRiscv",
+    "repository": "https://github.com/SpinalHDL/VexRiscv",
+    "param_family": "vexriscv",
+    "parameters": {
+        "gen_entry_point": "VexRiscvCachedWishboneForSim",
+        "ibus_style": "IBusCachedPlugin",
+        "dbus_style": "DBusCachedPlugin",
+        "icache_size_bytes": 4096,
+        "icache_way_count": 1,
+        "dcache_size_bytes": 4096,
+        "dcache_way_count": 1,
+        "mul_div_present": true,
+        "csr_plugin_config": "small",
+        "branch_prediction": "STATIC",
+        "hazard_bypass": true,
+        "shifter_style": "FullBarrelShifterPlugin"
+    },
+    "pre_script": "sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true \"runMain vexriscv.demo.VexRiscvCachedWishboneForSim\"",
+    "top_module": "VexRiscv",
+    "source_files": [
+        "doc/gcdPeripheral/src/main/scala/vexriscv/periph/gcd/Apb3GCDCtrl.scala",
+        "doc/gcdPeripheral/src/main/scala/vexriscv/periph/gcd/GCDCtrl.scala",
+        "doc/gcdPeripheral/src/main/scala/vexriscv/periph/gcd/GCDData.scala",
+        "doc/gcdPeripheral/src/main/scala/vexriscv/periph/gcd/GCDTop.scala",
+        "src/main/scala/vexriscv/VexRiscv.scala",
+        "src/main/scala/vexriscv/demo/Briey.scala",
+        "src/main/scala/vexriscv/demo/MuraxUtiles.scala",
+        "src/main/scala/vexriscv/demo/MuraxUtiles.scala",
+        "src/main/scala/vexriscv/ip/InstructionCache.scala",
+        "src/main/scala/vexriscv/ip/DataCache.scala",
+        "src/main/scala/vexriscv/plugin/PmpPluginNapot.scala"
+    ],
+    "files": [
+        "VexRiscv.v"
+    ],
+    "march": "rv32im",
+    "two_memory": true,
+    "interface": {
+        "bus_type": "Wishbone",
+        "memory_interface": "Dual"
+    },
+    "is_simulable": true
+}

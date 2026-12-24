@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Fail.",
+  "comment": "Grandes modificações na casca. Erro no auipc. FLUSH impedindo primeira instrução.",
+  "two_memories": true,
+  "pipelined_wishbone": false,
+  "regfile_array_available": true
+}

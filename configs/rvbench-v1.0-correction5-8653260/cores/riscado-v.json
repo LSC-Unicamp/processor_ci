@@ -1,0 +1,21 @@
+{
+    "name": "riscado-v",
+    "folder": "riscado-v",
+    "repository": "https://github.com/zxmarcos/riscado-v",
+    "patch": "overlay/_repos/riscado-v/patches/riscado-v.patch",
+    "top_module": "RISCV",
+    "files": [
+        "program_counter.v",
+        "alu.v",
+        "register_file.v",
+        "control_unit.v",
+        "riscv.v",
+        "load_store.v"
+    ],
+    "include_dirs": [],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": ["--language", "1364-2005"],
+    "is_simulable": true
+}

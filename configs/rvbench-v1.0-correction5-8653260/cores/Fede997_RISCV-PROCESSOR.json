@@ -1,0 +1,22 @@
+{
+    "name": "RISCV-PROCESSOR",
+    "folder": "Fede997_RISCV-PROCESSOR",
+    "repository": "https://github.com/Fede997/RISCV-PROCESSOR",
+    "top_module": "core",
+    "files": [
+        "cpuRISCV-cpu_test.v"
+    ],
+    "sim_files": [
+        "cpuRISCV-cpu_summation.v"
+    ],
+    "include_dirs": [],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [
+        "--timing"
+    ],
+    "is_simulable": true,
+    "synth_fpga_slang_args": ["--ignore-timing"],
+    "wrapper_validation_memory_file": "overlay/Fede997_RISCV-PROCESSOR/wrappers/signature.hex"
+}

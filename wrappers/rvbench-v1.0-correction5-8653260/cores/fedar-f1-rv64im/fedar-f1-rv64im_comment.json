@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Fail",
+  "comment": "Endereçamento de memória de 10 bits (mudei para 32 pq tava incompativel com o programa). Completar instância. Relógio negado. Valor Inicial de PC não funcionou no cocotb. PC = 0xA em vez de 0x0. Não tem write-enable.",
+  "two_memories": true,
+  "pipelined_wishbone": false,
+  "regfile_array_available": true
+}

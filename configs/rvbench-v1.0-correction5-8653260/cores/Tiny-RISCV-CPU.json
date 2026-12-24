@@ -1,0 +1,22 @@
+{
+    "name": "Tiny-RISCV-CPU",
+    "folder": "Tiny-RISCV-CPU",
+    "repository": "https://github.com/hushon/Tiny-RISCV-CPU",
+    "top_module": "RISCV_TOP",
+    "files": [
+        "RISC-V_SingleCycleCPU-lab/RISCV_TOP.v",
+        "RISC-V_SingleCycleCPU-lab/ALUControl.v",
+        "RISC-V_SingleCycleCPU-lab/Control.v"
+    ],
+    "include_dirs": [
+        "RISC-V_SingleCycleCPU-lab"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true,
+    "synth_slang_args": [
+        "--ignore-initial"
+    ]
+}

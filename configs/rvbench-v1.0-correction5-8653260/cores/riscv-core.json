@@ -1,0 +1,21 @@
+{
+    "name": "riscv-core",
+    "folder": "riscv-core",
+    "repository": "https://github.com/ombhilare999/riscv-core",
+    "patch": "overlay/_repos/riscv-core/patches/riscv-core.patch",
+    "top_module": "rv32",
+    "files": [
+        "src/rv32.v"
+    ],
+    "include_dirs": [
+        "src"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true,
+    "synth_slang_args": [
+        "--ignore-initial"
+    ]
+}

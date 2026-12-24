@@ -1,0 +1,29 @@
+{
+    "name": "serv",
+    "folder": "serv",
+    "repository": "https://github.com/olofk/serv",
+    "patch": "overlay/_repos/serv/patches/serv.patch",
+    "top_module": "serv_top",
+    "files": [
+        "rtl/serv_bufreg.v",
+        "rtl/serv_bufreg2.v",
+        "rtl/serv_debug.v",
+        "rtl/serv_immdec.v",
+        "rtl/serv_alu.v",
+        "rtl/serv_top.v",
+        "rtl/serv_csr.v",
+        "rtl/serv_ctrl.v",
+        "rtl/serv_decode.v",
+        "rtl/serv_mem_if.v",
+        "rtl/serv_rf_if.v",
+        "rtl/serv_state.v"
+    ],
+    "include_dirs": [
+        "rtl"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

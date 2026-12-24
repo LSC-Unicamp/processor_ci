@@ -1,0 +1,32 @@
+{
+    "name": "undefined01_riscv",
+    "folder": "undefined01_riscv",
+    "repository": "https://github.com/Undefined01/riscv",
+    "top_module": "riscv_core",
+    "files": [
+        "fpga/src/core/id_ex.v",
+        "fpga/src/core/ex.v",
+        "fpga/src/core/id.v",
+        "fpga/src/core/ex_mem_wb.v",
+        "fpga/src/core/gprs.v",
+        "fpga/src/core/riscv_core.v"
+    ],
+    "sim_files": [
+        "fpga/src/core/riscv_core.v"
+    ],
+    "include_dirs": [
+        "fpga/src/core"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "interface": {
+        "bus_type": "Custom",
+        "memory_interface": "Dual"
+    },
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "simulation_extra_flags": [
+        "-DPIPELINED_WISHBONE"
+    ],
+    "is_simulable": true
+}

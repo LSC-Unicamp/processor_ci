@@ -1,0 +1,19 @@
+{
+    "name": "RISCV_Three_Stage",
+    "folder": "RISCV_Three_Stage",
+    "repository": "https://github.com/adityatripathiiit/RISCV_Three_Stage",
+    "patch": "overlay/_repos/RISCV_Three_Stage/patches/RISCV_Three_Stage.patch",
+    "top_module": "pipe",
+    "files": [
+        "modules/pipeline.v"
+    ],
+    "include_dirs": [
+        "modules"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "2005",
+    "extra_flags": [],
+    "is_simulable": true,
+    "notes": "pipeline.v `includes IF_ID/execute/wb (which include opcode.vh); memory.v and tb_pipeline.v serve only the testbench. Reviewed 2026-09-30, replacing auto-generated config whose top riscv_three_stage did not exist. RISCV_Three_Stage.patch exposes the existing instruction and data memory addresses and write signals under SIMULATION for the wrapper; reset is active low."
+}

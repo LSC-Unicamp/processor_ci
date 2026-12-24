@@ -1,0 +1,41 @@
+{
+    "name": "biriscv",
+    "folder": "biriscv",
+    "repository": "https://github.com/ultraembedded/biriscv",
+    "param_family": "biriscv",
+    "parameters": {},
+    "top_module": "riscv_core",
+    "files": [
+        "src/core/riscv_core.v",
+        "src/core/biriscv_xilinx_2r1w.v",
+        "src/core/biriscv_csr.v",
+        "src/core/biriscv_divider.v",
+        "src/core/biriscv_exec.v",
+        "src/core/biriscv_frontend.v",
+        "src/core/biriscv_issue.v",
+        "src/core/biriscv_lsu.v",
+        "src/core/biriscv_mmu.v",
+        "src/core/biriscv_multiplier.v",
+        "src/core/biriscv_alu.v",
+        "src/core/biriscv_csr_regfile.v",
+        "src/core/biriscv_decoder.v",
+        "src/core/biriscv_decode.v",
+        "src/core/biriscv_defs.v",
+        "src/core/biriscv_fetch.v",
+        "src/core/biriscv_npc.v",
+        "src/core/biriscv_pipe_ctrl.v",
+        "src/core/biriscv_regfile.v"
+    ],
+    "include_dirs": [
+        "src/core"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "interface": {
+        "bus_type": "Custom",
+        "memory_interface": "Dual"
+    },
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

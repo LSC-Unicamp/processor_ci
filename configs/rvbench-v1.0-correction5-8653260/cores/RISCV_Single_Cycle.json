@@ -1,0 +1,42 @@
+{
+    "name": "RISCV_Single_Cycle",
+    "folder": "RISCV_Single_Cycle",
+    "repository": "https://github.com/TucciMT/RISCV_Single_Cycle",
+    "patch": "overlay/_repos/RISCV_Single_Cycle/patches/RISCV_Single_Cycle.patch",
+    "top_module": "cpu",
+    "files": [
+        "cpu/cpu.v",
+        "ENTREGA/datapath/datapath.v",
+        "Control_Unit/Control_Unit.v",
+        "ENTREGA/adder/adder.v",
+        "ENTREGA/instruction_memory/instruction_memory.v",
+        "ENTREGA/register_file/register_file.v",
+        "ENTREGA/program_counter/program_counter.v",
+        "ENTREGA/data_memory/data_memory.v",
+        "Control_Unit/ALU_decoder/ALU_decoder.v",
+        "ENTREGA/extend/extend.v",
+        "ALU/ALU.v",
+        "ENTREGA/Mux2x1/Mux2x1.v",
+        "Control_Unit/Main_decoder/Main_decoder.v"
+    ],
+    "include_dirs": [
+        "ENTREGA/datapath",
+        "ENTREGA/adder",
+        "ENTREGA/instruction_memory",
+        "ENTREGA/register_file",
+        "ENTREGA/Mux2x1",
+        "ALU",
+        "ENTREGA/program_counter",
+        "ENTREGA/extend",
+        "Control_Unit/Main_decoder",
+        "Control_Unit/ALU_decoder",
+        "cpu",
+        "Control_Unit",
+        "ENTREGA/data_memory"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

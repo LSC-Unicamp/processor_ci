@@ -1,0 +1,38 @@
+{
+    "name": "f32c",
+    "folder": "f32c",
+    "repository": "https://github.com/f32c/f32c",
+    "patch": "overlay/_repos/f32c/patches/f32c.patch",
+    "top_module": "f32c_core",
+    "files": [
+        "rtl/cpu/defs_mi32.vhd",
+        "rtl/cpu/defs_rv32.vhd",
+        "rtl/cpu/defs_f32c.vhd",
+        "rtl/cpu/idecode_rv32.vhd",
+        "rtl/cpu/debug.vhd",
+        "rtl/cpu/idecode_mi32.vhd",
+        "rtl/cpu/f32c_core.vhd"
+    ],
+    "include_dirs": [],
+    "march": "rv32i",
+    "two_memory": true,
+    "interface": {
+        "bus_type": "Custom",
+        "memory_interface": "Dual"
+    },
+    "generic_map": {
+        "C_arch": 1,
+        "C_big_endian": false,
+        "C_mult_enable": true,
+        "C_branch_likely": false,
+        "C_sign_extend": true,
+        "C_load_aligner": false
+    },
+    "language_version": "08",
+    "extra_flags": [
+        "-fsynopsys",
+        "-frelaxed"
+    ],
+    "is_simulable": true,
+    "inspector_simulator": "nvc"
+}

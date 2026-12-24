@@ -1,0 +1,68 @@
+{
+    "name": "Rudi-RV32I",
+    "folder": "Rudi-RV32I",
+    "repository": "https://github.com/hamsternz/Rudi-RV32I",
+    "patch": "overlay/_repos/Rudi-RV32I/patches/Rudi-RV32I.patch",
+    "top_module": "riscv_cpu",
+    "files": [
+        "src/cpu/alu.vhd",
+        "src/cpu/data_bus_mux_b.vhd",
+        "src/cpu/register_file.vhd",
+        "src/cpu/decode.vhd",
+        "src/cpu/sign_extender.vhd",
+        "src/cpu/shifter.vhd",
+        "src/cpu/data_bus_mux_a.vhd",
+        "src/cpu/riscv_cpu.vhd",
+        "src/cpu/program_counter.vhd",
+        "src/cpu/result_bus_mux.vhd",
+        "src/cpu/branch_test.vhd"
+    ],
+    "include_dirs": [],
+    "march": "rv32i",
+    "two_memory": true,
+    "interface": {
+        "bus_type": "Wishbone",
+        "memory_interface": "Dual"
+    },
+    "interface_sv": {
+        "bus_type": "Custom",
+        "memory_interface": "Dual"
+    },
+    "connections": {
+        "core_addr": "bus_addr",
+        "core_sel": "case bus_width when \"00\" => \"0001\"; when \"01\" => \"0011\"; when \"10\" => \"1111\"; when others => (others => '1');",
+        "core_data_out": "bus_dout",
+        "core_we": "bus_write",
+        "core_cyc": "bus_enable",
+        "core_data_in": "bus_din",
+        "bus_busy": "not core_ack_mux",
+        "core_stb": "core_cyc"
+    },
+    "connections_sv": {
+        "core_cyc": "(1'b1)",
+        "core_stb": "(1'b1)",
+        "core_we": null,
+        "core_sel": null,
+        "core_addr": "pc_next",
+        "core_data_out": null,
+        "core_data_in": "instr_reg",
+        "core_ack": null,
+        "data_mem_cyc": "bus_enable",
+        "data_mem_stb": "bus_enable",
+        "data_mem_we": "bus_write",
+        "data_mem_sel": "(bus_width == 2'b00) ? 4'b0001 : (bus_width == 2'b01) ? 4'b0011 : 4'b1111",
+        "data_mem_addr": "bus_addr",
+        "data_mem_data_out": "bus_dout",
+        "data_mem_data_in": "bus_din",
+        "data_mem_ack": null,
+        "bus_busy": "(data_mem_cyc && ~data_mem_ack)"
+    },
+    "language_version": "08",
+    "extra_flags": [],
+    "simulation_extra_flags": [],
+    "vhdl_simulation_generics": {
+        "REGISTER_INSTRUCTION": true
+    },
+    "is_simulable": true,
+    "inspector_simulator": "nvc"
+}

@@ -1,0 +1,19 @@
+{
+    "name": "RV32i-Verilog",
+    "folder": "RV32i-Verilog",
+    "repository": "https://github.com/4a1c0/RV32i-Verilog",
+    "top_module": "core",
+    "files": [
+        "src/core/core.v"
+    ],
+    "include_dirs": [
+        "src/core",
+        "src/core/core_execution_unit",
+        "src/core/core_csr_unit"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

@@ -1,0 +1,20 @@
+{
+    "name": "soft_riscv",
+    "folder": "soft_riscv",
+    "repository": "https://github.com/AEW2015/soft_riscv",
+    "patch": "overlay/_repos/soft_riscv/patches/soft_riscv.patch",
+    "top_module": "cpu_top",
+    "files": [
+        "rtl/typePack.v",
+        "rtl/cpu_top.v"
+    ],
+    "include_dirs": [
+        "rtl"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true,
+    "wrapper_validation_memory_define": "RVBENCH_SIM_MEMORY_FILE"
+}

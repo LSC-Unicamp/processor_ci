@@ -1,0 +1,31 @@
+{
+  "name": "kleine-riscv",
+  "folder": "kleine-riscv",
+  "repository": "https://github.com/rolandbernard/kleine-riscv",
+  "top_module": "core",
+  "files": [
+    "src/core.v",
+    "src/pipeline/pipeline.v",
+    "src/units/busio.v",
+    "src/units/csr.v",
+    "src/units/regfile.v",
+    "src/units/hazard.v",
+    "src/pipeline/fetch.v",
+    "src/pipeline/decode.v",
+    "src/pipeline/execute.v",
+    "src/pipeline/memory.v",
+    "src/pipeline/writeback.v",
+    "src/units/cmp.v",
+    "src/units/alu.v"
+  ],
+  "include_dirs": [
+    "src/pipeline",
+    "src/units",
+    "src"
+  ],
+  "march": "rv32i",
+  "two_memory": false,
+  "language_version": "1800-2017",
+  "extra_flags": [],
+  "is_simulable": true
+}

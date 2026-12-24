@@ -1,0 +1,29 @@
+{
+  "name": "riscv-pipeline-cpu",
+  "folder": "riscv-pipeline-cpu",
+  "repository": "https://github.com/Eslzzyl/riscv-pipeline-cpu",
+  "top_module": "openriscv",
+  "files": [
+    "openriscv/openriscv.srcs/sources_1/imports/code/openriscv.v",
+    "openriscv/openriscv.srcs/sources_1/new/display_buffer.v",
+    "openriscv/openriscv.srcs/sources_1/imports/code/pc_reg.v",
+    "openriscv/openriscv.srcs/sources_1/imports/code/if_id.v",
+    "openriscv/openriscv.srcs/sources_1/imports/code/id.v",
+    "openriscv/openriscv.srcs/sources_1/imports/code/regfile.v",
+    "openriscv/openriscv.srcs/sources_1/imports/code/id_ex.v",
+    "openriscv/openriscv.srcs/sources_1/imports/code/ex.v",
+    "openriscv/openriscv.srcs/sources_1/imports/code/ex_mem.v",
+    "openriscv/openriscv.srcs/sources_1/imports/code/mem.v",
+    "openriscv/openriscv.srcs/sources_1/imports/code/mem_wb.v",
+    "openriscv/openriscv.srcs/sources_1/imports/code/ctrl.v"
+  ],
+  "include_dirs": [
+    "openriscv/openriscv.srcs/sources_1/new",
+    "openriscv/openriscv.srcs/sources_1/imports/code"
+  ],
+  "march": "rv32i",
+  "two_memory": true,
+  "language_version": "1800-2017",
+  "extra_flags": [],
+  "is_simulable": true
+}

@@ -1,0 +1,26 @@
+{
+    "name": "Risco-5",
+    "folder": "Risco-5",
+    "repository": "https://github.com/JN513/Risco-5.git",
+    "top_module": "Core",
+    "files": [
+        "src/core/immediate_generator.v",
+        "src/core/mux.v",
+        "src/core/alu_control.v",
+        "src/core/mdu.v",
+        "src/core/pc.v",
+        "src/core/csr_unit.v",
+        "src/core/alu.v",
+        "src/core/control_unit.v",
+        "src/core/registers.v",
+        "src/core/core.v"
+    ],
+    "include_dirs": [
+        "src/core"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

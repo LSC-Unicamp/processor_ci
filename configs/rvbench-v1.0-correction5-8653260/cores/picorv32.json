@@ -1,0 +1,17 @@
+{
+    "name": "picorv32",
+    "folder": "picorv32",
+    "repository": "https://github.com/YosysHQ/picorv32",
+    "top_module": "picorv32",
+    "files": [
+        "picorv32.v"
+    ],
+    "include_dirs": [],
+    "march": "rv32i",
+    "clock_port": "clk",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true,
+    "synth_hardware_frontend": "yosys"
+}

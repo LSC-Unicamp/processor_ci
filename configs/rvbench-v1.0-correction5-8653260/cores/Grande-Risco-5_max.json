@@ -1,0 +1,46 @@
+{
+    "name": "Grande-Risco-5_max",
+    "folder": "Grande-Risco-5",
+    "repository": "https://github.com/JN513/Grande-Risco-5",
+    "description": "Maximal Grande-Risco-5 configuration: the complete core (Grande_Risco5) with 2 KiB instruction and data caches, a 1024-entry branch predictor and the multiply/divide unit",
+    "param_family": "grande-risco-5",
+    "parameters": {
+        "core_variant": "Grande_Risco5",
+        "BRANCH_PREDICTION_SIZE": 1024,
+        "I_CACHE_SIZE": 2048,
+        "D_CACHE_SIZE": 2048
+    },
+    "top_module": "Grande_Risco5",
+    "files": [
+        "rtl/core/grande_risco5_types.sv",
+        "rtl/core/alu.sv",
+        "rtl/core/alu_control.sv",
+        "rtl/core/branch_prediction.sv",
+        "rtl/core/cache_request_multiplexer.sv",
+        "rtl/core/csr_unit.sv",
+        "rtl/core/d_cache.sv",
+        "rtl/core/EXMEM.sv",
+        "rtl/core/forwarding_unit.sv",
+        "rtl/core/Grande_Risco5.sv",
+        "rtl/core/i_cache.sv",
+        "rtl/core/IDEX.sv",
+        "rtl/core/IFID.sv",
+        "rtl/core/immediate_generator.sv",
+        "rtl/core/invalid_ir_check.sv",
+        "rtl/core/ir_decomp.sv",
+        "rtl/core/mdu.sv",
+        "rtl/core/MEMWB.sv",
+        "rtl/core/mux.sv",
+        "rtl/core/registers.sv",
+        "rtl/core/core.sv"
+    ],
+    "include_dirs": [
+        "rtl/core"
+    ],
+    "march": "rv32imc",
+    "two_memory": false,
+    "language_version": "1800-2012",
+    "extra_flags": [],
+    "is_simulable": true,
+    "notes": "Named v1.3 design preset. Its chosen parameters must be applied and verified by RV-Bench before this configuration is used for measurements."
+}

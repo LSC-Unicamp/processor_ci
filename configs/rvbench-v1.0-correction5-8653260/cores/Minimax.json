@@ -1,0 +1,15 @@
+{
+    "name": "Minimax",
+    "folder": "Minimax",
+    "repository": "https://github.com/gsmecher/minimax",
+    "license": "BSD-3-Clause",
+    "top_module": "minimax",
+    "files": [
+        "rtl/minimax.v"
+    ],
+    "march": "rv32ic",
+    "two_memory": true,
+    "language_version": "1800-2017",
+    "is_simulable": true,
+    "notes": "Compressed-first, microcoded RISC-V CPU: executes RVC natively and handles full RV32I via microcode. Single self-contained file."
+}

@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Fail",
+  "comment": "Continuar: faz fetch do endereço 0x0 duas vezes. Errou os sinais da interface. Usou typedef. Liguei fetch enable.",
+  "two_memories": true,
+  "pipelined_wishbone": true,
+  "regfile_array_available": false
+}

@@ -1,0 +1,7 @@
+{
+  "wrapper_status": "Fail",
+  "comment": "Top do makeifle não bate com o da casca. Fazer toda a casca. Precisa mudar boot addr.",
+  "two_memories": true,
+  "pipelined_wishbone": true,
+  "regfile_array_available": true
+}

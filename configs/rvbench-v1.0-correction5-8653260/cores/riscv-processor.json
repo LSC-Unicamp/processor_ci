@@ -1,0 +1,43 @@
+{
+    "name": "riscv-processor",
+    "folder": "mmxsrup_riscv-processor",
+    "repository": "https://github.com/mmxsrup/riscv-processor",
+    "patch": "overlay/_repos/mmxsrup_riscv-processor/patches/riscv-processor.patch",
+    "top_module": "core",
+    "files": [
+        "modules/core/pkg/type_pkg.sv",
+        "modules/core/pkg/pc_mux_pkg.sv",
+        "modules/core/pkg/csr_addr_pkg.sv",
+        "modules/core/pkg/alu_op_pkg.sv",
+        "modules/core/pkg/src_a_mux_pkg.sv",
+        "modules/core/pkg/src_b_mux_pkg.sv",
+        "modules/core/lsu.sv",
+        "modules/core/src_a_mux.sv",
+        "modules/core/alu.sv",
+        "modules/core/regfile.sv",
+        "modules/core/decode.sv",
+        "modules/core/control.sv",
+        "modules/core/pc_mux.sv",
+        "modules/core/fetch.sv",
+        "modules/core/writeback.sv",
+        "modules/core/csr_file.sv",
+        "modules/core/src_b_mux.sv",
+        "modules/core/execute.sv",
+        "modules/core/decode_execute.sv",
+        "modules/core/datapath.sv",
+        "modules/core/core.sv"
+    ],
+    "sim_files": [
+        "modules/core/pkg/type_pkg.sv",
+        "modules/core/core.sv"
+    ],
+    "include_dirs": [
+        "modules/core",
+        "modules/core/pkg"
+    ],
+    "march": "rv32i",
+    "two_memory": true,
+    "language_version": "1800-2023",
+    "extra_flags": [],
+    "is_simulable": true
+}

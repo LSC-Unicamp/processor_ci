@@ -1,0 +1,17 @@
+{
+    "name": "RISCV_Pipeline_Core",
+    "folder": "RISCV_Pipeline_Core",
+    "repository": "https://github.com/merldsu/RISCV_Pipeline_Core",
+    "top_module": "Pipeline_top",
+    "files": [
+        "src/Pipeline_Top.v"
+    ],
+    "include_dirs": [
+        "src"
+    ],
+    "march": "rv32i",
+    "two_memory": false,
+    "language_version": "1800-2017",
+    "extra_flags": [],
+    "is_simulable": true
+}

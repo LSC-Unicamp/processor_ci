@@ -1,0 +1,20 @@
+{
+  "name": "fedar-f1-rv64im",
+  "folder": "fedar-f1-rv64im",
+  "repository": "https://github.com/eminfedar/fedar-f1-rv64im",
+  "patch": "overlay/_repos/fedar-f1-rv64im/patches/fedar-f1-rv64im.patch",
+  "top_module": "CPU",
+  "files": [
+    "src/ROM.v",
+    "src/CPU.v",
+    "src/RAM.v"
+  ],
+  "include_dirs": [
+    "src"
+  ],
+  "march": "rv32i",
+  "two_memory": true,
+  "language_version": "1800-2017",
+  "extra_flags": [],
+  "is_simulable": true
+}
