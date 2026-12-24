@@ -60,16 +60,21 @@ It does not qualify other cores, top choices, target profiles or Perf jobs.
 
 ### I2 — Result identity and cross-revision diagnosis
 
-- [ ] Bind the admitted simulation target digest and per-case package digests
+- [x] Bind the admitted simulation target digest and per-case package digests
   to the run. Key Perf attempts by stage **and target**, so several FPGA or
   ASIC targets remain distinct in comparisons and summaries.
-- [ ] Compare two exact core revisions only when config, target, component and
+- [x] Compare two exact core revisions only when config, target, component and
   package identities are equivalent. Record new/fixed/unchanged failures and
   non-equivalence with links to both retained raw logs; never infer an ISA
   regression solely from a changed outcome.
-- [ ] Prove the latest-three-tested-commits raw-log window and compact older
+- [x] Prove the latest-three-tested-commits raw-log window and compact older
   summaries on the public update path, including a failed new commit and a
   still-readable prior qualified result.
+
+I2 closed for the selected URL workflow on 2026-12-23. The
+[I2 result checkpoint](i2-result-identity-checkpoint.md) separates real
+same-target replay from the bounded four-revision orchestration test. It does
+not claim that the current PicoRV32 run has a complete Perf result.
 
 ### I3 — Complete specialist results and release pins
 
@@ -429,7 +434,7 @@ executed must produce a precise diagnostic, not a fabricated pass.
 The public URL command now composes Discover, Wrapper, Tests selection,
 one reviewed Controller/Communication simulation target and supported host
 Perf targets. I1 is closed for the exact PicoRV32 Wishbone target. I0 retains
-the multi-top identity gap; I2 is the next execution gate. Inspector is
+the multi-top identity gap; I3 is the next execution gate. Inspector is
 explicitly deferred, and the remaining operational gates are listed above.
 
 ## Core update workflow

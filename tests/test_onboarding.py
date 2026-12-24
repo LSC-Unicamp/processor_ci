@@ -12,6 +12,7 @@ from processorci.adapters.tests import DirectedCase, TestSelection as Selection
 from processorci.adapters.wrapper import WrapperHandoff
 from processorci.perf_targets import PerfTarget, PerfTargetSet
 from processorci.registry import CoreRegistry
+from processorci.results import RunStore
 from processorci.repository import RepositoryRevision
 from processorci.test_execution import CasePreflight, TestPreflight as Preflight
 from processorci.workflow import _case_package_digests, onboard
@@ -362,3 +363,12 @@ def test_public_updates_keep_prior_qualified_logs_and_compact_fourth_oldest(
     assert (state / "runs" / runs[1]["run_id"] / "logs").is_dir()
     assert CoreRegistry(state / "registry.json").get("spinalhdl/vexriscv")[
         "last_qualified_commit"] == runs[1]["source_sha"]
+    compared = RunStore(state).compare_runs(runs[1]["run_id"], runs[3]["run_id"])
+    assert compared["status"] == "comparable"
+    case = next(row for row in compared["cases"] if row["case"] == selected_case.case_id)
+    assert case["change"] == "new_failure"
+    assert set(case["logs"]) == {"old", "new"}
+    assert not case["isa_regression"]
+    board_rows = [row for row in compared["stages"]
+                  if row["stage"] == "perf_fpga_metrics"]
+    assert {row["target_id"] for row in board_rows} == {"board-a", "board-b"}
