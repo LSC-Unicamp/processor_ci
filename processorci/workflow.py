@@ -18,7 +18,7 @@ from processorci.adapters.perf import inspect_perf_readiness
 from processorci.adapters.perf_execution import execute_perf_job
 from processorci.adapters.tests import select_tests
 from processorci.adapters.wrapper import WrapperHandoff, run_wrapper_workflow
-from processorci.contracts import vendored_contracts
+from processorci.contracts import infrastructure_contracts
 from processorci.generator_profiles import select_generator_profile
 from processorci.host_perf import discover_host_perf_targets
 from processorci.perf_targets import REQUIRED_STAGES, select_perf_targets
@@ -33,12 +33,12 @@ from processorci.test_profiles import select_test_isa_profile
 
 _COMPONENTS = (
     "communication", "controller", "discover",
-    "inspector", "perf", "tests", "wrapper",
+    "infrastructure", "inspector", "perf", "tests", "wrapper",
 )
 
 
 def component_pins(repository_root: Path) -> dict[str, str]:
-    """Read seven gitlinks and verify the byte-pinned contracts snapshot."""
+    """Read eight gitlinks and verify Infrastructure's pinned contract bytes."""
     root = Path(repository_root).resolve(strict=True)
     pins: dict[str, str] = {}
     for name in _COMPONENTS:
@@ -61,9 +61,9 @@ def component_pins(repository_root: Path) -> dict[str, str]:
         if actual.returncode or actual.stdout.strip() != fields[1]:
             raise ValueError(f"component {name} checkout differs from its gitlink")
         pins[name] = fields[1]
-    contracts = vendored_contracts()
-    pins["configuration_contracts"] = contracts.upstream_revision
-    pins["configuration_contracts_vendor"] = contracts.manifest_sha256
+    contracts = infrastructure_contracts()
+    pins["configuration_contracts_origin"] = contracts.source_revision
+    pins["configuration_contracts_manifest"] = contracts.manifest_sha256
     return pins
 
 
@@ -228,14 +228,14 @@ def onboard(
     state = Path(state_root).resolve()
     state.mkdir(parents=True, exist_ok=True)
     canonical_repository_url(url, allow_local=allow_local)
-    contracts = vendored_contracts()
+    contracts = infrastructure_contracts()
     selected_pins = dict(pins) if pins is not None else component_pins(repository_root)
     expected_contract_pins = {
-        "configuration_contracts": contracts.upstream_revision,
-        "configuration_contracts_vendor": contracts.manifest_sha256,
+        "configuration_contracts_origin": contracts.source_revision,
+        "configuration_contracts_manifest": contracts.manifest_sha256,
     }
     if any(selected_pins.get(name, value) != value for name, value in expected_contract_pins.items()):
-        raise ValueError("selected configuration contracts differ from vendored snapshot")
+        raise ValueError("selected configuration contracts differ from Infrastructure")
     selected_pins.update(expected_contract_pins)
     revision = fetcher(url, state / "repositories", branch=branch, allow_local=allow_local)
     registry = CoreRegistry(state / "registry.json")

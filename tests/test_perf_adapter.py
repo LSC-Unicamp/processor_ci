@@ -9,7 +9,7 @@ import sys
 import pytest
 
 from processorci.adapters.perf import inspect_perf_readiness
-from processorci.contracts import vendored_contracts
+from processorci.contracts import infrastructure_contracts
 
 
 def _sha(path: Path) -> str:
@@ -81,7 +81,7 @@ def test_perf_requires_reviewed_selection_then_plans_exact_public_job(tmp_path):
     plan = inspect_perf_readiness(
         **selected, selection_path=selection, stage_config_path=stage_config,
         output_root=tmp_path / "plan-output",
-        extra_python_paths=(vendored_contracts().root,),
+        extra_python_paths=(infrastructure_contracts().root,),
     )
     assert plan.status == "planned"
     assert plan.plan_digest == json.loads(Path(plan.plan_path).read_text())["plan_digest"]

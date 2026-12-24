@@ -11,9 +11,7 @@ import shutil
 import subprocess
 import sys
 
-from processorci.vendor.configuration_contracts.processor_ci_configuration_contracts import (
-    ContractError, load_core, resolve_job,
-)
+from processorci.contracts import contract_api
 from processorci.perf_targets import PerfTarget, PerfTargetSet, STAGES
 
 
@@ -233,6 +231,9 @@ def discover_host_perf_targets(
     config_sha256: str, perf_revision: str,
 ) -> HostPerfTargets:
     """Select every available compatible platform; never reuse a core-specific job."""
+    contracts = contract_api()
+    ContractError, load_core, resolve_job = (
+        contracts.ContractError, contracts.load_core, contracts.resolve_job)
     state = Path(state_root).resolve(strict=True)
     perf = Path(perf_root).resolve(strict=True)
     source = Path(source_root).resolve(strict=True)

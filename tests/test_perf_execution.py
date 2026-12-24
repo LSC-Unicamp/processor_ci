@@ -8,7 +8,7 @@ import sys
 
 from processorci.adapters.perf import inspect_perf_readiness
 from processorci.adapters.perf_execution import execute_perf_job
-from processorci.contracts import vendored_contracts
+from processorci.contracts import infrastructure_contracts
 
 
 def _sha(path: Path) -> str:
@@ -62,7 +62,7 @@ def test_selected_local_perf_job_retains_native_result_and_preflight(tmp_path):
         "catalog_path": str(catalog), "catalog_sha256": _sha(catalog),
         "stage": "fpga_metrics", "target_id": "fixture-fpga",
     }))
-    paths = (vendored_contracts().root,)
+    paths = (infrastructure_contracts().root,)
     plan = inspect_perf_readiness(
         config_path=config, source_root=source, component_root=component,
         expected_config_sha256=_sha(config), expected_source_revision=revision,

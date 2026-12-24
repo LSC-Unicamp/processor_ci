@@ -11,11 +11,12 @@ Date: 2026-12-23. This records the first executable slice of the
   their recorded gitlinks under a bounded operation. Missing Git LFS objects
   or unavailable submodules produce a classified source block. A subsequent
   push keeps the earlier checkout and the admitted config identity.
-- Seven hosted components are Git submodules at explicit `main` gitlinks:
-  Discover, Wrapper, Inspector, Perf, Tests, Controller and Communication.
+- Eight hosted components are Git submodules at explicit reviewed gitlinks:
+  Discover, Wrapper, Inspector, Perf, Tests, Controller, Communication and
+  Infrastructure.
   The command checks gitlink/checkout equality before using a component.
-  Configuration contracts are temporarily bundled as a byte-verified package
-  snapshot. Every run records its upstream commit and snapshot digest.
+  Infrastructure owns the byte-verified configuration contract package. Every
+  new run records its Infrastructure gitlink and package manifest digest.
 - Discover runs through its public JSON CLI in an isolated directory. The
   adapter checks its exit/status, report source revision, clean/reusable
   source facts, candidate identity and canonical config digest. A frontend
@@ -61,8 +62,8 @@ independently accepted its output. This covers one plain CAPI Verilog/SV lint
 job and does not establish CFG-02 consumer parity, generated-source replay,
 VHDL replay or runtime behavior.
 
-The local `processor_ci_configuration_contracts` repository has no remote.
-Until its URL is provided, ProcessorCI carries the tracked package bytes from
+At this earlier checkpoint, the local `processor_ci_configuration_contracts`
+repository had no remote. ProcessorCI temporarily carried the tracked package bytes from
 upstream commit `385b71ef80456d7bf30145f9d616eb41087da255` under
 `processorci/vendor/configuration_contracts`. A hardcoded manifest digest
 `b8d026c0035ee450575f65122fe9f53c8f7ccb8f39d5740d13ddb8dbabe6b9a6`
@@ -70,9 +71,7 @@ checks all twelve package and schema files before a URL run. Discover and
 Wrapper receive only that explicit package root on `PYTHONPATH`; a sibling
 checkout or inherited `PYTHONPATH` cannot supply the contracts. The run
 receipt records both the upstream revision and vendored manifest digest.
-This temporary ownership should be replaced by the reviewed contracts `main`
-gitlink when a portable remote exists; the seven existing gitlinks remain
-mandatory.
+The later Infrastructure migration below supersedes this temporary ownership.
 With the seven previously pinned `main` components, a public PicoRV32 URL run
 on 2026-12-23 passed source preflight and reached Discover. It then stopped at
 `candidate_limit` because the pinned Discover gitlink predates the isolated
@@ -352,3 +351,22 @@ The aggregate URL result is `failed` because a selected ASIC job failed; target
 discovery and both FPGA tool runs completed. The exported result is
 `/tmp/processorci-url-vex-auto-perf-final.json` (SHA-256
 `bab3cd4a0c83ae7a4a1194232abc62684910ad9f895a114de5b1f955aa354f06`).
+
+## Infrastructure owns the neutral contracts (2026-12-23)
+
+The neutral package and its 12 source/schema files moved without API changes
+from standalone revision `385b71ef80456d7bf30145f9d616eb41087da255`
+into `processor_ci_infrastructure` commit
+`92bab5f2548ef77c9fc1b2388801e39218958332`. ProcessorCI pins that
+hosted Infrastructure commit as its eighth gitlink and checks package manifest
+SHA-256 `334e3b2239122b213e6c159b7fadf18c198d1c4e1edb1c7daca3a39814cbad63`
+and every package file before a handoff. It no longer carries a private
+package copy. The Infrastructure feature branch still needs review and
+promotion to `main` under integration gate I3.
+
+The Infrastructure package's 45 contract tests passed, and an isolated wheel
+build contained all seven Python modules and five schemas. ProcessorCI's full
+27-test suite passed, and a direct gitlink/package import probe resolved the
+API from `components/infrastructure/src`.
+The earlier VexRiscv Perf run above predates this ownership change; no new
+full URL result is claimed by this checkpoint.

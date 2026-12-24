@@ -71,11 +71,11 @@ diagnostic and does not change the selected config or suppress other jobs.
   independently inspectable. Diagnose VexRiscv's ASAP7 memory-limit failure
   through Perf's reviewed source/target repair path; do not turn it into a
   pass by changing ProcessorCI's aggregation.
-- [ ] Requalify the selected Tests and Perf branch commits and promote them to
-  reviewed component `main` pins. Continue recording their exact gitlinks in
-  every run. The byte-verified configuration-contracts snapshot is an accepted
-  interim pin; replace it with a reviewed submodule when its hosted URL is
-  supplied.
+- [ ] Requalify the selected Tests, Perf and Infrastructure branch commits and
+  promote them to reviewed component `main` pins. Continue recording their
+  exact gitlinks in every run.
+- [x] Move the neutral configuration package and schemas into Infrastructure,
+  pin its hosted gitlink, and reject package byte drift.
 - [ ] Integrate Inspector's checked ISA handoff in a later component update.
   Until then, keep the source-backed ISA assumption visible in selection and
   prevent it from becoming a checked ISA or DUT behavior claim.
@@ -107,8 +107,9 @@ diagnostic and does not change the selected config or suppress other jobs.
 ## Two different kinds of revision
 
 **ProcessorCI tool repositories are Git submodules.** Discover, Wrapper,
-Inspector, Perf, Tests, Controller, Communication and the shared configuration
-contracts should be pinned by gitlinks in ProcessorCI. Each pin selects an
+Inspector, Perf, Tests, Controller, Communication and Infrastructure are pinned
+by gitlinks in ProcessorCI. Infrastructure owns the shared configuration
+contracts. Each pin selects an
 explicit reviewed commit from that repository's `main` lineage. ProcessorCI
 updates these pins periodically, then reruns cross-tool integration checks.
 A tool update is a deliberate ProcessorCI change, separate from a core update.
@@ -164,7 +165,7 @@ must still capture each consumer's final argv and native result.
 
 ```text
 components/                 Git submodules at reviewed main commits
-  configuration_contracts/
+  infrastructure/           Shared neutral configuration contract package
   discover/  wrapper/  inspector/  perf/  tests/
   controller/  communication/
 processorci/                Installable orchestrator package
@@ -280,11 +281,12 @@ jobs and both log streams intact; and two rapid core updates keep separate
 receipts. These are scheduler contract checks, not additional core protocol
 tests.
 
-The local configuration-contracts checkout has no configured `origin` remote.
-It needs a portable hosted repository URL before it can be a submodule. The
-other named component checkouts have `origin` remotes. Local `origin/main`
-references were inspected without a fetch; no claim is made that those refs
-are the latest upstream tips.
+The standalone configuration-contracts checkout had no configured `origin`
+remote. Its byte-identical package and schemas are now in the hosted
+Infrastructure repository and pinned as a ProcessorCI submodule. The old
+standalone revision remains in the Infrastructure package manifest as migration
+provenance. The current Infrastructure pin is a committed feature branch;
+review and promotion to `main` remain part of I3.
 
 ## Tool and execution ownership
 
@@ -476,6 +478,6 @@ and deferred Inspector work retain explicit scope labels.
 ## Source references
 
 - [RV-Bench job](../../RV-Bench/src/rv_bench/core/job.py), [runner](../../RV-Bench/src/rv_bench/core/runner.py), [executors](../../RV-Bench/src/rv_bench/core/executor.py), [scratch paths](../../RV-Bench/src/rv_bench/core/paths.py), [board lock](../../RV-Bench/src/rv_bench/core/board_lock.py), [run record](../../RV-Bench/src/rv_bench/core/runrecord.py)
-- [Discover configuration](../../processor_ci_discover/docs/configuration.md), [shared effective-job resolver](../../processor_ci_configuration_contracts/src/processor_ci_configuration_contracts/job.py)
+- [Discover configuration](../../processor_ci_discover/docs/configuration.md), [shared effective-job resolver](../components/infrastructure/src/processor_ci_configuration_contracts/job.py)
 - [Wrapper workflow](../../processor_ci_wrapper/docs/how-it-works.md), [Perf architecture](../../processor_ci_perf/docs/architecture.md)
 - [Tests package contract](../../processor_ci_tests/riscv_test_runner/core/package.py), [Controller RTL](../../processor_ci_controller/rtl/controller.sv), [Communication API](../../processor_ci_communication/core/serial.py)
