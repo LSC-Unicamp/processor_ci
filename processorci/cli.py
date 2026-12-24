@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+from processorci.coordination import CoordinationService
 from processorci.registry import CoreRegistry
 from processorci.queued_workflow import (recover_interrupted_queue,
                                          run_queued_item, verify_queued_item)
@@ -60,6 +61,21 @@ def parser() -> argparse.ArgumentParser:
     compare = commands.add_parser("compare", help="compare two retained run receipts")
     compare.add_argument("old_run_id")
     compare.add_argument("new_run_id")
+    inspect_core = commands.add_parser("inspect-core", help="read one tracked core's saved workflow")
+    inspect_core.add_argument("core_key")
+    inspect_run = commands.add_parser("inspect-run", help="read one bounded run summary")
+    inspect_run.add_argument("run_id")
+    inspect_plan = commands.add_parser("inspect-plan", help="read one immutable job plan")
+    inspect_plan.add_argument("plan_id")
+    unresolved = commands.add_parser("unresolved", help="group a run's unresolved requirements")
+    unresolved.add_argument("run_id")
+    evidence = commands.add_parser("evidence", help="read one stage's bounded evidence")
+    evidence.add_argument("run_id")
+    evidence.add_argument("attempt_id")
+    specialist = commands.add_parser("specialist-context", help="read a pinned specialist MCP handoff")
+    specialist.add_argument("run_id")
+    specialist.add_argument("provider", choices=("discover", "wrapper", "perf"))
+    specialist.add_argument("--target-id")
     commands.add_parser("cores", help="show the moving core registry")
     reconcile = commands.add_parser("reconcile", help="queue every new commit on tracked branches")
     reconcile.add_argument("core_key", nargs="?", help="one tracked core; omit for scheduled scan")
@@ -106,6 +122,23 @@ def main(argv: list[str] | None = None) -> int:
             code = 0
         elif args.command == "compare":
             output = RunStore(state).compare_runs(args.old_run_id, args.new_run_id)
+            code = 0
+        elif args.command in {"inspect-core", "inspect-run", "inspect-plan",
+                              "unresolved", "evidence", "specialist-context"}:
+            service = CoordinationService(state, Path(__file__).resolve().parents[1])
+            if args.command == "inspect-core":
+                output = service.inspect_core(args.core_key)
+            elif args.command == "inspect-run":
+                output = service.inspect_run(args.run_id)
+            elif args.command == "inspect-plan":
+                output = service.inspect_plan(args.plan_id)
+            elif args.command == "unresolved":
+                output = service.list_unresolved(args.run_id)
+            elif args.command == "evidence":
+                output = service.collect_evidence(args.run_id, args.attempt_id)
+            else:
+                output = service.specialist_context(args.run_id, args.provider,
+                                                    args.target_id)
             code = 0
         elif args.command == "reconcile":
             pins = component_pins(Path(__file__).resolve().parents[1])
