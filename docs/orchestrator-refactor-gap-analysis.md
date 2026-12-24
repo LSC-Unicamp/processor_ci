@@ -37,21 +37,26 @@ diagnostic and does not change the selected config or suppress other jobs.
 
 ### I1 — Executable simulation target and package runs
 
-- [ ] Define a versioned, source-backed target-fact receipt for the exact
+- [x] Define a versioned, source-backed target-fact receipt for the exact
   qualified Wrapper plus Controller and Communication revisions: reset PC and
   sequence, memory map and size, image loading, clocks, cycle and wall limits,
   completion observer, and host transport. Mark each fact verified, assumed
   or unknown with its evidence source. Conflicts block dependent cases.
-- [ ] Construct one isolated RTL simulation target from those facts and prove
+- [x] Construct one isolated RTL simulation target from those facts and prove
   that it loads a pinned package and observes completion. A Wrapper protocol
   pass alone cannot supply memory or completion facts.
-- [ ] Preflight every ISA-matching directed, ACT4 and riscv-dv package against
+- [x] Preflight every ISA-matching directed, ACT4 and riscv-dv package against
   the target; execute every runnable package and retain a case-level blocked
   reason for each unmet requirement. Keep package bytes, seed, oracle, argv,
   transcript and first failing diagnostic in per-case receipts.
-- [ ] Exercise at least one package on a pinned real core through the public
+- [x] Exercise at least one package on a pinned real core through the public
   URL command, then verify a deliberately unmet target requirement remains
   blocked without hiding the runnable cases.
+
+I1 closed for the reviewed PicoRV32 `picorv32_wb` URL target on 2026-12-23.
+The [I1 URL checkpoint](i1-url-target-checkpoint.md) pins the exact run,
+selected package, target facts, raw asset archive and blocked decisions.
+It does not qualify other cores, top choices, target profiles or Perf jobs.
 
 ### I2 — Result identity and cross-revision diagnosis
 
@@ -421,11 +426,11 @@ executed must produce a precise diagnostic, not a fabricated pass.
    identities, and a diagnosis of the first failing boundary. Register the
    branch for future push-triggered runs with this config unchanged.
 
-The public URL command now composes Discover, Wrapper, Tests selection and
-supported host Perf targets. Its next executable boundary is I1: checked
-Controller/Communication target facts and actual package execution. I0 also
-retains the multi-top identity gap. Inspector is explicitly deferred, and the
-remaining operational gates are listed above.
+The public URL command now composes Discover, Wrapper, Tests selection,
+one reviewed Controller/Communication simulation target and supported host
+Perf targets. I1 is closed for the exact PicoRV32 Wishbone target. I0 retains
+the multi-top identity gap; I2 is the next execution gate. Inspector is
+explicitly deferred, and the remaining operational gates are listed above.
 
 ## Core update workflow
 

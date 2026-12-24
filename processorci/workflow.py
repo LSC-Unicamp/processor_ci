@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from dataclasses import replace
 from typing import Any, Callable
 
 from processorci.adapters.discover import (
@@ -23,6 +24,13 @@ from processorci.contracts import infrastructure_contracts
 from processorci.generator_profiles import select_generator_profile
 from processorci.host_perf import discover_host_perf_targets
 from processorci.perf_targets import REQUIRED_STAGES, select_perf_targets
+from processorci.pico_target import (
+    CORE_REVISION as PICO_CORE_REVISION,
+    TEST_CASE_ID as PICO_TEST_CASE_ID,
+    WRAPPER_CANDIDATE_SHA256 as PICO_WRAPPER_CANDIDATE_SHA256,
+    materialize_pico_basic_harness, pico_basic_fact_claims,
+    run_pico_controller_basic, select_pico_rv32i_pilot,
+)
 from processorci.registry import CoreRegistry
 from processorci.repository import (
     RepositoryRevision, canonical_repository_url, fetch_repository,
@@ -35,7 +43,7 @@ from processorci.rtl_target import (
 from processorci.stage_configs import publish_perf_stage_config
 from processorci.test_profiles import select_test_isa_profile
 from processorci.target_facts import build_target_fact_receipt
-from processorci.test_execution import preflight_tests
+from processorci.test_execution import archive_selected_assets, preflight_tests
 
 
 _COMPONENTS = (
@@ -211,7 +219,7 @@ def _same_generated_identity(old_report: Path, new_report: Path, source_root: Pa
     )
 
 
-def _record_wrapper(store: RunStore, run_id: str, result: WrapperHandoff) -> None:
+def _record_wrapper(store: RunStore, run_id: str, result: WrapperHandoff) -> Path | None:
     for step in result.steps:
         store.record_stage(
             run_id, "wrapper_step", step.status,
@@ -219,11 +227,14 @@ def _record_wrapper(store: RunStore, run_id: str, result: WrapperHandoff) -> Non
             details={"operation": step.operation, "argv": list(step.argv),
                      "return_code": step.return_code, "record_id": step.record_id},
         )
+    retained_candidate = None
     if result.candidate_artifact:
-        store.record_artifact(run_id, "wrapper", result.candidate_artifact)
+        artifact_id = store.record_artifact(run_id, "wrapper", result.candidate_artifact)
+        retained_candidate = store.runs / run_id / "artifacts" / artifact_id / "data"
     status = ("passed" if result.status == "qualified" else
               "blocked" if result.status in {"unsupported", "behavior_only"} else "failed")
     store.record_stage(run_id, "wrapper", status, details=result.as_dict())
+    return retained_candidate
 
 
 def onboard(
@@ -444,7 +455,10 @@ def onboard(
                 extra_python_paths=(contracts.root,),
                 **({"discover_report_path": report} if generated else {}),
             )
-            _record_wrapper(store, run_id, wrapper_result)
+            retained_candidate = _record_wrapper(store, run_id, wrapper_result)
+            if retained_candidate is not None:
+                wrapper_result = replace(wrapper_result,
+                                         candidate_artifact=str(retained_candidate))
             if wrapper_result.status == "qualified":
                 store.record_stage(run_id, "inspector", "deferred", details={
                     "reason": "Inspector is outside the selected integration scope",
@@ -453,8 +467,17 @@ def onboard(
                 isa_profile = select_test_isa_profile(
                     state, revision.url, revision.sha, config_sha, revision.checkout,
                 )
+                profile_from_host = isa_profile is not None
+                if isa_profile is None:
+                    isa_profile = select_pico_rv32i_pilot(
+                        repository_url=revision.url, source_revision=revision.sha,
+                        config_sha256=config_sha, source_root=revision.checkout,
+                        handoff=wrapper_result,
+                    )
                 if isa_profile is not None:
-                    store.record_artifact(run_id, "tests", state / "admin" / "test-isa-profiles.json")
+                    profile_catalog = state / "admin" / "test-isa-profiles.json"
+                    if profile_from_host:
+                        store.record_artifact(run_id, "tests", profile_catalog)
                     store.record_artifact(run_id, "tests", revision.checkout / isa_profile.evidence_path)
                 selection = select_tests(
                     component_root=Path(repository_root) / "components" / "tests",
@@ -471,6 +494,13 @@ def onboard(
                                     and vex_basic_applicability(
                                         wrapper_profile=wrapper_result.profile,
                                         case_id=case.case_id)), None)
+                pico_case = next((case for case in selection.cases
+                                  if revision.url == "https://github.com/yosyshq/picorv32.git"
+                                  and revision.sha == PICO_CORE_REVISION
+                                  and wrapper_result.candidate_sha256 == PICO_WRAPPER_CANDIDATE_SHA256
+                                  and isa_profile is not None
+                                  and isa_profile.provenance == "source_backed_assumption"
+                                  and case.case_id == PICO_TEST_CASE_ID), None)
                 direct_files = None
                 direct_pins = None
                 if direct_case is not None:
@@ -521,6 +551,37 @@ def onboard(
                     )
                     store.record_artifact(run_id, "target_facts", harness_root / "tb.sv")
                     store.record_artifact(run_id, "target_facts", harness_root / "profile.json")
+                elif pico_case is not None:
+                    tests_root = Path(repository_root) / "components" / "tests"
+                    harness_root = state / "work" / run_id / "tests" / "pico-basic-harness"
+                    materialize_pico_basic_harness(
+                        output_root=harness_root, handoff=wrapper_result,
+                        case=pico_case, tests_root=tests_root,
+                    )
+                    core_path = revision.checkout / "picorv32.v"
+                    claims = pico_basic_fact_claims(
+                        harness_root=harness_root,
+                        core_sha256=hashlib.sha256(core_path.read_bytes()).hexdigest(),
+                        communication_serial_sha256=_checked_component_digest(
+                            communication_root, "core/serial.py"),
+                    )
+                    target_facts = build_target_fact_receipt(
+                        wrapper_handoff=wrapper_result,
+                        controller_root=controller_root,
+                        communication_root=communication_root,
+                        claims=claims,
+                        expected_controller_revision=selected_pins["controller"],
+                        expected_communication_revision=selected_pins["communication"],
+                        source_root=revision.checkout, source_paths=("picorv32.v",),
+                        discover_report_path=report,
+                        discover_report_sha256=hashlib.sha256(report.read_bytes()).hexdigest(),
+                        evidence_root=harness_root,
+                        evidence_paths=("tb.sv", "processor_ci_defines.vh", "program.hex",
+                                        "wrapper.sv", "target_profile.json"),
+                    )
+                    for name in ("tb.sv", "processor_ci_defines.vh", "program.hex",
+                                 "wrapper.sv", "target_profile.json"):
+                        store.record_artifact(run_id, "target_facts", harness_root / name)
                 else:
                     target_facts = build_target_fact_receipt(
                         wrapper_handoff=wrapper_result,
@@ -541,9 +602,17 @@ def onboard(
                     component_root=Path(repository_root) / "components" / "tests",
                     target_facts=target_facts,
                 )
+                selected_assets = state / "work" / run_id / "tests" / "selected-assets.tar"
+                selected_assets_sha256 = archive_selected_assets(
+                    preflight=preflight,
+                    component_root=Path(repository_root) / "components" / "tests",
+                    output_path=selected_assets,
+                )
+                selected_assets_id = store.record_artifact(run_id, "tests", selected_assets)
                 case_outcomes = []
                 for selected_case in preflight.cases:
                     outcome = selected_case.as_dict()
+                    case_root = None
                     if selected_case.status == "runnable":
                         if (direct_case is not None
                                 and selected_case.case_id == direct_case.case_id
@@ -577,9 +646,60 @@ def onboard(
                             except ValueError as exc:
                                 outcome["status"] = "blocked"
                                 outcome["reasons"] = [f"target:{exc}"]
+                        elif pico_case is not None and selected_case.case_id == pico_case.case_id:
+                            case_root = state / "work" / run_id / "tests" / "pico-basic-run"
+                            try:
+                                executed = run_pico_controller_basic(
+                                    handoff=wrapper_result, case=pico_case,
+                                    source_root=revision.checkout,
+                                    controller_root=controller_root,
+                                    communication_root=communication_root,
+                                    tests_root=Path(repository_root) / "components" / "tests",
+                                    output_root=case_root,
+                                )
+                                outcome["status"] = executed.status
+                                outcome["execution"] = executed.as_dict()
+                                (case_root / "result.json").write_text(
+                                    json.dumps(executed.as_dict(), indent=2, sort_keys=True) + "\n")
+                                for name in ("result.json", "tb.sv", "program.hex",
+                                             "processor_ci_defines.vh", "wrapper.sv",
+                                             "target_profile.json", "compile.stdout.log",
+                                             "compile.stderr.log", "compile.time",
+                                             "run.stdout.log", "run.stderr.log", "run.time"):
+                                    path = case_root / name
+                                    if path.is_file():
+                                        store.record_artifact(run_id, "tests_case", path)
+                                store.record_stage(
+                                    run_id, "tests_case", outcome["status"],
+                                    (case_root / "run.stdout.log").read_bytes()
+                                    if (case_root / "run.stdout.log").is_file() else b"",
+                                    (case_root / "run.stderr.log").read_bytes()
+                                    if (case_root / "run.stderr.log").is_file() else b"",
+                                    details=outcome,
+                                )
+                            except ValueError as exc:
+                                outcome["status"] = "blocked"
+                                outcome["reasons"] = [f"target:{exc}"]
                         else:
                             outcome["status"] = "blocked"
                             outcome["reasons"] = ["target:no_selected_executor"]
+                    if outcome["status"] == "blocked" and outcome["reasons"]:
+                        outcome["first_diagnostic"] = outcome["reasons"][0]
+                    elif outcome["status"] == "failed":
+                        diagnostic = None
+                        if case_root is not None:
+                            for name in ("compile.stderr.log", "run.stderr.log",
+                                         "run.stdout.log", "compile.stdout.log"):
+                                path = case_root / name
+                                if not path.is_file():
+                                    continue
+                                diagnostic = next((line[:1024] for line in
+                                                   path.read_text(errors="replace").splitlines()
+                                                   if re.search(r"error|fatal|fail|timeout", line,
+                                                                re.IGNORECASE)), None)
+                                if diagnostic is not None:
+                                    break
+                        outcome["first_diagnostic"] = diagnostic or "RTL target failed; see retained logs"
                     case_outcomes.append(outcome)
                 case_statuses = [item["status"] for item in case_outcomes]
                 tests_status = ("failed" if "failed" in case_statuses else
@@ -590,6 +710,8 @@ def onboard(
                                    selection.as_dict() | {
                                        "isa_profile": isa_profile.as_dict() if isa_profile else None,
                                        "target_facts_sha256": target_facts.digest,
+                                       "selected_assets_sha256": selected_assets_sha256,
+                                       "selected_assets_artifact_id": selected_assets_id,
                                        "preflight": preflight.as_dict(),
                                        "case_outcomes": case_outcomes,
                                    })
@@ -688,7 +810,10 @@ def onboard(
                     "unavailable_host_targets": list(host_targets.unavailable),
                     "targets": perf_rows, "missing_stages": list(missing_stages),
                 })
-                reason = (f"Tests: {tests_status}, {selection.reason}; Perf: "
+                reason = (f"Tests: {tests_status}, "
+                          f"{case_statuses.count('passed')} passed, "
+                          f"{case_statuses.count('blocked')} blocked, "
+                          f"{case_statuses.count('failed')} failed; Perf: "
                           f"{len(perf_rows)} selected targets, "
                           f"status {perf_status}, "
                           f"missing {', '.join(missing_stages) or 'no required stage'}")

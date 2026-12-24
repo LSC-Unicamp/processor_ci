@@ -13,6 +13,8 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import tarfile
+import io
 from typing import Any, Mapping
 
 from processorci.adapters.tests import TestSelection
@@ -54,7 +56,8 @@ def _verified(facts: Mapping[str, Any], name: str, reasons: list[str]) -> Any:
                                   isinstance(x, list) and bool(x) and all(
                                       isinstance(item, str) and item for item in x) or
                                   isinstance(x, Mapping) and x.get("type") == "flat_word_image"
-                                  and isinstance(x.get("relocations"), list),
+                                  and (isinstance(x.get("relocations"), list)
+                                       or isinstance(x.get("cases"), list)),
         "clocks": lambda x: isinstance(x, Mapping) and bool(x),
         "cycle_limit": lambda x: type(x) is int and x > 0,
         "wall_timeout": lambda x: type(x) in (int, float) and x > 0,
@@ -134,6 +137,35 @@ class TestPreflight:
         return asdict(self)
 
 
+def archive_selected_assets(*, preflight: TestPreflight, component_root: Path,
+                            output_path: Path) -> str:
+    """Retain the exact bytes preflight considered, including blocked cases.
+
+    The archive uses stable paths and metadata so its digest identifies a
+    selected Tests input set. Every entry is rehashed before it is written.
+    """
+    root = Path(component_root).resolve(strict=True)
+    if _current_revision(root) != preflight.component_revision:
+        raise ValueError("Tests checkout differs from preflight revision")
+    selected: dict[str, str] = {}
+    for case in preflight.cases:
+        for name, digest in case.asset_sha256.items():
+            previous = selected.setdefault(name, digest)
+            if previous != digest:
+                raise ValueError(f"Tests asset has conflicting pins: {name}")
+    payloads = {name: _asset(root, name, selected[name]) for name in sorted(selected)}
+    output = Path(output_path)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("xb") as stream, tarfile.open(fileobj=stream, mode="w") as archive:
+        for name, data in payloads.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            info.mode = 0o644
+            info.mtime = 0
+            archive.addfile(info, io.BytesIO(data))
+    return hashlib.sha256(output.read_bytes()).hexdigest()
+
+
 def preflight_tests(
     *, selection: TestSelection, component_root: Path, target_facts: Any,
 ) -> TestPreflight:
@@ -186,6 +218,11 @@ def preflight_tests(
                        and row.get("load_base") == reset_pc]
             if len(matches) == 1:
                 relocation = matches[0]
+            direct_cases = [row for row in image_loading.get("cases", ())
+                            if isinstance(row, Mapping) and row.get("case_id") == case.case_id
+                            and row.get("memory_sha256") == case.memory_sha256]
+        else:
+            direct_cases = []
         if reset_pc is not None and reset_pc != 0 and relocation is None:
             reasons.append("reset_pc:basic_image_starts_at_zero")
         if memory_map is not None:
@@ -195,16 +232,20 @@ def preflight_tests(
             if reset_pc is not None and not _contains(memory_map, reset_pc, reset_pc + image_bytes):
                 reasons.append("memory_map:basic_image_unmapped")
         if image_loading is not None and not (_supports(image_loading, "flat_word_image")
-                                              or relocation is not None):
+                                              or relocation is not None
+                                              or len(direct_cases) == 1):
             reasons.append("image_loading:basic_flat_word_required")
-        if observer is not None and (not isinstance(observer, Mapping)
-                                     or observer.get("type") != "wishbone_write"
-                                     or observer.get("address") != case.breakpoint):
+        observer_matches = (isinstance(observer, Mapping)
+                            and observer.get("address") == case.breakpoint
+                            and observer.get("type") in {"wishbone_write", "controller_until_end",
+                                                         "controller_until_end_uart"})
+        if observer is not None and not observer_matches:
             reasons.append("completion_observer:basic_write_unavailable")
         if len(reference_words) != 1:
             reasons.append("reference:multiword_readback_unavailable")
-        elif (observer is not None and "reference:empty_or_malformed" not in reasons
-              and observer.get("expected_value") != int(reference_words[0], 16)):
+        elif (observer_matches and "reference:empty_or_malformed" not in reasons
+              and observer.get("expected_value", observer.get("reference"))
+                  != int(reference_words[0], 16)):
             reasons.append("completion_observer:reference_mismatch")
         result.append(CasePreflight(
             "directed_basic", case.case_id, "blocked" if reasons else "runnable",

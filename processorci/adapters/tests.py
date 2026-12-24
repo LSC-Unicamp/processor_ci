@@ -306,9 +306,9 @@ def select_tests(
         if len(seen_ids) != 49:
             raise ValueError("Tests finite package catalog has duplicate entries")
     missing_packages = () if catalog_entries is not None else MISSING_PACKAGES
-    reason = ("committed directed and finite ACT4/riscv-dv packages inventoried; execution target remains unavailable"
+    reason = ("committed directed and finite ACT4/riscv-dv packages inventoried"
               if catalog_entries is not None else
-              "committed directed and saved riscv-dv packages inventoried; ACT4 and full riscv-dv catalogs and execution target remain unavailable")
+              "committed directed and saved riscv-dv packages inventoried; ACT4 and full riscv-dv catalogs remain unavailable")
     return TestSelection(
         "partial" if cases or published or source_cases else "blocked",
         reason if cases or published or source_cases else "no ISA-matching committed package in pinned Tests catalog",

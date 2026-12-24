@@ -2,11 +2,12 @@
 
 import hashlib
 import json
+import tarfile
 
 import pytest
 
 from processorci.adapters.tests import DirectedCase, PublishedPackage, TestSelection as Selection
-from processorci.test_execution import preflight_tests
+from processorci.test_execution import archive_selected_assets, preflight_tests
 
 
 @pytest.fixture(autouse=True)
@@ -86,6 +87,22 @@ def test_package_drift_does_not_reuse_preflight(tmp_path):
         preflight_tests(selection=selected, component_root=tmp_path, target_facts=_target())
 
 
+def test_selected_package_bytes_are_retained_even_when_blocked(tmp_path):
+    selected = _selected(tmp_path)
+    target = _target()
+    target["facts"]["reset_pc"]["value"] = 0
+    checked = preflight_tests(selection=selected, component_root=tmp_path,
+                              target_facts=target)
+    assert checked.cases[0].status == "blocked"
+    archive = tmp_path / "retained" / "selected-assets.tar"
+    digest = archive_selected_assets(preflight=checked, component_root=tmp_path,
+                                     output_path=archive)
+    assert digest == hashlib.sha256(archive.read_bytes()).hexdigest()
+    with tarfile.open(archive) as retained:
+        assert retained.getnames() == ["package.json"]
+        assert retained.extractfile("package.json").read() == (tmp_path / "package.json").read_bytes()
+
+
 def test_basic_relocation_is_exact_case_and_write_observer_only(tmp_path):
     assets = {"image.hex": b"00500593\n02b02e23\n",
               "reference.hex": b"00000005\n", "source.s": b"addi a1,zero,5\n"}
@@ -126,3 +143,14 @@ def test_basic_relocation_is_exact_case_and_write_observer_only(tmp_path):
     reasons = preflight_tests(selection=selected, component_root=tmp_path,
                               target_facts=target).cases[0].reasons
     assert "reset_pc:basic_image_starts_at_zero" in reasons
+
+    target["facts"]["reset_pc"]["value"] = 0
+    target["facts"]["image_loading"]["value"] = {
+        "type": "flat_word_image",
+        "cases": [{"case_id": case.case_id, "memory_sha256": case.memory_sha256}],
+    }
+    target["facts"]["completion_observer"]["value"] = {
+        "type": "controller_until_end", "address": 60, "reference": 5,
+    }
+    assert preflight_tests(selection=selected, component_root=tmp_path,
+                           target_facts=target).cases[0].status == "runnable"

@@ -33,6 +33,14 @@ The selected `picorv32_wb` source and generated instance both select
 `ENABLE_DIV=0`, and reset PC zero. Thus `rv32i` is a finite, source-backed test
 selection assumption. It does not assert that the whole ISA was proved.
 
+Wrapper revision `f25f4c46b315caba33afc8d761f1b509ed696d22` subsequently
+qualified the exact Discover-published config SHA-256
+`557596f21da4f1fb7488a59e0564b138457ed2e415ade09cead8bcee7b8920ae`
+with the same source, top, options and generated candidate. The original
+Wrapper revision and config above remain the pins for the initial isolated
+target run. The [public URL checkpoint](i1-url-target-checkpoint.md) records
+the later end-to-end run and its separate receipt.
+
 ## Executable result
 
 I ran the actual ProcessorCI Wrapper workflow against the exact source and

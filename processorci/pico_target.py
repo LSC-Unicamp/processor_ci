@@ -28,7 +28,10 @@ from processorci.test_profiles import TestISAProfile
 CORE_REVISION = "ef203c2b0a3fb793280f5114941416c425c5b461"
 CORE_SHA256 = "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
 WRAPPER_CANDIDATE_SHA256 = "ca6e1c13c2d981184f3708aaa09d7ccac533aec52c53c8b2621a212da86942b7"
-WRAPPER_REVISION = "418d772d13147cdb8ac28eb300db12a8a8dfcbeb"
+WRAPPER_REVISIONS = frozenset({
+    "418d772d13147cdb8ac28eb300db12a8a8dfcbeb",
+    "f25f4c46b315caba33afc8d761f1b509ed696d22",
+})
 CONTROLLER_REVISION = "e9a53aa55e4d00678d40b27f58345426510bf967"
 COMMUNICATION_REVISION = "ba3f163a9d1c30888f2fa508c44b3cf3b6b234fd"
 TESTS_REVISION = "e03aa577e36dfb1b441f32a608553561eeff8e84"
@@ -219,7 +222,7 @@ def select_pico_rv32i_pilot(
     if (handoff.status != "qualified" or handoff.qualification != "fully_qualified"
             or handoff.source_revision != CORE_REVISION
             or handoff.config_sha256 != config_sha256
-            or handoff.component_revision != WRAPPER_REVISION
+            or handoff.component_revision not in WRAPPER_REVISIONS
             or handoff.candidate_sha256 != WRAPPER_CANDIDATE_SHA256
             or not handoff.candidate_artifact):
         raise ValueError("Pico pilot requires the exact fully qualified Wrapper")
@@ -405,7 +408,7 @@ def materialize_pico_basic_harness(
     """Materialize a finite source-pinned serial harness before preflight."""
     if (handoff.status != "qualified" or handoff.qualification != "fully_qualified"
             or handoff.source_revision != CORE_REVISION
-            or handoff.component_revision != WRAPPER_REVISION
+            or handoff.component_revision not in WRAPPER_REVISIONS
             or handoff.candidate_sha256 != WRAPPER_CANDIDATE_SHA256
             or not handoff.candidate_artifact
             or not re.fullmatch(r"[0-9a-f]{64}", handoff.config_sha256)):
@@ -524,7 +527,7 @@ def run_pico_controller_basic(
         raise ValueError("selected Pico target source or component revision differs")
     if (handoff.status != "qualified" or handoff.qualification != "fully_qualified"
             or handoff.source_revision != CORE_REVISION
-            or handoff.component_revision != WRAPPER_REVISION
+            or handoff.component_revision not in WRAPPER_REVISIONS
             or handoff.candidate_sha256 != WRAPPER_CANDIDATE_SHA256
             or not handoff.candidate_artifact
             or not re.fullmatch(r"[0-9a-f]{64}", handoff.config_sha256)):
