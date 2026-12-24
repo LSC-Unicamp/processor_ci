@@ -39,7 +39,25 @@ board execution requires a detected board and its checked binding.
 The versioned [configuration](configs/README.md) and
 [wrapper](wrappers/README.md) catalogs preserve RV-Bench v1.0 correction 5's
 202 selected cases. They are reference inputs with explicit validation
-labels; URL runs continue to generate and qualify their own artifacts.
+labels; URL runs continue to generate and qualify their own artifacts. Named
+catalog intake has its own commands:
+
+```bash
+python -m processorci.cli configs list --core https://github.com/YosysHQ/picorv32
+python -m processorci.cli configs show rvbench-v1.0-correction5-8653260:picorv32
+python -m processorci.cli --state-root STATE catalog-run --config picorv32 --plan
+python -m processorci.cli --state-root STATE catalog-run --core https://github.com/SpinalHDL/VexRiscv --all-profiles --mode parallel --max-jobs 2
+python -m processorci.cli --state-root STATE catalog-run --all --plan
+python -m processorci.cli --state-root STATE catalog-status PLAN_OR_BATCH_ID
+```
+
+`run-configs` is an alias for `catalog-run`. Each selected config gets a
+separate pinned job, source preflight, and workflow receipt. Flat catalog
+inputs advance to Wrapper only when a fresh Discover neutral config matches
+their checked compile inputs. Historical wrapper validation labels do not
+qualify a current run. Parallel jobs use isolated workspaces and the same
+resource-aware scheduler as `run-queue`; the host may run fewer jobs than
+`--max-jobs` when memory or scratch is low.
 
 For an interactive workflow, start
 `python -m processorci.mcp_server --state-root STATE`. It exposes the same

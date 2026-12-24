@@ -6,10 +6,14 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
 from processorci.coordination import CoordinationService
+from processorci.catalog import Catalog, DEFAULT_CATALOG
+from processorci.catalog_runs import (build_catalog_plan, execute_catalog_entry,
+                                      summarize_catalog_sweep)
 from processorci.target_proposals import TargetProposals
 from processorci.registry import CoreRegistry
 from processorci.queued_workflow import (recover_interrupted_queue,
@@ -18,8 +22,9 @@ from processorci.reconcile import (read_queue, reconcile_all_tracked,
                                    reconcile_tracked_core, retry_queued_item)
 from processorci.repository import RepositoryError
 from processorci.results import RunStore
-from processorci.scheduler import run_plan
+from processorci.scheduler import Plan, run_plan
 from processorci.scheduler.storage import file_lock
+from processorci.scheduler.storage import atomic_json, read_json
 from processorci.sweep import build_queued_plan
 from processorci.workflow import component_pins, onboard
 
@@ -57,6 +62,35 @@ def parser() -> argparse.ArgumentParser:
                      help="request a specific processor top; otherwise use Discover's selection")
     add.add_argument("--max-candidates", type=_positive, default=3)
     add.add_argument("--discover-timeout", type=_positive, default=900)
+    configs = commands.add_parser("configs", help="inspect exact versioned configuration names")
+    config_commands = configs.add_subparsers(dest="config_command", required=True)
+    config_list = config_commands.add_parser("list", help="list catalog configurations")
+    config_list.add_argument("--catalog", default=DEFAULT_CATALOG)
+    config_list.add_argument("--core", help="canonical repository URL or core key")
+    config_show = config_commands.add_parser("show", help="show one CATALOG:KEY config")
+    config_show.add_argument("ref")
+    catalog_run = commands.add_parser(
+        "catalog-run", aliases=["run-configs"],
+        help="plan or run named catalog intake jobs with bounded parallel execution")
+    selected = catalog_run.add_mutually_exclusive_group(required=True)
+    selected.add_argument("--config-ref", help="exact CATALOG:KEY selection")
+    selected.add_argument("--config", help="exact key in --catalog")
+    selected.add_argument("--core", help="canonical repository URL or core key")
+    selected.add_argument("--all", action="store_true", help="all keys in --catalog")
+    selected.add_argument("--plan-id", help="run a previously saved immutable catalog plan")
+    catalog_run.add_argument("--catalog", default=DEFAULT_CATALOG)
+    catalog_run.add_argument("--all-profiles", action="store_true")
+    catalog_run.add_argument("--plan", action="store_true", help="show the immutable job plan")
+    catalog_run.add_argument("--mode", choices=("serial", "parallel"), default="parallel")
+    catalog_run.add_argument("--max-jobs", type=_positive, default=2)
+    catalog_run.add_argument("--memory-budget-gib", type=_positive, default=48)
+    catalog_run.add_argument("--scratch-budget-gib", type=_positive, default=24)
+    catalog_status = commands.add_parser("catalog-status", help="read one catalog batch summary")
+    catalog_status.add_argument("batch_id", help="saved plan ID or completed sweep ID")
+    catalog_execute = commands.add_parser("catalog-execute", help=argparse.SUPPRESS)
+    catalog_execute.add_argument("ref")
+    catalog_execute.add_argument("--config-sha256", required=True)
+    catalog_execute.add_argument("--source-revision", required=True)
     status = commands.add_parser("status", help="read a saved run receipt")
     status.add_argument("run_id")
     compare = commands.add_parser("compare", help="compare two retained run receipts")
@@ -154,6 +188,125 @@ def main(argv: list[str] | None = None) -> int:
             )
             output = receipt
             code = 0 if receipt["status"] == "passed" else 2
+        elif args.command == "configs":
+            root = Path(__file__).resolve().parents[1]
+            if args.config_command == "show":
+                catalog_id, separator, key = args.ref.partition(":")
+                if not separator or not key:
+                    raise ValueError("config ref must be CATALOG:KEY")
+                entry = Catalog(root, catalog_id).get(key)
+                output = {"status": "selected", "config": entry.as_dict()}
+            else:
+                catalog = Catalog(root, args.catalog)
+                entries = (catalog.select(core=args.core, all_profiles=True)
+                           if args.core else catalog.entries)
+                output = {"status": "selected", "catalog": catalog.catalog_id,
+                          "catalog_sha256": catalog.manifest_sha256,
+                          "count": len(entries),
+                          "configs": [entry.as_dict() for entry in entries]}
+            code = 0
+        elif args.command in {"catalog-run", "run-configs"}:
+            root = Path(__file__).resolve().parents[1]
+            revision = _processorci_revision()
+            pins = component_pins(root)
+            if args.plan_id:
+                if args.plan or args.all_profiles:
+                    raise ValueError("saved plan cannot be combined with --plan or --all-profiles")
+                if not re.fullmatch(r"[0-9a-f]{64}", args.plan_id):
+                    raise ValueError("invalid catalog plan ID")
+                plan = Plan.from_dict(read_json(
+                    state / "catalog-plans" / f"{args.plan_id}.json"))
+                if plan.plan_id != args.plan_id:
+                    raise ValueError("saved catalog plan ID differs from filename")
+                catalog_cache = {}
+                pinned_entries = []
+                for job in plan.jobs:
+                    if job.stage != "catalog_intake" or len(job.argv) < 7:
+                        raise ValueError("saved plan is not a catalog intake plan")
+                    ref = job.argv[6]
+                    catalog_id, separator, key = ref.partition(":")
+                    if not separator:
+                        raise ValueError("saved catalog plan has an invalid ref")
+                    if catalog_id not in catalog_cache:
+                        catalog_cache[catalog_id] = Catalog(root, catalog_id)
+                    pinned_entries.append(catalog_cache[catalog_id].get(key))
+                expected = build_catalog_plan(
+                    pinned_entries, state_root=state, component_pins=pins,
+                    processorci_revision=revision)
+                if expected.as_dict() != plan.as_dict():
+                    raise ValueError("saved catalog plan differs from selected runtime")
+                catalog_id = "saved-selection"
+                catalog_sha = None
+            else:
+                catalog_id = args.catalog
+                key = args.config
+                if args.config_ref:
+                    catalog_id, separator, key = args.config_ref.partition(":")
+                    if (not separator or not key or
+                            args.catalog != DEFAULT_CATALOG and args.catalog != catalog_id):
+                        raise ValueError("config ref must be CATALOG:KEY and match --catalog")
+                catalog = Catalog(root, catalog_id)
+                entries = catalog.select(config_key=key, core=args.core,
+                                         all_configs=args.all, all_profiles=args.all_profiles)
+                plan = build_catalog_plan(
+                    entries, state_root=state, component_pins=pins,
+                    processorci_revision=revision)
+                catalog_sha = catalog.manifest_sha256
+            plan_path = state / "catalog-plans" / f"{plan.plan_id}.json"
+            if plan_path.exists():
+                if Plan.from_dict(read_json(plan_path)).as_dict() != plan.as_dict():
+                    raise ValueError("stored catalog plan differs from selected inputs")
+            else:
+                atomic_json(plan_path, plan.as_dict())
+            if args.plan:
+                output = {"status": "planned", "catalog": catalog_id,
+                          "catalog_sha256": catalog_sha,
+                          "config_count": len(plan.jobs), "plan": plan.as_dict(),
+                          "plan_path": str(plan_path)}
+                code = 0
+            else:
+                scheduler_root = state / "catalog-scheduler"
+                sweep = run_plan(
+                    plan, scheduler_root, mode=args.mode, max_jobs=args.max_jobs,
+                    memory_budget_bytes=args.memory_budget_gib * 1024 ** 3,
+                    scratch_budget_bytes=args.scratch_budget_gib * 1024 ** 3)
+                output = summarize_catalog_sweep(sweep, plan, scheduler_root)
+                target = state / "catalog-batches" / f"{sweep.sweep_id}.json"
+                atomic_json(target, output)
+                output["summary_path"] = str(target)
+                code = 0 if output["status"] == "passed" else 2
+        elif args.command == "catalog-status":
+            if re.fullmatch(r"[0-9a-f]{32}", args.batch_id):
+                output = read_json(state / "catalog-batches" / f"{args.batch_id}.json")
+            elif re.fullmatch(r"[0-9a-f]{64}", args.batch_id):
+                Plan.from_dict(read_json(
+                    state / "catalog-plans" / f"{args.batch_id}.json"))
+                sweeps_root = state / "catalog-scheduler" / "sweeps"
+                matches = [read_json(path) for path in sweeps_root.glob("*.json")]
+                matches = [row for row in matches if row.get("plan_id") == args.batch_id]
+                if not matches:
+                    output = {"status": "planned", "plan_id": args.batch_id}
+                else:
+                    current = max(matches, key=lambda row: row["started_at_ns"])
+                    completed = state / "catalog-batches" / f"{current['sweep_id']}.json"
+                    output = read_json(completed) if completed.exists() else current
+            else:
+                raise ValueError("invalid catalog batch or plan ID")
+            code = 0
+        elif args.command == "catalog-execute":
+            if not os.environ.get("PROCESSORCI_JOB_ID"):
+                raise ValueError("catalog-execute requires a scheduler job")
+            _processorci_revision()
+            output = execute_catalog_entry(
+                repository_root=Path(__file__).resolve().parents[1],
+                state_root=state, ref=args.ref,
+                expected_config_sha256=args.config_sha256,
+                expected_source_revision=args.source_revision,
+                component_pins=component_pins(Path(__file__).resolve().parents[1]),
+            )
+            # Exit zero means a durable job receipt was written; the batch
+            # summary uses the nested status for qualification.
+            code = 0
         elif args.command == "status":
             output = RunStore(state).get_run(args.run_id)
             code = 0

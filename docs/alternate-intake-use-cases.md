@@ -1,7 +1,30 @@
 # Additional ProcessorCI entry paths — design review
 
-Date: 2026-12-24. This is a proposal for extending the current URL workflow;
-it does not amend the frozen I0–I5 checks or claim these paths are implemented.
+Date: 2026-12-24. The named catalog selection and parallel batch slice below
+is implemented. The other intake paths remain proposals. This does not amend
+the frozen I0–I5 checks.
+
+## Implemented catalog slice
+
+`configs list`, `configs show`, and `catalog-run` (`run-configs`) select exact
+keys from the sealed RV-Bench catalog. `catalog-run --config KEY`, `--core URL`
+and `--all` produce an immutable plan with one isolated job per config;
+`--all-profiles` explicitly selects every config for one core. `--plan` saves
+the plan without executing it; `--plan-id ID` executes that same selection.
+`--mode serial|parallel`, `--max-jobs`, and memory/scratch budgets use the
+existing resource-aware scheduler. `catalog-status ID` reads the saved plan
+or aggregate sweep. Existing `add`, `reconcile`, and `run-queue` commands are
+unchanged.
+
+Each job checks the catalog bytes, source lock, source paths and current
+source assets. A source-backed job runs fresh Discover validation under the
+locked revision and named top. Its neutral config must agree with the flat
+catalog's selected files, include order, frontend flags and compile dialect
+before Wrapper, Tests or Perf can run. Unmapped flat fields, required patches,
+unsupported repository origins and mismatches stay blocked or unsupported in
+per-config receipts. The imported wrapper validation label is retained as
+provenance only. This slice does not admit a supplied wrapper, new config
+version for a moving core, or arbitrary flat-to-neutral conversion.
 
 ## Current boundary
 

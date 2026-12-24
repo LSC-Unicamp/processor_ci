@@ -11,6 +11,11 @@
   [limitations](../components/wrapper/docs/limitations.md) cover protocol and
   generated-route boundaries.
 - The RV-Bench v1.0 correction 5 catalog is a static historical reference.
+  Named catalog batches check locked source inputs and attempt a fresh
+  Discover-to-Wrapper workflow only after strict flat/neutral compile-input
+  alignment. Profiles with unimported patches, unsupported origins, or
+  unprojected flat fields remain visibly unsupported or blocked. A historical
+  wrapper validation label never qualifies a current run.
   Of its 202 wrappers, 134 have a positive RV-Bench validation record, four
   have a negative record, and 64 have no record. None receives a ProcessorCI
   `fully_qualified` handoff solely from that archive; its configs may also
