@@ -10,11 +10,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import subprocess
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 from processorci.adapters.wrapper import WrapperHandoff
 
@@ -71,6 +72,8 @@ class TargetFactReceipt:
     facts: dict[str, dict[str, Any]]
     conflicts: tuple[str, ...]
     unresolved: tuple[str, ...]
+    identity_payload: dict[str, Any]
+    identity_digest: str
     digest: str
 
     def as_dict(self) -> dict[str, Any]:
@@ -191,6 +194,146 @@ def _json_value(value: Any) -> str:
         return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
     except (TypeError, ValueError) as exc:
         raise ValueError("target fact value is not finite JSON") from exc
+
+
+def _target_identity_content(content: dict[str, Any], *, candidate_path: Path,
+                             evidence_root: Path | None,
+                             retained_artifacts: Mapping[str, bytes] | None = None,
+                             ) -> dict[str, Any]:
+    """Project the checked receipt onto a comparable execution contract.
+
+    Core source revision and bytes are deliberately outside this projection:
+    comparing two core commits is the purpose of this identity. Their exact
+    pins remain in the full receipt and in the run's source SHA. Generated
+    Wrapper bytes remain inside the projection because changed binding is a
+    different execution target.
+    """
+    def stable_path(component: str, path: str) -> str:
+        if component == "wrapper_candidate":
+            if path != str(candidate_path):
+                raise ValueError("target identity has a different Wrapper candidate")
+            return "generated_wrapper"
+        if component == "execution_artifact":
+            if evidence_root is None:
+                raise ValueError("target identity has no execution artifact root")
+            try:
+                relative = Path(path).relative_to(evidence_root)
+            except ValueError as exc:
+                raise ValueError("target identity artifact escapes its run root") from exc
+            if not relative.parts or ".." in relative.parts:
+                raise ValueError("target identity artifact has no stable role")
+            return relative.as_posix()
+        return path
+
+    def stable_sha(component: str, path: str, sha: str) -> str | None:
+        if component == "core_source":
+            return None
+        if component != "execution_artifact":
+            return sha
+        role = stable_path(component, path)
+        if role not in {"profile.json", "target_profile.json"}:
+            return sha
+        # The two finite target profiles embed core provenance. Retain every
+        # other field, including image, config, Wrapper and limit settings.
+        profile_path = Path(path)
+        if retained_artifacts is not None and role in retained_artifacts:
+            profile_bytes = retained_artifacts[role]
+        else:
+            try:
+                profile_bytes = profile_path.read_bytes()
+            except OSError as exc:
+                raise ValueError("target identity profile bytes are unavailable") from exc
+        if hashlib.sha256(profile_bytes).hexdigest() != sha:
+            raise ValueError("target identity profile bytes changed")
+        try:
+            profile = json.loads(profile_bytes)
+        except ValueError as exc:
+            raise ValueError("target identity profile is not JSON") from exc
+        if not isinstance(profile, dict):
+            raise ValueError("target identity profile is not an object")
+        profile.pop("source_revision", None)
+        profile.pop("source_sha256", None)
+        return hashlib.sha256(_json_value(profile).encode("utf-8")).hexdigest()
+
+    pins = {
+        component: ({"paths": sorted(paths)} if component == "core_source" else
+                    {stable_path(component, path): stable_sha(component, path, sha)
+                     for path, sha in sorted(paths.items())})
+        for component, paths in sorted(content["source_pins"].items())
+    }
+    facts = {}
+    for name, fact in sorted(content["facts"].items()):
+        evidence = [
+            {**ref, "path": stable_path(ref["component"], ref["path"]),
+             "sha256": stable_sha(ref["component"], ref["path"], ref["sha256"])}
+            for ref in fact["evidence"]
+        ]
+        evidence.sort(key=lambda ref: (ref["component"], ref["path"],
+                                       ref["sha256"] or "", ref["locator"]))
+        facts[name] = {**fact, "evidence": evidence}
+    return {
+        "schema_version": content["schema_version"],
+        "status": content["status"],
+        "config_sha256": content["config_sha256"],
+        "wrapper_revision": content["wrapper_revision"],
+        "wrapper_candidate_sha256": content["wrapper_candidate_sha256"],
+        "controller_revision": content["controller_revision"],
+        "communication_revision": content["communication_revision"],
+        "source_pins": pins,
+        "facts": facts,
+        "conflicts": content["conflicts"],
+        "unresolved": content["unresolved"],
+    }
+
+
+def target_identity_digest(receipt: TargetFactReceipt | Mapping[str, Any], *,
+                           evidence_root: Path | None = None,
+                           retained_artifacts: Mapping[str, bytes] | None = None) -> str:
+    """Replay comparable identity from a full checked receipt without RTL work.
+
+    The optional root disambiguates nested artifact roles. Existing finite
+    receipts place all selected artifacts beside each other, so their common
+    parent can be inferred when at least two artifacts are present.
+    """
+    content = receipt.as_dict() if isinstance(receipt, TargetFactReceipt) else dict(receipt)
+    recorded = content.get("digest")
+    body = {key: value for key, value in content.items() if key != "digest"}
+    if not isinstance(recorded, str) or not _SHA.fullmatch(recorded):
+        raise ValueError("target receipt has no full integrity digest")
+    if hashlib.sha256(_json_value(body).encode("utf-8")).hexdigest() != recorded:
+        raise ValueError("target receipt full integrity digest differs")
+    pinned = content.get("identity_digest")
+    payload = content.get("identity_payload")
+    if payload is not None:
+        calculated = hashlib.sha256(_json_value(payload).encode("utf-8")).hexdigest()
+        if pinned != calculated:
+            raise ValueError("target receipt identity digest differs")
+        return calculated
+    source_pins = content.get("source_pins")
+    if not isinstance(source_pins, dict):
+        raise ValueError("target receipt has no checked source pins")
+    candidates = source_pins.get("wrapper_candidate")
+    if not isinstance(candidates, dict) or len(candidates) != 1:
+        raise ValueError("target receipt has no unique Wrapper candidate")
+    candidate_path = Path(next(iter(candidates)))
+    artifacts = source_pins.get("execution_artifact", {})
+    if not isinstance(artifacts, dict):
+        raise ValueError("target receipt execution artifacts are malformed")
+    if evidence_root is None and artifacts:
+        if len(artifacts) < 2:
+            raise ValueError("target identity needs the execution artifact root")
+        common = Path(os.path.commonpath(artifacts))
+        evidence_root = common.parent if str(common) in artifacts else common
+    if evidence_root is not None:
+        evidence_root = Path(evidence_root).resolve(strict=False)
+    identity = _target_identity_content(
+        content, candidate_path=candidate_path, evidence_root=evidence_root,
+        retained_artifacts=retained_artifacts,
+    )
+    calculated = hashlib.sha256(_json_value(identity).encode("utf-8")).hexdigest()
+    if pinned is not None and pinned != calculated:
+        raise ValueError("target receipt identity digest differs")
+    return calculated
 
 
 def build_target_fact_receipt(
@@ -314,6 +457,12 @@ def build_target_fact_receipt(
         "source_pins": source_pins, "facts": facts,
         "conflicts": conflicts, "unresolved": unresolved,
     }
+    identity_content = _target_identity_content(
+        content, candidate_path=candidate_path, evidence_root=evidence_root,
+    )
+    identity_digest = hashlib.sha256(_json_value(identity_content).encode("utf-8")).hexdigest()
+    content["identity_payload"] = identity_content
+    content["identity_digest"] = identity_digest
     digest = hashlib.sha256(_json_value(content).encode("utf-8")).hexdigest()
     return TargetFactReceipt(
         schema_version=1, status=content["status"],
@@ -325,5 +474,7 @@ def build_target_fact_receipt(
         controller_revision=revisions["controller"],
         communication_revision=revisions["communication"],
         source_pins=source_pins, facts=facts,
-        conflicts=tuple(conflicts), unresolved=tuple(unresolved), digest=digest,
+        conflicts=tuple(conflicts), unresolved=tuple(unresolved),
+        identity_payload=identity_content, identity_digest=identity_digest,
+        digest=digest,
     )

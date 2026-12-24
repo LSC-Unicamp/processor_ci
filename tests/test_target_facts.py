@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from processorci.target_facts import EvidenceRef, TargetFactClaim, build_target_fact_receipt
+from processorci.target_facts import (
+    EvidenceRef, TargetFactClaim, build_target_fact_receipt, target_identity_digest,
+)
 
 
 def _component(root: Path, files: dict[str, str]) -> tuple[Path, str]:
@@ -165,3 +168,75 @@ def test_report_pinned_generated_source_and_execution_artifact(tmp_path: Path) -
                             "$readmemh(IMAGE, dut.memory);"),
             )),
         ))
+
+
+def test_target_contract_identity_survives_run_paths_and_core_revision(tmp_path: Path) -> None:
+    common = tmp_path / "common"
+    common.mkdir()
+    controller, controller_revision, communication, communication_revision, _, base = _selected(common)
+
+    def receipt(name: str, *, source_comment: str, timeout: int = 40,
+                candidate_suffix: str = ""):
+        root = tmp_path / name
+        root.mkdir()
+        core, revision = _component(root / "core", {
+            "src/core.v": f"parameter RESET_PC = 0; // {source_comment}\n",
+        })
+        source_sha = hashlib.sha256((core / "src/core.v").read_bytes()).hexdigest()
+        candidate = root / "generated.sv"
+        candidate.write_text("module Generated; endmodule\n" + candidate_suffix)
+        candidate_sha = hashlib.sha256(candidate.read_bytes()).hexdigest()
+        handoff = SimpleNamespace(**vars(base))
+        handoff.source_revision = revision
+        handoff.candidate_artifact = str(candidate)
+        handoff.candidate_sha256 = candidate_sha
+        harness_root = root / "harness"
+        harness_root.mkdir()
+        bench = harness_root / "tb.sv"
+        bench.write_text("module tb; endmodule\n")
+        profile = harness_root / "target_profile.json"
+        profile.write_text(json.dumps({
+            "source_revision": revision, "source_sha256": source_sha,
+            "run_timeout_seconds": timeout, "config_sha256": handoff.config_sha256,
+        }, indent=2, sort_keys=True) + "\n")
+        claims = (
+            TargetFactClaim("reset_pc", "verified", 0, (
+                EvidenceRef("core_source", "src/core.v", source_sha,
+                            "parameter RESET_PC = 0;"),
+            )),
+            TargetFactClaim("wall_timeout", "verified", timeout, (
+                EvidenceRef("execution_artifact", str(profile),
+                            hashlib.sha256(profile.read_bytes()).hexdigest(),
+                            f'"run_timeout_seconds": {timeout}'),
+            )),
+        )
+        return build_target_fact_receipt(
+            wrapper_handoff=handoff, controller_root=controller,
+            communication_root=communication,
+            expected_controller_revision=controller_revision,
+            expected_communication_revision=communication_revision,
+            source_root=core, source_paths=("src/core.v",),
+            evidence_root=harness_root, evidence_paths=("tb.sv", "target_profile.json"),
+            claims=claims,
+        )
+
+    first = receipt("first", source_comment="old core")
+    second = receipt("second", source_comment="new core")
+    assert first.source_revision != second.source_revision
+    assert first.digest != second.digest
+    assert first.identity_digest == second.identity_digest
+    assert target_identity_digest(first) == target_identity_digest(second)
+    assert "source_revision" not in first.identity_payload
+    assert first.identity_payload["source_pins"]["core_source"] == {"paths": ["src/core.v"]}
+    shutil.rmtree(tmp_path / "first" / "harness")
+    assert target_identity_digest(first) == second.identity_digest
+
+    changed_timeout = receipt("changed-timeout", source_comment="new core", timeout=41)
+    changed_binding = receipt("changed-binding", source_comment="new core",
+                              candidate_suffix="// new binding\n")
+    assert changed_timeout.identity_digest != first.identity_digest
+    assert changed_binding.identity_digest != first.identity_digest
+    tampered = first.as_dict()
+    tampered["identity_payload"]["facts"]["wall_timeout"]["value"] = 41
+    with pytest.raises(ValueError, match="full integrity digest differs"):
+        target_identity_digest(tampered)
