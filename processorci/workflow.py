@@ -823,6 +823,8 @@ def onboard(
                 perf_summary = {
                     f"{row['stage']}:{row['target_id']}": {
                         "status": row["status"], "reason": row.get("reason"),
+                        **({"measurement": row["execution"]["measurement"]}
+                           if row.get("execution", {}).get("measurement") is not None else {}),
                     }
                     for row in perf_rows
                 }
