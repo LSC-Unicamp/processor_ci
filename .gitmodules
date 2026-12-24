@@ -29,4 +29,4 @@
 [submodule "components/infrastructure"]
 	path = components/infrastructure
 	url = https://github.com/LSC-Unicamp/processor_ci_infrastructure.git
-	branch = refactor/configuration-contracts-package
+	branch = main

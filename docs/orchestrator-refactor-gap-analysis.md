@@ -29,9 +29,11 @@ diagnostic and does not change the selected config or suppress other jobs.
   host. Retain each target's plan, native result, raw logs and unavailable
   reason. The VexRiscv ECP5 and Vivado reports are partial; ASAP7 has a
   retained synthesis memory-limit failure.
-- [ ] Define a multi-top policy: report each viable processor identity and
-  admit a separate config/job for each, or retain an explicit ambiguity. Do
-  not silently choose one top from a repository containing several.
+- [x] Let Discover select the highest-ranked validated top when the user gives
+  no override. Retain its selected, attempted and untried candidate tops in
+  the source-pinned report. `--top MODULE` requests one exact top; if Discover
+  validates another, block promotion. A different top from an already admitted
+  config requires a separate config version.
 
 ### I1 — Executable simulation target and package runs
 
@@ -71,11 +73,12 @@ diagnostic and does not change the selected config or suppress other jobs.
   independently inspectable. Diagnose VexRiscv's ASAP7 memory-limit failure
   through Perf's reviewed source/target repair path; do not turn it into a
   pass by changing ProcessorCI's aggregation.
-- [ ] Requalify the selected Tests, Perf and Infrastructure branch commits and
-  promote them to reviewed component `main` pins. Continue recording their
-  exact gitlinks in every run.
+- [ ] Requalify the selected Tests and Perf branch commits and promote them to
+  reviewed component `main` pins. Continue recording their exact gitlinks in
+  every run.
 - [x] Move the neutral configuration package and schemas into Infrastructure,
-  pin its hosted gitlink, and reject package byte drift.
+  merge the package branch to `main`, pin its hosted gitlink, and reject package
+  byte drift.
 - [ ] Integrate Inspector's checked ISA handoff in a later component update.
   Until then, keep the source-backed ISA assumption visible in selection and
   prevent it from becoming a checked ISA or DUT behavior claim.
@@ -285,8 +288,7 @@ The standalone configuration-contracts checkout had no configured `origin`
 remote. Its byte-identical package and schemas are now in the hosted
 Infrastructure repository and pinned as a ProcessorCI submodule. The old
 standalone revision remains in the Infrastructure package manifest as migration
-provenance. The current Infrastructure pin is a committed feature branch;
-review and promotion to `main` remain part of I3.
+provenance. Infrastructure `main` contains the selected package commit.
 
 ## Tool and execution ownership
 

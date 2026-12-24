@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import pytest
 
 from processorci.adapters.discover import DiscoveryResult, RevalidationResult
 from processorci.adapters.wrapper import WrapperHandoff
@@ -40,7 +41,8 @@ def test_url_intake_saves_config_then_reuses_it_on_new_commit(tmp_path):
         stdout = output / "stdout.log"
         stderr = output / "stderr.log"
         config.write_text(json.dumps({"kind": "core-config", "name": "core",
-                                      "source_sets": {"files": ["core.sv"]}}))
+                                      "source_sets": {"files": ["core.sv"]},
+                                      "elaboration": {"top": "core"}}))
         report.write_text(json.dumps({"source_revision": first_sha,
                                       "final_status": "success"}))
         stdout.write_text("discovered\n")
@@ -105,6 +107,8 @@ def test_url_intake_saves_config_then_reuses_it_on_new_commit(tmp_path):
     assert len(calls) == 1
     assert len(wrapper_calls) == 1
     assert wrapper_calls[0]["frontend"] == "verilator"
+    with pytest.raises(ValueError, match="admitted config"):
+        onboard(remote.as_uri(), **options, top_module="another_core")
 
     (source / "core.sv").write_text("module core; wire changed; endmodule\n")
     _git("commit", "-am", "second", cwd=source)

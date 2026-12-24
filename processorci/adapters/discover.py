@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from dataclasses import asdict, dataclass
@@ -40,9 +41,12 @@ class DiscoveryResult:
     stderr_path: str
     argv: tuple[str, ...]
     return_code: int | None
+    selected_top_module: str | None = None
+    candidate_top_modules: tuple[str, ...] = ()
 
     def as_dict(self) -> dict:
-        return asdict(self) | {"argv": list(self.argv)}
+        return asdict(self) | {"argv": list(self.argv),
+                               "candidate_top_modules": list(self.candidate_top_modules)}
 
 
 @dataclass(frozen=True)
@@ -91,6 +95,22 @@ def _json_object(raw: str, label: str) -> dict:
     return value
 
 
+def _top_options(report: dict | None) -> tuple[str | None, tuple[str, ...]]:
+    if report is None:
+        return None, ()
+    selected = report.get("successful_candidate")
+    selected_top = selected.get("top_module") if isinstance(selected, dict) else None
+    options = []
+    for key in ("candidates", "untried_candidates"):
+        for row in report.get(key, ()):
+            top = row.get("top_module") if isinstance(row, dict) else None
+            if isinstance(top, str) and top and top not in options:
+                options.append(top)
+    if isinstance(selected_top, str) and selected_top and selected_top not in options:
+        options.append(selected_top)
+    return selected_top if isinstance(selected_top, str) else None, tuple(options)
+
+
 def _source_revision(source_root: Path) -> str:
     result = subprocess.run(
         ["git", "-C", str(source_root), "rev-parse", "--verify", "HEAD"],
@@ -114,6 +134,7 @@ def run_discover(
     command: Sequence[str] | None = None,
     extra_python_paths: Sequence[Path] = (),
     generator_profile: GeneratorProfile | None = None,
+    top_module: str | None = None,
 ) -> DiscoveryResult:
     """Run one Discover attempt; never infer a config from an unvalidated result.
 
@@ -129,6 +150,11 @@ def run_discover(
         raise ValueError("source_root and component_root must be directories")
     if not repository_url or not core_name or timeout_seconds <= 0 or max_candidates <= 0:
         raise ValueError("repository URL, core name, timeout and candidate limit are required")
+    if top_module is not None and not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_$]*", top_module):
+        raise ValueError("requested top module is invalid")
+    if (top_module is not None and generator_profile is not None
+            and top_module != generator_profile.top_module):
+        raise ValueError("requested top differs from pinned generator profile")
     revision = _source_revision(source_root)
     output_root.mkdir(parents=True, exist_ok=False)
     config_root = output_root / "config"
@@ -152,7 +178,8 @@ def run_discover(
         "--run-timeout", str(timeout_seconds),
         "--output-mode", "json",
         "--result-version", "1.0",
-    ) + tool_args + (("--top-module", generator_profile.top_module) if generator_profile else ())
+    ) + tool_args + (("--top-module", top_module or generator_profile.top_module)
+                     if top_module or generator_profile else ())
     env = os.environ.copy()
     roots = [*(str(Path(p).resolve(strict=True)) for p in extra_python_paths),
              str(component_root)]
@@ -176,7 +203,9 @@ def run_discover(
 
     def result(status: str, reason: str, *, validation_level: str = "none",
                selected_candidate_id: str | None = None, diagnostic_count: int = 0,
-               config_path: Path | None = None, report_path: Path | None = None) -> DiscoveryResult:
+               config_path: Path | None = None, report_path: Path | None = None,
+               selected_top_module: str | None = None,
+               candidate_top_modules: tuple[str, ...] = ()) -> DiscoveryResult:
         return DiscoveryResult(
             status=status, reason=reason, source_revision=revision,
             repository_url=repository_url, validation_level=validation_level,
@@ -187,6 +216,8 @@ def run_discover(
             report_sha256=_sha256(report_path) if report_path else None,
             stdout_path=str(stdout_path), stderr_path=str(stderr_path),
             argv=argv, return_code=return_code,
+            selected_top_module=selected_top_module,
+            candidate_top_modules=candidate_top_modules,
         )
 
     if return_code is None:
@@ -209,6 +240,7 @@ def run_discover(
         if envelope.get("report_path") is not None:
             report_path = _artifact(envelope["report_path"], output_root, "report")
         report = _json_object(report_path.read_text(encoding="utf-8"), "Discover report") if report_path else None
+        selected_top, top_options = _top_options(report)
         if report is not None:
             report_revision = report.get("source_revision")
             if report_revision != revision:
@@ -232,18 +264,33 @@ def run_discover(
             chosen = report.get("successful_candidate")
             if not isinstance(chosen, dict) or chosen.get("candidate_id") != candidate:
                 raise ValueError("Discover selected candidate differs from report")
+            configured_top = config.get("elaboration", {}).get("top")
+            if configured_top is not None and selected_top is not None and configured_top != selected_top:
+                raise ValueError("Discover config top differs from selected candidate")
+            if top_module is not None and selected_top != top_module:
+                return result("blocked", "Discover did not validate the requested top",
+                              validation_level=level, selected_candidate_id=candidate,
+                              diagnostic_count=diagnostics, report_path=report_path,
+                              selected_top_module=selected_top,
+                              candidate_top_modules=top_options)
             if report.get("source_dirty") is True or report.get("source_pin_reusable") is False:
                 return result("blocked", "Discover source pin is not reusable", validation_level=level,
                               selected_candidate_id=candidate, diagnostic_count=diagnostics,
-                              report_path=report_path)
+                              report_path=report_path,
+                              selected_top_module=selected_top,
+                              candidate_top_modules=top_options)
             return result("validated", "frontend validation passed", validation_level=level,
                           selected_candidate_id=candidate, diagnostic_count=diagnostics,
-                          config_path=config_path, report_path=report_path)
+                          config_path=config_path, report_path=report_path,
+                          selected_top_module=selected_top,
+                          candidate_top_modules=top_options)
         if envelope.get("canonical_config_path") is not None:
             raise ValueError("nonvalidated Discover result named a config")
         return result(expected_status, str(envelope.get("stop_reason") or expected_status),
                       validation_level=level, selected_candidate_id=candidate,
-                      diagnostic_count=diagnostics, report_path=report_path)
+                      diagnostic_count=diagnostics, report_path=report_path,
+                      selected_top_module=selected_top,
+                      candidate_top_modules=top_options)
     except (ValueError, OSError, TypeError, AttributeError) as exc:
         return result("invalid_result", str(exc))
 

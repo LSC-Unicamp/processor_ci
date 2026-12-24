@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -210,6 +211,7 @@ def onboard(
     state_root: Path,
     repository_root: Path,
     branch: str | None = None,
+    top_module: str | None = None,
     max_candidates: int = 3,
     discover_timeout: int = 900,
     allow_local: bool = False,
@@ -228,6 +230,8 @@ def onboard(
     state = Path(state_root).resolve()
     state.mkdir(parents=True, exist_ok=True)
     canonical_repository_url(url, allow_local=allow_local)
+    if top_module is not None and not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_$]*", top_module):
+        raise ValueError("requested top module is invalid")
     contracts = infrastructure_contracts()
     selected_pins = dict(pins) if pins is not None else component_pins(repository_root)
     expected_contract_pins = {
@@ -240,6 +244,16 @@ def onboard(
     revision = fetcher(url, state / "repositories", branch=branch, allow_local=allow_local)
     registry = CoreRegistry(state / "registry.json")
     previous = registry.get(revision.core_key)
+    if top_module is not None:
+        if previous and previous.get("config"):
+            prior_config, _, _ = _previous_artifacts(state, previous)
+            prior = json.loads(prior_config.read_bytes())
+            selected = prior.get("elaboration", {}).get("top")
+            if selected != top_module:
+                raise ValueError("requested top differs from the admitted config; use a new config version")
+        profile = select_generator_profile(state, revision.url, revision.sha)
+        if profile is not None and profile.top_module != top_module:
+            raise ValueError("requested top differs from the pinned generator profile")
     registry.upsert_observed(revision)
     store = RunStore(state)
     run_id = store.start_run(
@@ -275,6 +289,7 @@ def onboard(
                     max_candidates=max_candidates,
                     timeout_seconds=discover_timeout,
                     extra_python_paths=(contracts.root,),
+                    **({"top_module": top_module} if top_module else {}),
                     **({"generator_profile": profile} if profile else {}),
                 )
                 status = "passed" if generated.status == "validated" else (
@@ -347,6 +362,7 @@ def onboard(
                 max_candidates=max_candidates,
                 timeout_seconds=discover_timeout,
                 extra_python_paths=(contracts.root,),
+                **({"top_module": top_module} if top_module else {}),
                 **generator_args,
             )
             stage_status = "passed" if discover.status == "validated" else (

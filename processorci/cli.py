@@ -27,6 +27,8 @@ def parser() -> argparse.ArgumentParser:
     add = commands.add_parser("add", help="track and begin a run from one GitHub repository URL")
     add.add_argument("url", help="HTTPS GitHub repository root URL")
     add.add_argument("--branch", help="tracked branch; remote default when omitted")
+    add.add_argument("--top", "--top-module", dest="top_module",
+                     help="request a specific processor top; otherwise use Discover's selection")
     add.add_argument("--max-candidates", type=_positive, default=3)
     add.add_argument("--discover-timeout", type=_positive, default=900)
     status = commands.add_parser("status", help="read a saved run receipt")
@@ -48,6 +50,7 @@ def main(argv: list[str] | None = None) -> int:
                 state_root=state,
                 repository_root=Path(__file__).resolve().parents[1],
                 branch=args.branch,
+                top_module=args.top_module,
                 max_candidates=args.max_candidates,
                 discover_timeout=args.discover_timeout,
             )

@@ -361,8 +361,8 @@ into `processor_ci_infrastructure` commit
 hosted Infrastructure commit as its eighth gitlink and checks package manifest
 SHA-256 `334e3b2239122b213e6c159b7fadf18c198d1c4e1edb1c7daca3a39814cbad63`
 and every package file before a handoff. It no longer carries a private
-package copy. The Infrastructure feature branch still needs review and
-promotion to `main` under integration gate I3.
+package copy. Infrastructure `main` now points to this commit, and the
+ProcessorCI submodule follows `main`.
 
 The Infrastructure package's 45 contract tests passed, and an isolated wheel
 build contained all seven Python modules and five schemas. ProcessorCI's full
@@ -370,3 +370,14 @@ build contained all seven Python modules and five schemas. ProcessorCI's full
 API from `components/infrastructure/src`.
 The earlier VexRiscv Perf run above predates this ownership change; no new
 full URL result is claimed by this checkpoint.
+
+## Discover top selection at the URL boundary (2026-12-23)
+
+`processorci add URL` leaves top selection to Discover and records its chosen
+top together with the attempted and untried candidate tops from the retained
+Discover report. `processorci add URL --top MODULE` forwards one requested top.
+Discover may try another top after that request fails; ProcessorCI blocks config
+promotion if the selected top differs from the request and retains the report
+for diagnosis. A later request for a different top cannot silently replace an
+already admitted config; it needs a separate reviewed config version. A pinned
+offline generator profile still constrains the generated top it can prepare.

@@ -36,17 +36,21 @@ out = pathlib.Path(a.config_path)
 out.mkdir(parents=True)
 revision = subprocess.check_output(["git", "-C", a.local_repo, "rev-parse", "HEAD"], text=True).strip()
 mode = os.environ.get("FAKE_DISCOVER_MODE", "validated")
+chosen_top = "top" if mode == "fallback" else (a.top_module or "top")
 if mode == "blocked":
     report = {"source_revision": revision, "final_status": "blocked", "source_dirty": False}
     status, exit_code, config_path = "blocked", 11, None
 else:
     config = {"kind": "core-config", "repository": a.processor_url, "source_revision": revision,
-              "schema_version": "1.1.0", "config_key": a.core_name, "source_sets": {"files": ["top.v"]}}
+              "schema_version": "1.1.0", "config_key": a.core_name, "source_sets": {"files": ["top.v"]},
+              "elaboration": {"top": chosen_top}}
     config_path = out / (a.core_name + ".json")
     config_path.write_text(json.dumps(config))
     digest = hashlib.sha256(config_path.read_bytes()).hexdigest()
     report = {"source_revision": revision, "final_status": "success", "source_dirty": False,
-              "source_pin_reusable": True, "successful_candidate": {"candidate_id": "a" * 64},
+              "source_pin_reusable": True,
+              "successful_candidate": {"candidate_id": "a" * 64, "top_module": chosen_top},
+              "candidates": [{"top_module": "top"}, {"top_module": "other"}],
               "canonical_config_artifact": {"path": config_path.name, "sha256": digest}}
     status, exit_code = "validated", 0
 if mode == "wrong_revision": report["source_revision"] = "0" * 40
@@ -79,6 +83,8 @@ def test_validated_result_is_bound_to_source_and_saved_artifacts(tmp_path):
     assert result.source_revision == json.loads(Path(result.report_path).read_text())["source_revision"]
     assert "source checked" in Path(result.stderr_path).read_text()
     assert result.as_dict()["argv"][-2:] == ["--result-version", "1.0"]
+    assert result.selected_top_module == "top"
+    assert result.candidate_top_modules == ("top", "other")
 
 
 @pytest.mark.parametrize("mode,expected", [
@@ -118,3 +124,28 @@ def test_pinned_generator_profile_is_forwarded_from_private_snapshot(tmp_path):
     assert result.argv[-4:] == ("--generator-tools", str(tmp_path / "attempt" / "generator-tools.json"),
                                 "--top-module", "top")
     assert (tmp_path / "attempt" / "generator-tools.json").read_bytes() == manifest.read_bytes()
+
+
+def test_requested_top_cannot_fall_back_to_another_candidate(tmp_path, monkeypatch):
+    source = _source(tmp_path)
+    command = [sys.executable, str(_fake_cli(tmp_path))]
+    requested = run_discover(
+        repository_url="https://github.com/example/core", source_root=source,
+        output_root=tmp_path / "requested", component_root=tmp_path,
+        core_name="core", command=command, top_module="other",
+    )
+    assert requested.status == "validated"
+    assert requested.selected_top_module == "other"
+    assert requested.argv[-2:] == ("--top-module", "other")
+
+    monkeypatch.setenv("FAKE_DISCOVER_MODE", "fallback")
+    fallback = run_discover(
+        repository_url="https://github.com/example/core", source_root=source,
+        output_root=tmp_path / "fallback", component_root=tmp_path,
+        core_name="core", command=command, top_module="other",
+    )
+    assert fallback.status == "blocked"
+    assert fallback.config_path is None
+    assert fallback.selected_top_module == "top"
+    assert fallback.candidate_top_modules == ("top", "other")
+    assert fallback.report_path is not None
