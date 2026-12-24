@@ -1,5 +1,15 @@
 # Current limits
 
+- Discover's frontend pass establishes selected source and tool acceptance,
+  not behavioral correctness. Revalidation of an admitted config on a newer
+  core commit currently covers a bounded direct Verilog/SystemVerilog CAPI
+  default profile; generated RTL and VHDL need separate replay evidence.
+- Wrapper qualification is specific to the source, config, candidate, profile
+  and completed required suite in its receipt. A compile pass or narrow
+  fixed-fixture behavior result is not full qualification; ProcessorCI blocks
+  Tests and Perf when that exact qualification is absent. Wrapper's own
+  [limitations](../components/wrapper/docs/limitations.md) cover protocol and
+  generated-route boundaries.
 - Inspector's checked ISA handoff is deferred. The admitted ISA profile drives
   test selection, and unverified cases remain blocked.
 - The execution-target proposal probe covers one pinned VexRiscv direct-memory

@@ -1,6 +1,8 @@
 # ProcessorCI documentation
 
-- [Orchestrator roadmap and architecture](orchestrator-refactor-gap-analysis.md)
+- [Frozen orchestrator roadmap](orchestrator-refactor-gap-analysis.md)
+- [Current architecture and run flow](architecture.md)
+- [Discover to Wrapper handoff](guides/discover-wrapper-handoff.md)
 - [I5 coordination plan and scope decision](i5-mcp-coordination-plan.md)
 - [Repository layout decision](decisions/refactored-repository-layout-2026-12-24.md)
 - [Host Perf target guide](guides/host-perf-targets.md)

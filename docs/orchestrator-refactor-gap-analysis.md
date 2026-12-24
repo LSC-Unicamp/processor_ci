@@ -183,9 +183,9 @@ baseline, not the current URL workflow or a qualification denominator.
 The URL path is implemented on the refactor branch. The dated
 [repository layout decision](decisions/refactored-repository-layout-2026-12-24.md)
 records the removal of the legacy root scripts and inputs after the user
-selected the refactored workflow as the only supported path. The unrelated
-untracked `config/regfile_interfaces/` work remains untouched. This status
-note does not change the frozen checks above.
+selected the refactored workflow as the only supported path. The formerly
+untracked `config/regfile_interfaces/` directory was removed by a later
+explicit request. This status note does not change the frozen checks above.
 
 RV-Bench provides the architectural pattern: a stable job key, prepared core
 workspace, tool context, isolated scratch/results, resource-aware runner and
@@ -195,6 +195,11 @@ neutral configuration resolver should be the input contract; ProcessorCI
 must still capture each consumer's final argv and native result.
 
 ## Proposed repository layout
+
+This is the original target shape from the frozen roadmap. The
+[current architecture](architecture.md) maps the implemented package and
+specialist handoffs; some proposed subpackages below are represented by
+modules rather than separate directories.
 
 ```text
 components/                 Git submodules at reviewed main commits

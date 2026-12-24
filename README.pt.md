@@ -4,6 +4,10 @@ O ProcessorCI recebe a URL de um núcleo e coordena as versões revisadas de
 Discover, Wrapper, Tests, Perf, Controller e Communication por submódulos Git.
 O fluxo principal usa o pacote `processorci/`; os antigos scripts locais de
 FPGA e Jenkins foram removidos.
+Discover seleciona os arquivos de fonte e valida a compilação inicial;
+Wrapper qualifica o candidato gerado para a fonte e configuração exatas.
+Veja a [arquitetura](docs/architecture.md) e a
+[integração Discover–Wrapper](docs/guides/discover-wrapper-handoff.md).
 
 ## Instalação
 

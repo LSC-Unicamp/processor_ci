@@ -19,5 +19,6 @@ lock. The earlier cleanup removed generated logs, pipeline copies and batch
 utilities. No `processorci/` production import depended on the removed root
 modules; Wrapper and Perf invocations use their own component roots.
 
-The untracked `config/regfile_interfaces/` directory is local work and was
-left untouched. The frozen I1–I5 checks and pinned receipts were not revised.
+The initially untracked `config/regfile_interfaces/` directory was removed
+under a subsequent explicit user request. The frozen I1–I5 checks and pinned
+receipts were not revised.

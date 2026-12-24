@@ -1,9 +1,10 @@
 # ProcessorCI
 
-The URL-only orchestrator coordinates the reviewed Discover, Wrapper, Tests,
-Perf, Controller and Communication components. Its commands and qualification
-limits are documented in the
-[URL onboarding checkpoint](docs/evidence/url-onboarding-checkpoint.md).
+The URL-only orchestrator coordinates the pinned Discover, Wrapper, Tests,
+Perf, Controller and Communication components. Discover selects and checks
+the effective source inputs; Wrapper builds and qualifies a candidate for the
+exact source and config. See the [architecture](docs/architecture.md) and
+[Discover to Wrapper handoff](docs/guides/discover-wrapper-handoff.md).
 
 Clone with submodules and install the orchestrator package:
 
@@ -15,7 +16,13 @@ python -m pip install -e .
 
 ## URL workflow and coordination
 
-Run the deterministic workflow with `python -m processorci.cli add URL`.
+Run the deterministic workflow with `python -m processorci.cli add URL`:
+
+```bash
+python -m processorci.cli --state-root .processorci-state add https://github.com/OWNER/CORE.git
+python -m processorci.cli --state-root .processorci-state status RUN_ID
+```
+
 `--branch` selects the tracked branch; `--top` requests a specific top.
 Without `--top`, Discover selects one and the run records other candidates.
 Use `--state-root STATE` on every command when the state is outside the
@@ -44,8 +51,9 @@ Raw logs are retained for the latest three tested core commits; older runs
 keep their normalized summaries and evidence digests. Inspector's checked
 ISA handoff is deferred, so test selection uses the admitted ISA profile and
 reports unverified cases as blocked. The current target proposal probe covers
-one pinned VexRiscv direct-memory case. The historical scripts in the
-compatibility guide have separate configuration and output contracts.
+one pinned VexRiscv direct-memory case. The former root FPGA/Jenkins workflow
+has been removed; the [limitations](docs/limitations.md) describe the current
+qualification boundary.
 
 [![Pylint](https://github.com/LSC-Unicamp/processor_ci/actions/workflows/pylint.yml/badge.svg)](https://github.com/LSC-Unicamp/processor_ci/actions/workflows/pylint.yml)  
 [![Python Code Format Check](https://github.com/LSC-Unicamp/processor_ci/actions/workflows/blue.yml/badge.svg)](https://github.com/LSC-Unicamp/processor_ci/actions/workflows/blue.yml)  
@@ -53,5 +61,5 @@ compatibility guide have separate configuration and output contracts.
 - **Não fala Inglês? [clique aqui](./README.pt.md)**
 
 
-See the [documentation index](docs/README.md) for the roadmap, guides and
-retained evidence.
+See the [documentation index](docs/README.md) for the roadmap, current guides
+and retained evidence.

@@ -75,8 +75,9 @@ documented manual FPGA command, `jenkins_generator.py` retained its Jenkins
 output contract, and `simulate.py` and the other `utils/` scripts were manual
 tools. The later [artifact cleanup](../decisions/repository-artifact-cleanup-2026-12-24.md)
 removed the development `utils/` scripts and generated outputs. It retained
-the root entrypoints where URL caller/output parity is absent, with the
-historical config generator's missing imports stated in the compatibility guide.
+the root entrypoints where URL caller/output parity was absent. The subsequent
+[repository layout decision](../decisions/refactored-repository-layout-2026-12-24.md)
+removed those entrypoints under explicit user direction.
 
 A second full Vex URL run `a63956b9cae947d8a7fa133bb0c6765f` completed
 with `fastmcp` deliberately absent from Python imports. Its selected source,
