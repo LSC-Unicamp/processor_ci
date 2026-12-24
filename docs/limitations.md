@@ -19,8 +19,11 @@
 - Supplied neutral configs can enter `add` only when a fresh Discover run
   publishes byte-identical config bytes. A supplied HDL wrapper bundle can
   be imported and qualified only through the same exact compile and behavior
-  suite as a rendered candidate. Helper HDL bundles and unmatched behavioral
-  oracles remain unsupported. Focused
+  suite as a rendered candidate. Imported SV/VHDL AHB-Lite, AXI4-Lite and
+  simple AXI4 single-request bundles can use checked generic protocol replay
+  with helper HDL; its receipt states that the selected core was compiled but
+  not executed. Other imported profiles remain unsupported without a matching
+  reusable protocol suite. Focused
   Tests selection labels the selected subset and does not establish complete
   ISA coverage or a general execution target.
   Of its 202 wrappers, 134 have a positive RV-Bench validation record, four
