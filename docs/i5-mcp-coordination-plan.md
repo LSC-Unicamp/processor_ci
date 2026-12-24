@@ -10,9 +10,10 @@ I5 complete or change the default URL workflow.
 ProcessorCI already has typed registry, queue, immutable job plan, target
 fact, test-preflight and retained-result APIs. `processorci add URL` runs
 without an agent. The central MCP should expose those same APIs to an agent
-at initial planning and during diagnosis, then route bounded candidate work
-to the owning specialist. It must not implement a second discovery, Wrapper,
-Perf or Tests algorithm.
+at initial planning and during diagnosis, then provide exact context for the
+owning specialist MCP only when its help is needed. Discover, Wrapper and
+Perf keep their own tool surfaces, candidate state and validators. The
+central MCP does not duplicate or rebrand their operations.
 
 | Existing owner | Available now | Coordination gap |
 | --- | --- | --- |
@@ -39,6 +40,22 @@ host or specialist check determines whether the gap is closed.
 | FPGA/ASIC synthesis failure | Classify the first attributed stage, distinguish source delta, target asset, memory macro/limit, clock or tool issue, and request the matching Perf replay. | Perf owns a separately catalogued, single-axis candidate and checks its source, target, tool and output receipts. No candidate replaces a previous selected job merely because a model suggested it. |
 | New core commit changes outcomes | Compare stable case IDs and raw logs, identify the first boundary and suggest an exact replay or config-version candidate. | `RunStore.compare_runs` must report comparable pins, target and package bytes with raw logs. A non-equivalent pair cannot be called an instruction regression. |
 
+### Which MCP owns each action
+
+| MCP | Owns | ProcessorCI contributes |
+| --- | --- | --- |
+| Discover | Top/source alternatives, frontend diagnostics and source/config candidate validation. Extend Discover's MCP if a needed **successful-report** candidate view is missing; its current repair entrypoint is focused on failed reports. | Select the exact core revision and admitted config; retain the chosen Discover receipt and any other viable tops. |
+| Wrapper | Bus detection, adapter selection, connection binding, rendering, behavioral validation, and wrapper or state-machine repair. | Supply the pinned Discover job and record which validated Wrapper candidate became the execution target. |
+| Perf | ASIC/FPGA target diagnosis, source-delta or memory/clock/asset repair, and catalogued replay. Add a missing repair type or selected candidate **in Perf**, not in ProcessorCI. | Supply the exact failing target receipt, schedule the bounded replay and retain its result beside the original. |
+| Tests | Package generation, catalog assets, requirements and oracles. Its existing CLI/typed API suffices initially; add a Tests MCP only if interactive package work needs one. | Select every ISA-matching package and report target preflight outcomes. |
+| ProcessorCI central | Cross-component requirement graph, execution-target facts/probes, scheduler, run comparison, and reviewed selection of validated results. | Give the agent one workflow view and an exact handoff to the specialist MCP that owns the next action. |
+
+For example, ProcessorCI should return the pinned Wrapper `interface_id`
+and unresolved bus decision; the agent calls Wrapper's `detect_bus` and
+`select_adapter` tools directly. ProcessorCI then checks the returned
+candidate receipt before using its validated result. It should not expose
+its own `detect_bus` or `repair_asic` aliases.
+
 The current retained VexRiscv URL run (`250c7bd5250946748beff8b3bbdbef15`)
 illustrates distinct owners. Its 130 blocked cases include overlapping
 reset-PC/image-layout, memory-map/tohost, completion-observer and cycle-limit
@@ -63,6 +80,41 @@ and an optional local stdio MCP façade. The MCP dependency is optional and
 must not affect `processorci add`, scheduled reconciliation or headless runs.
 It reads the existing state store rather than creating a second registry.
 
+```mermaid
+flowchart LR
+    A[Agent] --> C[ProcessorCI MCP: workflow facts, plans, targets, results]
+    A --> D[Discover MCP: source and config]
+    A --> W[Wrapper MCP: bus, binding and behavior]
+    A --> P[Perf MCP: synthesis and repair]
+    D --> R[Checked specialist receipts]
+    W --> R
+    P --> R
+    R --> C
+    C --> S[ProcessorCI scheduler and run store]
+```
+
+The agent chooses a specialist from the central requirement graph and uses
+that specialist's own tools. The coordinator verifies and joins the returned
+receipt; it does not ask the model to repeat the specialist's analysis.
+
+For one URL run, the deterministic path first records its source, Wrapper,
+target, Tests and Perf outcomes. The central MCP then lists unresolved rows:
+
+1. A source/top ambiguity yields a pinned Discover context; the agent uses
+   Discover's MCP and returns its candidate receipt.
+2. A bus/binding ambiguity yields a pinned Wrapper context **before**
+   rendering; the agent uses Wrapper's MCP and returns its validated candidate.
+3. A reset, image, memory or completion mismatch yields a ProcessorCI
+   execution-target candidate, because it combines Wrapper, Controller,
+   Communication and Tests facts.
+4. A synthesis failure yields a pinned Perf job context; the agent uses
+   Perf's MCP and returns its catalogued replay result.
+5. ProcessorCI verifies each returned ID and digest, updates the requirement
+   graph, and schedules a new exact job only for an admitted selection. It
+   retains the original failure and all rejected candidates.
+
+When no row requires specialist help, none of those MCP servers need to run.
+
 1. **Evidence view.** Assemble an immutable bundle keyed by run ID, core SHA,
    admitted config digest, component gitlinks, target identity, package
    digests and artifact references. Provide bounded excerpts and hashes, not
@@ -73,20 +125,25 @@ It reads the existing state store rather than creating a second registry.
    qualification and Perf target requirements. Expose one row per requirement
    with affected cases/jobs, current evidence, first blocker and owner.
    Conflicts block execution; model confidence is never a fact status.
-3. **Specialist routing.** A fixed capability registry maps an allowed action
-   to Discover, Wrapper, Tests or Perf. Launch their pinned CLI/MCP service
-   with exact selected IDs in private state and scheduler-owned scratch.
-   Inspector is read-only/unsupported until its checked handoff is integrated.
-   The agent receives returned IDs and receipts, not shell access or a raw
-   command-construction API.
-4. **Candidate lifecycle.** A typed proposal contains parent run/failure ID,
-   owner, action kind, selected source/config/tool/target/package pins,
-   evidence refs, one bounded change, expected effect and validation profile.
-   The host checks scope and pins, saves a candidate in isolation, delegates
-   validation, and records `proposed`, `rejected`, `blocked` or `validated`.
-   Promotion of an admitted config, Wrapper, target or package requires the
-   owning gate and a separate reviewed selection; candidate success is not
-   automatic promotion.
+3. **Specialist handoff.** A fixed capability registry names the owning MCP,
+   its pinned component revision, the exact report/candidate/failure IDs and
+   a private state scope. A multi-MCP client calls that server directly. If a
+   host exposes only one MCP endpoint, a narrow broker may forward the
+   provider's own schema and result unchanged; it must not implement a
+   parallel repair algorithm. Launch a specialist only for an actual
+   unresolved decision or failure, within scheduler-owned scratch and
+   budgets. Inspector remains read-only/unsupported until its checked
+   handoff is integrated.
+4. **Cross-component candidate lifecycle.** ProcessorCI owns proposals that
+   combine components, especially an execution-target profile. Such a
+   proposal names its parent run, exact source/config/tool/Wrapper/Test pins,
+   cited evidence, one bounded target change and a validation probe. The
+   host checks scope and pins, saves a private candidate, and records
+   `proposed`, `rejected`, `blocked` or `validated`. Discover, Wrapper and
+   Perf continue to own their own proposal schemas and validation receipts.
+   ProcessorCI accepts a specialist receipt only after checking its identity
+   against the selected workflow; a validated candidate is not automatic
+   promotion of an admitted config, Wrapper, target or package.
 5. **Execution.** Start only a previously inspected immutable plan or one
    bounded candidate validation. Return a durable job ID immediately. Polling
    and reconnecting read the same receipt. Resource limits, exclusive board
@@ -105,14 +162,16 @@ CLI. All calls require exact IDs; no tool accepts arbitrary shell commands.
 | `plan_work(core_key_or_run_id)` | Immutable plan, all ISA-matching cases, preflight outcomes, budgets and missing facts; no execution. |
 | `start_work(plan_id)` / `work_status(job_id)` | Scheduler submission and durable progress under existing resource rules. |
 | `result(run_id)` / `compare(old_id, new_id)` | Existing run and equivalence-aware comparison APIs. |
-| `propose_candidate(failure_id, proposal)` / `validate_candidate(proposal_id)` / `candidate_result(proposal_id)` | One pinned, bounded specialist or target candidate and saved validation. |
+| `specialist_context(run_id, provider)` / `attach_specialist_receipt(run_id, provider, receipt_id)` | Exact pinned handoff to an existing specialist MCP, then identity-checked linkage of its returned result. |
+| `propose_target_profile(run_id, proposal)` / `validate_target_profile(proposal_id)` / `target_candidate_result(proposal_id)` | One private cross-component execution-target candidate and saved probe. |
 
-Separate `collect_evidence` and `validate_candidate` permissions by action
+Separate read-only evidence and target-validation permissions by action
 type. Limit returned text and proposal size, resolve IDs under the state
 root, reject symlinks/changed hashes, and record caller, invocation, budget,
 tool revision and result digest. A repeated read never reruns a tool. A
-repeated validation uses its saved ID or creates a separately numbered
-attempt without replacing the first log.
+repeated target validation uses its saved ID or creates a separately numbered
+attempt without replacing the first log. Specialist MCPs apply their own
+proposal limits; the central service verifies their returned receipt pins.
 
 ## Implementation order and acceptance
 
@@ -130,16 +189,19 @@ reset/image/tohost conflicts, unavailable Inspector ISA, package-build cases
 and missing board facts stay explicit. Model suggestions may rank
 investigations, but cannot remove selected cases or mark facts verified.
 
-**I5-C: bounded specialist action routing.** Connect Discover's candidate
-and repair operations, Wrapper's detection/binding/validation, Perf's
-selected repair/replay, and Tests' current catalog/preflight APIs through a
-fixed allowlist. Accept when an agent can choose an adapter **before**
-rendering, investigate a missing target fact, and request one reviewed Perf
-replay without constructing commands or changing the admitted config.
-Unavailable specialist operations return a typed `unsupported` result.
+**I5-C: bounded specialist handoff.** Publish a pinned capability/context
+record for Discover, Wrapper and Perf; use each existing MCP for its own
+candidate and repair operations. Connect Tests' catalog/preflight API as
+read-only evidence. Add a missing specialist operation in that specialist's
+repository if the reviewed case requires it. Accept when an agent can use
+Wrapper to choose an adapter **before** rendering, request one Perf replay,
+and bring both validated receipts back to ProcessorCI without constructing
+commands or changing the admitted config. Unavailable specialist operations
+return a typed `unsupported` result.
 
-**I5-D: isolated target and repair proposals.** Implement the proposal schema,
-private candidate state, source/excerpt checks and bounded target probe.
+**I5-D: isolated execution-target proposals.** Implement the cross-component
+target proposal schema, private candidate state, source/excerpt checks and
+bounded target probe. Keep source, Wrapper and Perf repairs in their MCPs.
 Accept one positive target-profile candidate, one conflict rejection, and a
 Perf memory-limit classification against the retained Vex failure. Replay a
 separately catalogued reviewed memory candidate where Perf supports it; the
