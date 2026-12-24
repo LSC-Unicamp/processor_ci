@@ -9,6 +9,7 @@
 - [Current limitations](limitations.md)
 - [Reviewed RV-Bench configuration catalog](../configs/README.md)
 - [Reviewed RV-Bench wrapper catalog](../wrappers/README.md)
+- [Additional user input and workload use cases](alternate-intake-use-cases.md)
 - [Retained implementation evidence](evidence/README.md)
 
 The ordinary URL workflow is documented in the [repository README](../README.md).
