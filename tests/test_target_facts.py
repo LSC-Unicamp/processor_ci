@@ -176,7 +176,7 @@ def test_target_contract_identity_survives_run_paths_and_core_revision(tmp_path:
     controller, controller_revision, communication, communication_revision, _, base = _selected(common)
 
     def receipt(name: str, *, source_comment: str, timeout: int = 40,
-                candidate_suffix: str = ""):
+                candidate_suffix: str = "", bench_suffix: str = ""):
         root = tmp_path / name
         root.mkdir()
         core, revision = _component(root / "core", {
@@ -193,7 +193,7 @@ def test_target_contract_identity_survives_run_paths_and_core_revision(tmp_path:
         harness_root = root / "harness"
         harness_root.mkdir()
         bench = harness_root / "tb.sv"
-        bench.write_text("module tb; endmodule\n")
+        bench.write_text("module tb; endmodule\n" + bench_suffix)
         profile = harness_root / "target_profile.json"
         profile.write_text(json.dumps({
             "source_revision": revision, "source_sha256": source_sha,
@@ -234,8 +234,11 @@ def test_target_contract_identity_survives_run_paths_and_core_revision(tmp_path:
     changed_timeout = receipt("changed-timeout", source_comment="new core", timeout=41)
     changed_binding = receipt("changed-binding", source_comment="new core",
                               candidate_suffix="// new binding\n")
+    changed_artifact = receipt("changed-artifact", source_comment="new core",
+                               bench_suffix="// new bench behavior\n")
     assert changed_timeout.identity_digest != first.identity_digest
     assert changed_binding.identity_digest != first.identity_digest
+    assert changed_artifact.identity_digest != first.identity_digest
     tampered = first.as_dict()
     tampered["identity_payload"]["facts"]["wall_timeout"]["value"] = 41
     with pytest.raises(ValueError, match="full integrity digest differs"):
