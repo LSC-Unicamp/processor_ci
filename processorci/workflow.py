@@ -28,8 +28,14 @@ from processorci.repository import (
     RepositoryRevision, canonical_repository_url, fetch_repository,
 )
 from processorci.results import RunStore
+from processorci.rtl_target import (
+    materialize_vex_basic_harness, probe_vex_basic_target,
+    vex_basic_applicability, vex_basic_fact_claims,
+)
 from processorci.stage_configs import publish_perf_stage_config
 from processorci.test_profiles import select_test_isa_profile
+from processorci.target_facts import build_target_fact_receipt
+from processorci.test_execution import preflight_tests
 
 
 _COMPONENTS = (
@@ -128,6 +134,21 @@ def _frontend(config_path: Path) -> str | None:
     if suffixes <= {".vhd", ".vhdl"}:
         return "ghdl"
     return None
+
+
+def _checked_component_digest(root: Path, relative: str) -> str:
+    """Use only bytes selected by a component gitlink for an RTL target."""
+    path = root / relative
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"selected component source is unavailable: {relative}")
+    selected = path.read_bytes()
+    committed = subprocess.run(
+        ["git", "-C", str(root), "show", f"HEAD:{relative}"],
+        capture_output=True, check=False, timeout=10,
+    )
+    if committed.returncode or committed.stdout != selected:
+        raise ValueError(f"selected component source differs from gitlink: {relative}")
+    return hashlib.sha256(selected).hexdigest()
 
 
 def _has_generator(config_path: Path) -> bool:
@@ -443,9 +464,135 @@ def onboard(
                     expected_component_revision=selected_pins["tests"],
                 )
                 store.bind_packages(run_id, {"tests_catalog": selection.catalog_sha256})
-                store.record_stage(run_id, "tests", "blocked", details=
-                                   selection.as_dict() | {"isa_profile":
-                                   isa_profile.as_dict() if isa_profile else None})
+                controller_root = Path(repository_root) / "components" / "controller"
+                communication_root = Path(repository_root) / "components" / "communication"
+                direct_case = next((case for case in selection.cases
+                                    if revision.url == "https://github.com/spinalhdl/vexriscv.git"
+                                    and vex_basic_applicability(
+                                        wrapper_profile=wrapper_result.profile,
+                                        case_id=case.case_id)), None)
+                direct_files = None
+                direct_pins = None
+                if direct_case is not None:
+                    wrapper_root = Path(repository_root) / "components" / "wrapper"
+                    core_path = revision.checkout / "VexRiscv.v"
+                    endpoint_path = wrapper_root / "internal/vexriscv_wb_word30_endpoint.sv"
+                    memory_path = controller_root / "rtl/memory.sv"
+                    tests_root = Path(repository_root) / "components" / "tests"
+                    harness_root = state / "work" / run_id / "tests" / "vex-basic-harness"
+                    materialize_vex_basic_harness(
+                        output_root=harness_root, image_sha256=direct_case.memory_sha256,
+                    )
+                    direct_files = {
+                        "core": core_path,
+                        "wrapper": Path(wrapper_result.candidate_artifact),
+                        "endpoint": endpoint_path,
+                        "controller_memory": memory_path,
+                        "image": tests_root / direct_case.memory_path,
+                        "reference": tests_root / direct_case.reference_path,
+                    }
+                    direct_pins = {
+                        "core": hashlib.sha256(core_path.read_bytes()).hexdigest(),
+                        "wrapper": wrapper_result.candidate_sha256,
+                        "endpoint": _checked_component_digest(
+                            wrapper_root, "internal/vexriscv_wb_word30_endpoint.sv"),
+                        "controller_memory": _checked_component_digest(
+                            controller_root, "rtl/memory.sv"),
+                        "image": direct_case.memory_sha256,
+                        "reference": direct_case.reference_sha256,
+                    }
+                    claims = vex_basic_fact_claims(
+                        harness_root=harness_root,
+                        core_sha256=direct_pins["core"],
+                        controller_memory_sha256=direct_pins["controller_memory"],
+                    )
+                    target_facts = build_target_fact_receipt(
+                        wrapper_handoff=wrapper_result,
+                        controller_root=controller_root,
+                        communication_root=communication_root,
+                        claims=claims,
+                        expected_controller_revision=selected_pins["controller"],
+                        expected_communication_revision=selected_pins["communication"],
+                        source_root=revision.checkout, source_paths=("VexRiscv.v",),
+                        discover_report_path=report,
+                        discover_report_sha256=hashlib.sha256(report.read_bytes()).hexdigest(),
+                        evidence_root=harness_root,
+                        evidence_paths=("tb.sv", "profile.json"),
+                    )
+                    store.record_artifact(run_id, "target_facts", harness_root / "tb.sv")
+                    store.record_artifact(run_id, "target_facts", harness_root / "profile.json")
+                else:
+                    target_facts = build_target_fact_receipt(
+                        wrapper_handoff=wrapper_result,
+                        controller_root=controller_root,
+                        communication_root=communication_root,
+                        expected_controller_revision=selected_pins["controller"],
+                        expected_communication_revision=selected_pins["communication"],
+                    )
+                store.record_stage(
+                    run_id, "target_facts",
+                    "passed" if target_facts.status == "ready" else "blocked",
+                    details=target_facts.as_dict(),
+                )
+                if target_facts.status == "ready":
+                    store.bind_target(run_id, target_facts.digest)
+                preflight = preflight_tests(
+                    selection=selection,
+                    component_root=Path(repository_root) / "components" / "tests",
+                    target_facts=target_facts,
+                )
+                case_outcomes = []
+                for selected_case in preflight.cases:
+                    outcome = selected_case.as_dict()
+                    if selected_case.status == "runnable":
+                        if (direct_case is not None
+                                and selected_case.case_id == direct_case.case_id
+                                and direct_files is not None and direct_pins is not None):
+                            case_root = state / "work" / run_id / "tests" / "vex-basic-run"
+                            try:
+                                executed = probe_vex_basic_target(
+                                    files=direct_files, pins=direct_pins,
+                                    wrapper_profile=wrapper_result.profile,
+                                    case_id=selected_case.case_id,
+                                    output_root=case_root,
+                                )
+                                outcome["status"] = ("passed" if executed["status"] == "passed"
+                                                     else "failed")
+                                outcome["execution"] = executed
+                                for name in ("report.json", "tb.sv", "program.hex",
+                                             "reference.hex", "compile.stdout.log",
+                                             "compile.stderr.log", "run.stdout.log",
+                                             "run.stderr.log"):
+                                    path = case_root / name
+                                    if path.is_file():
+                                        store.record_artifact(run_id, "tests_case", path)
+                                store.record_stage(
+                                    run_id, "tests_case", outcome["status"],
+                                    (case_root / "run.stdout.log").read_bytes()
+                                    if (case_root / "run.stdout.log").is_file() else b"",
+                                    (case_root / "run.stderr.log").read_bytes()
+                                    if (case_root / "run.stderr.log").is_file() else b"",
+                                    details=outcome,
+                                )
+                            except ValueError as exc:
+                                outcome["status"] = "blocked"
+                                outcome["reasons"] = [f"target:{exc}"]
+                        else:
+                            outcome["status"] = "blocked"
+                            outcome["reasons"] = ["target:no_selected_executor"]
+                    case_outcomes.append(outcome)
+                case_statuses = [item["status"] for item in case_outcomes]
+                tests_status = ("failed" if "failed" in case_statuses else
+                                "passed" if case_statuses and all(
+                                    status == "passed" for status in case_statuses) else
+                                "partial" if "passed" in case_statuses else "blocked")
+                store.record_stage(run_id, "tests", tests_status, details=
+                                   selection.as_dict() | {
+                                       "isa_profile": isa_profile.as_dict() if isa_profile else None,
+                                       "target_facts_sha256": target_facts.digest,
+                                       "preflight": preflight.as_dict(),
+                                       "case_outcomes": case_outcomes,
+                                   })
                 stage_config = publish_perf_stage_config(
                     state, revision.core_key, config, config_sha, revision.sha,
                 )
@@ -541,11 +688,12 @@ def onboard(
                     "unavailable_host_targets": list(host_targets.unavailable),
                     "targets": perf_rows, "missing_stages": list(missing_stages),
                 })
-                reason = (f"Tests: {selection.reason}; Perf: "
+                reason = (f"Tests: {tests_status}, {selection.reason}; Perf: "
                           f"{len(perf_rows)} selected targets, "
                           f"status {perf_status}, "
                           f"missing {', '.join(missing_stages) or 'no required stage'}")
-                terminal = "failed" if perf_status == "failed" else "blocked"
+                terminal = ("failed" if perf_status == "failed" or tests_status == "failed"
+                            else "blocked")
             else:
                 reason = f"Wrapper {wrapper_result.status}: {wrapper_result.reason}"
                 terminal = "failed" if wrapper_result.status == "failed" else "blocked"
