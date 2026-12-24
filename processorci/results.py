@@ -65,6 +65,29 @@ def _case_status(value: Any) -> str | None:
     return None
 
 
+def _attempt_target(attempt: dict[str, Any]) -> str | None:
+    """Keep separate Perf targets even when their stage names are identical."""
+    if not attempt.get("stage", "").startswith("perf_"):
+        return None
+    details = attempt.get("details")
+    target = details.get("target_id") if isinstance(details, dict) else None
+    return target if isinstance(target, str) and target else None
+
+
+def _compact_attempt(attempt: dict[str, Any]) -> dict[str, Any]:
+    details = attempt.get("details")
+    keep = {key: details[key] for key in ("target_id", "case_id", "reason",
+                                          "first_diagnostic")
+            if isinstance(details, dict) and key in details}
+    return {
+        "attempt_id": attempt["attempt_id"], "stage": attempt["stage"],
+        "status": attempt["status"], "finished_at_ns": attempt["finished_at_ns"],
+        "details": keep,
+        "stdout": {key: attempt["stdout"][key] for key in ("sha256", "bytes")},
+        "stderr": {key: attempt["stderr"][key] for key in ("sha256", "bytes")},
+    }
+
+
 @contextmanager
 def _lock(path: Path) -> Iterator[None]:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -322,12 +345,33 @@ class RunStore:
                 current = self._receipt(run_id)
                 shutil.rmtree(self._path(run_id) / "logs", ignore_errors=True)
                 shutil.rmtree(self._path(run_id) / "artifacts", ignore_errors=True)
+                current["attempts"] = [_compact_attempt(item) for item in current["attempts"]]
+                current["artifacts"] = [
+                    {key: item[key] for key in ("artifact_id", "stage", "name", "sha256", "bytes")}
+                    for item in current["artifacts"]
+                ]
                 current["raw_logs_available"] = False
                 current["raw_artifacts_available"] = False
                 _atomic_json(self._path(run_id) / "receipt.json", current)
 
     def get_run(self, run_id: str) -> dict[str, Any]:
         return self._receipt(run_id)
+
+    def _log_links(self, run_id: str, attempt: dict[str, Any]) -> dict[str, str] | None:
+        links: dict[str, str] = {}
+        for stream in ("stdout", "stderr"):
+            item = attempt.get(stream)
+            relative = Path(item.get("path", "")) if isinstance(item, dict) else Path()
+            if (relative.is_absolute() or len(relative.parts) != 3
+                    or relative.parts[0] != "logs" or relative.parts[1] != attempt["attempt_id"]
+                    or relative.parts[2] != f"{stream}.log"):
+                return None
+            path = self._path(run_id) / relative
+            if (not path.is_file() or path.is_symlink()
+                    or hashlib.sha256(path.read_bytes()).hexdigest() != item.get("sha256")):
+                return None
+            links[stream] = f"runs/{run_id}/{relative.as_posix()}"
+        return links
 
     def compare_runs(self, old_id: str, new_id: str) -> dict[str, Any]:
         """Classify stage/case outcome drift only for equivalent pinned inputs."""
@@ -344,37 +388,82 @@ class RunStore:
             reasons.append("config_digest_missing")
         if old.get("target_digest") is None:
             reasons.append("target_digest_missing")
-        if (old.get("summary", {}).get("cases") or new.get("summary", {}).get("cases")) \
-                and not old.get("package_digests"):
+        def case_summaries(receipt: dict[str, Any]) -> dict[str, Any]:
+            cases = receipt.get("summary", {}).get("cases", {})
+            if not isinstance(cases, dict):
+                raise ValueError("case summaries must be mappings")
+            if cases:
+                return cases
+            for attempt in reversed(receipt["attempts"]):
+                if attempt["stage"] != "tests":
+                    continue
+                rows = attempt.get("details", {}).get("case_outcomes")
+                if isinstance(rows, list):
+                    return {row["case_id"]: row for row in rows
+                            if isinstance(row, dict) and isinstance(row.get("case_id"), str)}
+            return {}
+
+        old_cases = case_summaries(old)
+        new_cases = case_summaries(new)
+        if ((set(old_cases) - set(old.get("package_digests", {})))
+                or (set(new_cases) - set(new.get("package_digests", {})))):
             reasons.append("package_digests_missing")
         result: dict[str, Any] = {
             "old_run_id": old_id,
             "new_run_id": new_id,
+            "old_source_sha": old["source_sha"],
+            "new_source_sha": new["source_sha"],
             "status": "non_equivalent" if reasons else "comparable",
             "reasons": reasons,
             "stages": [],
             "cases": [],
         }
-        if reasons:
-            return result
 
-        def latest_attempts(receipt: dict[str, Any]) -> dict[str, dict[str, Any]]:
-            selected = {}
+        def attempt_key(attempt: dict[str, Any]) -> tuple[str, str | None, str | None]:
+            details = attempt.get("details")
+            case_id = details.get("case_id") if (attempt["stage"] == "tests_case"
+                                                   and isinstance(details, dict)) else None
+            return (attempt["stage"], _attempt_target(attempt),
+                    case_id if isinstance(case_id, str) and case_id else None)
+
+        def latest_attempts(receipt: dict[str, Any]) -> dict[tuple[str, str | None,
+                                                                   str | None], dict[str, Any]]:
+            selected: dict[tuple[str, str | None, str | None], dict[str, Any]] = {}
             for attempt in receipt["attempts"]:
-                selected[attempt["stage"]] = attempt
+                selected[attempt_key(attempt)] = attempt
             return selected
 
         old_stages = latest_attempts(old)
         new_stages = latest_attempts(new)
-        raw_available = old["raw_logs_available"] and new["raw_logs_available"]
+        raw_available = (old["raw_logs_available"] and new["raw_logs_available"]
+                         and all(self._log_links(run_id, attempt) is not None
+                                 for run_id, selected in ((old_id, old_stages),
+                                                          (new_id, new_stages))
+                                 for attempt in selected.values()))
+        result["raw_logs_available"] = bool(raw_available)
+        if reasons:
+            if raw_available:
+                for label, run_id, receipt in (("old", old_id, old), ("new", new_id, new)):
+                    preferred = next((item for item in reversed(receipt["attempts"])
+                                      if item["stage"] == "tests_case"), None)
+                    if preferred is None and receipt["attempts"]:
+                        preferred = receipt["attempts"][-1]
+                    if preferred is not None:
+                        result.setdefault("raw_log_examples", {})[label] = self._log_links(
+                            run_id, preferred)
+            return result
         if not raw_available:
             result["status"] = "raw_comparison_unavailable"
             result["reasons"] = ["one_or_both_raw_log_sets_pruned"]
-        for stage in sorted(old_stages.keys() | new_stages.keys()):
-            old_attempt = old_stages.get(stage)
-            new_attempt = new_stages.get(stage)
+        for key in sorted(old_stages.keys() | new_stages.keys(),
+                          key=lambda item: tuple(part or "" for part in item)):
+            stage, target_id, case_id = key
+            old_attempt = old_stages.get(key)
+            new_attempt = new_stages.get(key)
             stage_result: dict[str, Any] = {
                 "stage": stage,
+                "target_id": target_id,
+                "case_id": case_id,
                 "old_status": old_attempt["status"] if old_attempt else None,
                 "new_status": new_attempt["status"] if new_attempt else None,
                 "change": _outcome_change(
@@ -382,29 +471,39 @@ class RunStore:
                     new_attempt["status"] if new_attempt else None,
                 ),
             }
+            stage_result["isa_regression"] = False
             if raw_available:
                 stage_result["logs"] = {
-                    label: {
-                        stream: f"runs/{run_id}/{attempt[stream]['path']}"
-                        for stream in ("stdout", "stderr")
-                    }
+                    label: self._log_links(run_id, attempt)
                     for label, run_id, attempt in (
                         ("old", old_id, old_attempt), ("new", new_id, new_attempt)
                     ) if attempt is not None
                 }
             result["stages"].append(stage_result)
 
-        old_cases = old.get("summary", {}).get("cases", {})
-        new_cases = new.get("summary", {}).get("cases", {})
-        if not isinstance(old_cases, dict) or not isinstance(new_cases, dict):
-            raise ValueError("case summaries must be mappings")
         for name in sorted(old_cases.keys() | new_cases.keys()):
             old_status = _case_status(old_cases.get(name))
             new_status = _case_status(new_cases.get(name))
-            result["cases"].append({
+            case_result = {
                 "case": name,
                 "old_status": old_status,
                 "new_status": new_status,
                 "change": _outcome_change(old_status, new_status),
-            })
+                "isa_regression": False,
+                "receipts": {"old": f"runs/{old_id}/receipt.json",
+                             "new": f"runs/{new_id}/receipt.json"},
+            }
+            for label, value in (("old", old_cases.get(name)), ("new", new_cases.get(name))):
+                if isinstance(value, dict) and isinstance(value.get("first_diagnostic"), str):
+                    case_result[f"{label}_first_diagnostic"] = value["first_diagnostic"]
+            if raw_available:
+                case_result["logs"] = {}
+                for label, run_id, selected in (("old", old_id, old_stages),
+                                                ("new", new_id, new_stages)):
+                    attempt = selected.get(("tests_case", None, name))
+                    if attempt is None:
+                        attempt = selected.get(("tests", None, None))
+                    if attempt is not None:
+                        case_result["logs"][label] = self._log_links(run_id, attempt)
+            result["cases"].append(case_result)
         return result

@@ -46,6 +46,10 @@ class RunStoreTests(unittest.TestCase):
             self.assertEqual(oldest["attempts"][0]["stdout"]["bytes"], 58)
             self.assertFalse((Path(directory) / "runs" / run_ids[0] / "logs").exists())
             self.assertFalse((Path(directory) / "runs" / run_ids[0] / "artifacts").exists())
+            self.assertEqual(oldest["status"], "passed")
+            self.assertEqual(oldest["attempts"][0]["details"], {})
+            self.assertNotIn("path", oldest["attempts"][0]["stdout"])
+            self.assertNotIn("path", oldest["artifacts"][0])
             for run_id in run_ids[1:]:
                 receipt = store.get_run(run_id)
                 self.assertTrue(receipt["raw_logs_available"])
@@ -60,6 +64,63 @@ class RunStoreTests(unittest.TestCase):
             self.assertEqual(pruned["status"], "raw_comparison_unavailable")
             self.assertEqual(pruned["cases"][0]["change"], "new_failure")
             self.assertNotIn("logs", pruned["stages"][0])
+
+    def test_perf_targets_and_case_diagnostics_keep_distinct_raw_links(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            store = RunStore(directory)
+            ids = []
+            for number, statuses in enumerate((("passed", "failed", "failed"),
+                                               ("failed", "passed", "passed")), 1):
+                run_id = store.start_run(
+                    "core", "main", f"{number:040x}", "b" * 64,
+                    {"discover": "a" * 40}, target_digest="c" * 64,
+                    package_digests={"addi": "d" * 64},
+                )
+                for target_id, status in zip(("board-a", "board-b"), statuses[:2]):
+                    store.record_stage(run_id, "perf_fpga_metrics", status,
+                                       f"{target_id}: {status}\n",
+                                       details={"target_id": target_id})
+                store.record_stage(run_id, "tests_case", statuses[2],
+                                   f"addi: {statuses[2]}\n",
+                                   details={"case_id": "addi"})
+                store.finish_run(run_id, "failed" if number == 1 else "passed",
+                                 summary={"cases": {"addi": {
+                                     "status": statuses[2],
+                                     "first_diagnostic": "old failure" if number == 1 else "",
+                                 }}})
+                ids.append(run_id)
+            compared = store.compare_runs(*ids)
+            self.assertEqual(compared["status"], "comparable")
+            boards = {row["target_id"]: row for row in compared["stages"]
+                      if row["stage"] == "perf_fpga_metrics"}
+            self.assertEqual(set(boards), {"board-a", "board-b"})
+            self.assertEqual(boards["board-a"]["change"], "new_failure")
+            self.assertEqual(boards["board-b"]["change"], "fixed_failure")
+            self.assertTrue(boards["board-a"]["logs"]["old"]["stdout"].endswith("stdout.log"))
+            self.assertEqual(compared["cases"][0]["change"], "fixed_failure")
+            self.assertFalse(compared["cases"][0]["isa_regression"])
+            self.assertEqual(compared["cases"][0]["old_first_diagnostic"], "old failure")
+            self.assertEqual(set(compared["cases"][0]["logs"]), {"old", "new"})
+
+    def test_missing_case_pin_and_non_equivalence_keep_diagnostics(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            store = RunStore(directory)
+            ids = []
+            for number, config in enumerate(("b" * 64, "e" * 64), 1):
+                run_id = store.start_run("core", "main", f"{number:040x}", config,
+                                         {"discover": "a" * 40},
+                                         target_digest="c" * 64,
+                                         package_digests={"tests_catalog": "d" * 64})
+                store.record_stage(run_id, "tests_case", "failed", "failure\n",
+                                   details={"case_id": "addi"})
+                store.finish_run(run_id, "failed", summary={"cases": {"addi": "failed"}})
+                ids.append(run_id)
+            result = store.compare_runs(*ids)
+            self.assertEqual(result["status"], "non_equivalent")
+            self.assertIn("config_digest_mismatch", result["reasons"])
+            self.assertIn("package_digests_missing", result["reasons"])
+            self.assertEqual(set(result["raw_log_examples"]), {"old", "new"})
+            self.assertEqual(result["cases"], [])
 
     def test_changed_target_or_package_is_not_comparable(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
