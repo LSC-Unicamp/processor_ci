@@ -1,7 +1,7 @@
 # ProcessorCI
 
-The new URL-only orchestrator is being built on the refactor branch. Its
-current command and exact qualification limits are documented in the
+The URL-only orchestrator is available on the refactor branch. Its
+commands and exact qualification limits are documented in the
 [URL onboarding checkpoint](docs/url-onboarding-checkpoint.md). The legacy
 FPGA/Jenkins commands below remain available during migration.
 
@@ -26,7 +26,8 @@ For an interactive workflow, start
 read-only run views plus `open_specialist_session`,
 `attach_specialist_receipt`, `attach_perf_replay`, `propose_target_profile`,
 `validate_target_profile`, and `target_candidate_result`. The matching CLI
-commands are `open-specialist`, `attach-specialist`, `attach-perf-replay`, `propose-target`,
+commands are `open-specialist`, `attach-specialist`, `attach-perf-replay`,
+`perf-replay-disposition`, `propose-target`,
 `validate-target`, and `target-candidate`. Discover, Wrapper, and Perf keep
 their own MCPs and validation rules. A proposal remains private until a
 separate review selects it for a later ordinary run.

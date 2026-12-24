@@ -1,9 +1,9 @@
 # Phase I5: MCP coordination implementation plan
 
-Status: proposed implementation detail for the two **unchanged** frozen I5
-checks in `orchestrator-refactor-gap-analysis.md`. Date: 2026-12-24. This
-plan describes the central service and its evidence gates; it does not mark
-I5 complete or change the default URL workflow.
+Status: completed for the current URL integration scope on 2026-12-24,
+under the dated replay amendment below. The two frozen I5 check identities
+in `orchestrator-refactor-gap-analysis.md` are unchanged. The ordinary URL
+workflow remains deterministic without an agent.
 
 ## Goal and present boundary
 
@@ -219,6 +219,21 @@ caller and output are covered by the new CLI or an explicit compatibility
 entrypoint. Publish the supported CLI/MCP commands, target inventory,
 three-commit raw-log window, retained-summary behavior, optional board tier
 and current Inspector limit. Then close the two frozen I5 checks.
+
+### Dated I5 replay scope amendment — 2026-12-24
+
+The user accepted an unsupported Perf replay for this I5 closure scope because
+historical ASIC jobs already run and retain their failures and diagnostics.
+For I5-C and I5-D, the selected VexRiscv ASIC job may return Perf's typed
+`unreviewed_replay` response instead of a validated candidate replay. Attach
+the original classified Perf result as evidence only, retain the replay
+request and its reason as a central typed `unsupported` disposition, and
+leave the ordinary ASIC job outcome unchanged.
+This amendment changes only the replay acceptance condition: it does not turn
+a failed ASIC job into a pass, validate a candidate that was never run, or
+waive source/config/tool pin checks. A later reviewed memory catalog can use
+the existing private `attach-perf-replay` path and still needs its own Perf
+admission and applicable rerun before selection.
 
 ## Test and parallel-work policy
 

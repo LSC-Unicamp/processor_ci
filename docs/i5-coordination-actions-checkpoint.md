@@ -1,7 +1,8 @@
 # I5 specialist handoff and target proposal checkpoint
 
-Date: 2026-12-24. The frozen I5 checks in
-`orchestrator-refactor-gap-analysis.md` remain unchanged.
+Date: 2026-12-24. The frozen I5 check identities in
+`orchestrator-refactor-gap-analysis.md` remain unchanged. The dated Perf
+replay acceptance amendment in `i5-mcp-coordination-plan.md` applies.
 
 The central CLI and optional MCP now share the retained work view, private
 specialist session and attachment APIs, and isolated execution-target
@@ -85,6 +86,20 @@ retained the ASIC failure rather than selecting the private target proposal.
 The existing scheduler tests verify interrupted attempts remain separate and
 recoverable; CLI `status` and attachment reads work after a new process starts.
 
-Remaining I5 evidence: attach a validated Perf replay from a separately
-catalogued reviewed candidate. The Vex memory replay must stay unsupported
-until that specialist catalog exists. The frozen I5 checks remain open.
+Closure review: the two Vex URL runs are `comparable` with no identity reasons
+for mismatch; a fresh CLI process read the terminal run, validated Wrapper
+attachment and target proposal. `plan-work` retained all 131 selected Tests
+cases across pages. The scoped coordination, result and scheduler suite passed
+22 tests and 13 subtests, including an interrupted worker whose next attempt
+passed without overwriting the earlier receipt. The ordinary run still
+reports its ASIC failure.
+
+Under the dated amendment, the real Perf MCP `unreviewed_replay` response and
+attached classified original job satisfy I5's bounded replay disposition.
+The central CLI and MCP both return `status: unsupported`, reason
+`reviewed_candidate_catalog_required`, and Perf diagnosis
+`memory_size_limit` for that exact original job; they returned identical
+records in the final parity check.
+The Vex memory candidate remains unsupported until a specialist catalog is
+reviewed. No replay result was represented as validated. Both frozen I5
+checks are closed for the current URL integration scope.

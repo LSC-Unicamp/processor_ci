@@ -94,6 +94,10 @@ def parser() -> argparse.ArgumentParser:
     replay_attachment.add_argument("original_job_id")
     replay_attachment.add_argument("candidate_job_id")
     replay_attachment.add_argument("--candidate-catalog", required=True)
+    replay_disposition = commands.add_parser(
+        "perf-replay-disposition", help="read the selected Perf replay boundary")
+    replay_disposition.add_argument("session_id")
+    replay_disposition.add_argument("original_job_id")
     attached = commands.add_parser("specialist-attachment", help="read a saved specialist attachment")
     attached.add_argument("session_id")
     attached.add_argument("attachment_id")
@@ -176,6 +180,7 @@ def main(argv: list[str] | None = None) -> int:
                                                     args.target_id)
             code = 0
         elif args.command in {"open-specialist", "attach-specialist", "attach-perf-replay",
+                              "perf-replay-disposition",
                               "specialist-attachment", "propose-target",
                               "validate-target", "target-candidate"}:
             service = TargetProposals(state, Path(__file__).resolve().parents[1])
@@ -188,6 +193,9 @@ def main(argv: list[str] | None = None) -> int:
                 output = service.attach_perf_replay(
                     args.session_id, args.original_job_id, args.candidate_job_id,
                     args.candidate_catalog)
+            elif args.command == "perf-replay-disposition":
+                output = service.perf_replay_disposition(
+                    args.session_id, args.original_job_id)
             elif args.command == "specialist-attachment":
                 output = service.specialist_attachment(args.session_id, args.attachment_id)
             elif args.command == "propose-target":

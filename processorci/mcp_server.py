@@ -82,6 +82,12 @@ def create_server(*, state_root: str | Path,
             session_id, original_job_id, candidate_job_id, candidate_catalog))
 
     @server.tool
+    def perf_replay_disposition(session_id: str, original_job_id: str) -> str:
+        """Return typed unsupported when this Perf job lacks a reviewed replay."""
+        return response(service.perf_replay_disposition(
+            session_id, original_job_id))
+
+    @server.tool
     def specialist_attachment(session_id: str, attachment_id: str) -> str:
         """Read one saved attachment after a client reconnects."""
         return response(service.specialist_attachment(session_id, attachment_id))

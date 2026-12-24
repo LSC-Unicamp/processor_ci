@@ -330,6 +330,31 @@ class CoordinationActions(CoordinationService):
                 atomic_json(path, saved)
         return saved
 
+    def perf_replay_disposition(self, session_id: str,
+                                original_job_id: str) -> dict:
+        """Report a missing reviewed Perf catalog as typed unsupported evidence."""
+        root, session, context = self._session(session_id)
+        if session["provider"] != "perf" or not _SHA.fullmatch(original_job_id):
+            raise ValueError("Perf replay session or job ID is invalid")
+        original, _ = self._read_specialist(root, session, context, original_job_id)
+        if original["stage"] != "asic":
+            return {"schema_version": 1, "session_id": session_id,
+                    "original_job_id": original_job_id, "status": "unsupported",
+                    "reason": "selected_perf_stage_has_no_asic_replay"}
+        diagnosis = _specialist_json(
+            self.repository / "components" / "perf",
+            [sys.executable, "-m", "scripts.job_cli", "--catalog",
+             context["catalog_path"], "asic-repair", "--job-id", original_job_id])
+        proposal = diagnosis.get("repair_proposal")
+        return {"schema_version": 1, "session_id": session_id,
+                "run_id": session["run_id"], "target_id": session["target_id"],
+                "original_job_id": original_job_id, "status": "unsupported",
+                "reason": "reviewed_candidate_catalog_required",
+                "diagnosis_code": diagnosis.get("code"),
+                "repair_status": proposal.get("status")
+                if isinstance(proposal, dict) else None,
+                "specialist_diagnosis_sha256": _digest(diagnosis)}
+
     def specialist_attachment(self, session_id: str, attachment_id: str) -> dict:
         root = self._session_path(session_id)
         if not _SHA.fullmatch(attachment_id):

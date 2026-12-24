@@ -121,16 +121,21 @@ target outcome rather than a moving-core or scheduler failure.
 
 ### I5 — Coordination and repository handoff
 
-- [ ] Expose the same registry, plan, target facts and result APIs through a
+- [x] Expose the same registry, plan, target facts and result APIs through a
   central MCP, including unresolved requirements and bounded repair proposals.
   The ordinary URL workflow remains callable without an agent.
-- [ ] Remove replaced legacy orchestration and document the supported CLI,
+- [x] Remove replaced legacy orchestration and document the supported CLI,
   target inventory, result retention and limits after the end-to-end command
   and comparison checks pass. Board execution is an additional tier when a
   physical board and pin binding exist.
 
-The proposed implementation sequence and AI evidence boundaries for these
-unchanged checks are in `docs/i5-mcp-coordination-plan.md`.
+The implementation sequence, dated Perf replay scope amendment, and AI
+evidence boundaries are in `docs/i5-mcp-coordination-plan.md`. The
+[I5 checkpoint](i5-coordination-actions-checkpoint.md) records the two URL
+runs, bounded target probe, specialist handoffs and replay disposition. The
+legacy command inventory found no root script whose caller and output were
+already covered by the URL CLI; those compatibility entry points remain.
+The original ASIC failures remain failures in retained history.
 
 ## Two different kinds of revision
 
