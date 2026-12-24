@@ -39,7 +39,8 @@ def test_perf_attachment_is_parent_bound_and_immutable(tmp_path: Path, monkeypat
                              {"perf": perf_pin})
     store.record_stage(run_id, "source", "passed", details={"checkout": str(source)})
     catalog = tmp_path / "catalog.json"
-    catalog.write_text(json.dumps({"selections": {"asic:target": {
+    perf_state = tmp_path / "perf-jobs"
+    catalog.write_text(json.dumps({"state_root": str(perf_state), "selections": {"asic:target": {
         "source_root": str(source), "admitted_config_sha256": "b" * 64,
     }}}))
     store.record_stage(run_id, "perf_asic", "failed", details={
@@ -64,6 +65,47 @@ def test_perf_attachment_is_parent_bound_and_immutable(tmp_path: Path, monkeypat
     assert service.attach_specialist_receipt(session["session_id"], _JOB) == attached
     assert service.specialist_attachment(session["session_id"],
                                          attached["attachment_id"]) == attached
+
+    review = tmp_path / "review.json"
+    review.write_text('{"status":"reviewed"}\n')
+    change = {"kind": "memory", "review_receipt": str(review),
+              "review_sha256": hashlib.sha256(review.read_bytes()).hexdigest()}
+    candidate_id = "4" * 64
+    candidate_plan = {"job_id": candidate_id, "plan_digest": "5" * 64,
+                      "stage": "asic", "state_root": str(perf_state)}
+    candidate_catalog = tmp_path / "candidate-catalog.json"
+    candidate_catalog.write_text(json.dumps({
+        "state_root": str(perf_state), "selections": {"asic:target": {
+            "source_root": str(source), "admitted_config_sha256": "b" * 64,
+            "replay_of": _JOB, "reviewed_change": change}}}))
+    admission_path = perf_state / candidate_id / "replay_admission.json"
+    admission_path.parent.mkdir(parents=True)
+    admission_path.write_text(json.dumps({
+        "kind": "perf-asic-replay-admission", "status": "admitted_for_disposable_replay",
+        "original_job_id": _JOB, "failing_plan_digest": _PLAN,
+        "candidate_plan_digest": candidate_plan["plan_digest"], "change": change}))
+
+    def replay_result(component, argv, **kwargs):
+        if argv[-1] == _JOB:
+            return saved_result(component, argv)
+        operation = argv[argv.index("--catalog") + 2]
+        if operation == "plan":
+            return {"plan": candidate_plan}
+        if operation == "status":
+            return {"job_id": candidate_id, "plan_digest": candidate_plan["plan_digest"],
+                    "plan": candidate_plan}
+        return {"job_id": candidate_id, "stage": "asic",
+                "plan_digest": candidate_plan["plan_digest"], "status": "succeeded"}
+
+    monkeypatch.setattr("processorci.coordination_actions._specialist_json", replay_result)
+    replay = service.attach_perf_replay(session["session_id"], _JOB, candidate_id,
+                                        str(candidate_catalog))
+    assert replay["status"] == "validated"
+    assert service.specialist_attachment(session["session_id"],
+                                         replay["attachment_id"]) == replay
+    candidate_catalog.write_text(candidate_catalog.read_text() + " ")
+    with pytest.raises(ValueError, match="candidate catalog changed"):
+        service.specialist_attachment(session["session_id"], replay["attachment_id"])
     saved = (tmp_path / "coordination" / "sessions" / session["session_id"] /
              f"attachment-{attached['attachment_id']}.json")
     saved.write_text("{}\n")

@@ -88,6 +88,12 @@ def parser() -> argparse.ArgumentParser:
     attach = commands.add_parser("attach-specialist", help="attach a specialist's saved result")
     attach.add_argument("session_id")
     attach.add_argument("result_id")
+    replay_attachment = commands.add_parser(
+        "attach-perf-replay", help="attach one reviewed disposable Perf ASIC replay")
+    replay_attachment.add_argument("session_id")
+    replay_attachment.add_argument("original_job_id")
+    replay_attachment.add_argument("candidate_job_id")
+    replay_attachment.add_argument("--candidate-catalog", required=True)
     attached = commands.add_parser("specialist-attachment", help="read a saved specialist attachment")
     attached.add_argument("session_id")
     attached.add_argument("attachment_id")
@@ -169,7 +175,8 @@ def main(argv: list[str] | None = None) -> int:
                 output = service.specialist_context(args.run_id, args.provider,
                                                     args.target_id)
             code = 0
-        elif args.command in {"open-specialist", "attach-specialist", "specialist-attachment", "propose-target",
+        elif args.command in {"open-specialist", "attach-specialist", "attach-perf-replay",
+                              "specialist-attachment", "propose-target",
                               "validate-target", "target-candidate"}:
             service = TargetProposals(state, Path(__file__).resolve().parents[1])
             if args.command == "open-specialist":
@@ -177,6 +184,10 @@ def main(argv: list[str] | None = None) -> int:
                                                          args.target_id)
             elif args.command == "attach-specialist":
                 output = service.attach_specialist_receipt(args.session_id, args.result_id)
+            elif args.command == "attach-perf-replay":
+                output = service.attach_perf_replay(
+                    args.session_id, args.original_job_id, args.candidate_job_id,
+                    args.candidate_catalog)
             elif args.command == "specialist-attachment":
                 output = service.specialist_attachment(args.session_id, args.attachment_id)
             elif args.command == "propose-target":

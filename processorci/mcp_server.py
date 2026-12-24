@@ -75,6 +75,13 @@ def create_server(*, state_root: str | Path,
         return response(service.attach_specialist_receipt(session_id, result_id))
 
     @server.tool
+    def attach_perf_replay(session_id: str, original_job_id: str,
+                           candidate_job_id: str, candidate_catalog: str) -> str:
+        """Attach one admitted disposable ASIC replay from Perf's MCP."""
+        return response(service.attach_perf_replay(
+            session_id, original_job_id, candidate_job_id, candidate_catalog))
+
+    @server.tool
     def specialist_attachment(session_id: str, attachment_id: str) -> str:
         """Read one saved attachment after a client reconnects."""
         return response(service.specialist_attachment(session_id, attachment_id))

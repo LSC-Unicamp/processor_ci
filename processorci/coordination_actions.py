@@ -220,6 +220,106 @@ class CoordinationActions(CoordinationService):
                 atomic_json(path, {"attachment_id": attachment_id, **payload})
         return {"attachment_id": attachment_id, **payload}
 
+    def attach_perf_replay(self, session_id: str, original_job_id: str,
+                           candidate_job_id: str, candidate_catalog: str) -> dict:
+        """Attach one Perf-admitted disposable replay, never select it for the run."""
+        root, session, context = self._session(session_id)
+        if session["provider"] != "perf" or not all(
+                _SHA.fullmatch(value) for value in (original_job_id, candidate_job_id)):
+            raise ValueError("Perf replay session or job ID is invalid")
+        original, _ = self._read_specialist(root, session, context, original_job_id)
+        if original["stage"] != "asic":
+            raise ValueError("Perf replay attachment supports reviewed ASIC jobs only")
+        catalog_path = Path(candidate_catalog)
+        if (not catalog_path.is_absolute() or catalog_path.is_symlink()
+                or not catalog_path.is_file()
+                or not catalog_path.resolve(strict=True).is_relative_to(self.state)
+                or catalog_path.stat().st_size > 16 * 1024 * 1024):
+            raise ValueError("Perf candidate catalog is unavailable or unsafe")
+        raw_catalog = catalog_path.read_bytes()
+        catalog_sha256 = hashlib.sha256(raw_catalog).hexdigest()
+        catalog = json.loads(raw_catalog)
+        original_catalog = read_json(Path(context["catalog_path"]))
+        target_id = session["target_id"]
+        selection = catalog.get("selections", {}).get(f"{original['stage']}:{target_id}")
+        source = self._selected_source(self._run(session["run_id"]))
+        if (not isinstance(selection, dict)
+                or selection.get("replay_of") != original_job_id
+                or not isinstance(selection.get("reviewed_change"), dict)
+                or source is None or selection.get("source_root") != source.as_posix()
+                or selection.get("admitted_config_sha256") != context["config_digest"]
+                or catalog.get("state_root") != original_catalog.get("state_root")):
+            raise ValueError("Perf replay catalog differs from parent selection")
+        component = self.repository / "components" / "perf"
+        selected_plan = _specialist_json(component, [
+            sys.executable, "-m", "scripts.job_cli", "--catalog", str(catalog_path),
+            "plan", "--stage", "asic", "--target", target_id])
+        status = _specialist_json(component, [sys.executable, "-m", "scripts.job_cli",
+                                              "--catalog", str(catalog_path), "status",
+                                              "--job-id", candidate_job_id])
+        plan = status.get("plan")
+        if (status.get("job_id") != candidate_job_id or not isinstance(plan, dict)
+                or plan.get("job_id") != candidate_job_id
+                or plan.get("stage") != original["stage"]
+                or plan.get("plan_digest") != status.get("plan_digest")
+                or plan.get("state_root") != catalog["state_root"]
+                or selected_plan.get("plan", {}).get("job_id") != candidate_job_id
+                or selected_plan.get("plan", {}).get("plan_digest") != plan["plan_digest"]):
+            raise ValueError("Perf replay job differs from selected catalog")
+        admission_path = Path(catalog["state_root"]) / candidate_job_id / "replay_admission.json"
+        if (not admission_path.resolve(strict=False).is_relative_to(self.state)
+                or admission_path.is_symlink()):
+            raise ValueError("Perf replay admission is unavailable or unsafe")
+        admission = read_json(admission_path)
+        if (admission.get("kind") != "perf-asic-replay-admission"
+                or admission.get("status") != "admitted_for_disposable_replay"
+                or admission.get("original_job_id") != original_job_id
+                or admission.get("failing_plan_digest") != original["plan_digest"]
+                or admission.get("candidate_plan_digest") != plan["plan_digest"]
+                or admission.get("change") != selection["reviewed_change"]):
+            raise ValueError("Perf replay admission differs from reviewed candidate")
+        reviewed = selection["reviewed_change"]
+        review_path = Path(reviewed.get("review_receipt", ""))
+        if (not review_path.is_absolute() or not review_path.resolve(strict=False).is_relative_to(self.state)
+                or _checked_file(review_path, reviewed.get("review_sha256", ""),
+                                 maximum=1024 * 1024) is None):
+            raise ValueError("Perf replay review receipt is unavailable or changed")
+        result = _specialist_json(component, [sys.executable, "-m", "scripts.job_cli",
+                                              "--catalog", str(catalog_path), "result",
+                                              "--job-id", candidate_job_id])
+        if (result.get("job_id") != candidate_job_id
+                or result.get("plan_digest") != plan["plan_digest"]
+                or result.get("stage") != original["stage"]):
+            raise ValueError("Perf replay result differs from admitted job")
+        payload = {"schema_version": 1, "session_id": session_id,
+                   "run_id": session["run_id"], "provider": "perf",
+                   "component_revision": context["component_revision"],
+                   "source_sha": context["source_sha"],
+                   "config_digest": context["config_digest"],
+                   "target_id": target_id, "result_id": candidate_job_id,
+                   "original_job_id": original_job_id,
+                   "candidate_catalog_sha256": catalog_sha256,
+                   "candidate_catalog_path": str(catalog_path),
+                   "status": "validated" if result.get("status") == "succeeded"
+                   else "evidence_only",
+                   "specialist_result": {"status": result.get("status"),
+                                         "stage": result["stage"],
+                                         "plan_digest": result["plan_digest"],
+                                         "admission_sha256": _digest(admission),
+                                         "result_sha256": _digest(result)}}
+        attachment_id = _digest(payload)
+        path = root / f"attachment-{attachment_id}.json"
+        with file_lock(root / ".attachments.lock"):
+            saved = {"attachment_id": attachment_id, **payload}
+            if path.exists():
+                if read_json(path) != saved:
+                    raise ValueError("existing Perf replay attachment differs")
+            else:
+                if len(list(root.glob("attachment-*.json"))) >= 16:
+                    raise ValueError("specialist attachment budget exhausted")
+                atomic_json(path, saved)
+        return saved
+
     def specialist_attachment(self, session_id: str, attachment_id: str) -> dict:
         root = self._session_path(session_id)
         if not _SHA.fullmatch(attachment_id):
@@ -230,4 +330,10 @@ class CoordinationActions(CoordinationService):
                 or _digest({key: value for key, value in saved.items()
                             if key != "attachment_id"}) != attachment_id):
             raise ValueError("specialist attachment identity changed")
+        if saved.get("candidate_catalog_sha256"):
+            path = Path(saved.get("candidate_catalog_path", ""))
+            if (not path.is_absolute() or not path.resolve(strict=False).is_relative_to(self.state)
+                    or _checked_file(path, saved["candidate_catalog_sha256"],
+                                     maximum=16 * 1024 * 1024) is None):
+                raise ValueError("Perf replay candidate catalog changed")
         return saved

@@ -5,6 +5,39 @@ current command and exact qualification limits are documented in the
 [URL onboarding checkpoint](docs/url-onboarding-checkpoint.md). The legacy
 FPGA/Jenkins commands below remain available during migration.
 
+## URL workflow and coordination
+
+Run the deterministic workflow with `python -m processorci.cli add URL`.
+`--branch` selects the tracked branch; `--top` requests a specific top.
+Without `--top`, Discover selects one and the run records other candidates.
+Use `--state-root STATE` on every command when the state is outside the
+default `.processorci-state` directory. The command does not require an MCP
+client or the optional FastMCP package.
+
+The saved `run_id` can be used with `status`, `inspect-run`, `unresolved`,
+`plan-work`, `evidence`, and `compare`. `cores`, `reconcile`, `queue`,
+`plan-queue`, `run-queue`, and `recover-queue` manage tracked moving-core
+work. `plan-work` pages every selected Tests case and keeps blocked cases
+visible. Each run records the host's selected FPGA and ASIC target inventory;
+board execution requires a detected board and its checked binding.
+
+For an interactive workflow, start
+`python -m processorci.mcp_server --state-root STATE`. It exposes the same
+read-only run views plus `open_specialist_session`,
+`attach_specialist_receipt`, `attach_perf_replay`, `propose_target_profile`,
+`validate_target_profile`, and `target_candidate_result`. The matching CLI
+commands are `open-specialist`, `attach-specialist`, `attach-perf-replay`, `propose-target`,
+`validate-target`, and `target-candidate`. Discover, Wrapper, and Perf keep
+their own MCPs and validation rules. A proposal remains private until a
+separate review selects it for a later ordinary run.
+
+Raw logs are retained for the latest three tested core commits; older runs
+keep their normalized summaries and evidence digests. Inspector's checked
+ISA handoff is deferred, so test selection uses the admitted ISA profile and
+reports unverified cases as blocked. The current target proposal probe covers
+one pinned VexRiscv direct-memory case. The legacy scripts documented below
+are compatibility commands with separate configuration and output contracts.
+
 [![Pylint](https://github.com/LSC-Unicamp/processor_ci/actions/workflows/pylint.yml/badge.svg)](https://github.com/LSC-Unicamp/processor_ci/actions/workflows/pylint.yml)  
 [![Python Code Format Check](https://github.com/LSC-Unicamp/processor_ci/actions/workflows/blue.yml/badge.svg)](https://github.com/LSC-Unicamp/processor_ci/actions/workflows/blue.yml)  
 
