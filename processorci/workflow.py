@@ -237,6 +237,26 @@ def _record_wrapper(store: RunStore, run_id: str, result: WrapperHandoff) -> Pat
     return retained_candidate
 
 
+def _case_package_digests(preflight: Any) -> dict[str, str]:
+    """Bind each selected case to its input, seed, oracle and requirements."""
+    digests: dict[str, str] = {}
+    for case in preflight.cases:
+        if case.case_id in digests:
+            raise ValueError(f"Tests selection repeats case ID: {case.case_id}")
+        payload = {
+            "family": case.family,
+            "case_id": case.case_id,
+            "assets": dict(sorted(case.asset_sha256.items())),
+            "seed": case.seed,
+            "oracle_sha256": case.oracle_sha256,
+            "requirements_sha256": case.requirements_sha256,
+        }
+        digests[case.case_id] = hashlib.sha256(json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+        ).encode()).hexdigest()
+    return digests
+
+
 def onboard(
     url: str,
     *,
@@ -288,6 +308,8 @@ def onboard(
             raise ValueError("requested top differs from the pinned generator profile")
     registry.upsert_observed(revision)
     store = RunStore(state)
+    case_summary: dict[str, dict[str, Any]] = {}
+    perf_summary: dict[str, dict[str, Any]] = {}
     run_id = store.start_run(
         revision.core_key, revision.branch, revision.sha,
         previous["config"]["digest"] if previous and previous.get("config") else None,
@@ -486,7 +508,6 @@ def onboard(
                     march_evidence_sha256=isa_profile.evidence_sha256 if isa_profile else None,
                     expected_component_revision=selected_pins["tests"],
                 )
-                store.bind_packages(run_id, {"tests_catalog": selection.catalog_sha256})
                 controller_root = Path(repository_root) / "components" / "controller"
                 communication_root = Path(repository_root) / "components" / "communication"
                 direct_case = next((case for case in selection.cases
@@ -596,12 +617,13 @@ def onboard(
                     details=target_facts.as_dict(),
                 )
                 if target_facts.status == "ready":
-                    store.bind_target(run_id, target_facts.digest)
+                    store.bind_target(run_id, target_facts.identity_digest)
                 preflight = preflight_tests(
                     selection=selection,
                     component_root=Path(repository_root) / "components" / "tests",
                     target_facts=target_facts,
                 )
+                store.bind_packages(run_id, _case_package_digests(preflight))
                 selected_assets = state / "work" / run_id / "tests" / "selected-assets.tar"
                 selected_assets_sha256 = archive_selected_assets(
                     preflight=preflight,
@@ -635,14 +657,6 @@ def onboard(
                                     path = case_root / name
                                     if path.is_file():
                                         store.record_artifact(run_id, "tests_case", path)
-                                store.record_stage(
-                                    run_id, "tests_case", outcome["status"],
-                                    (case_root / "run.stdout.log").read_bytes()
-                                    if (case_root / "run.stdout.log").is_file() else b"",
-                                    (case_root / "run.stderr.log").read_bytes()
-                                    if (case_root / "run.stderr.log").is_file() else b"",
-                                    details=outcome,
-                                )
                             except ValueError as exc:
                                 outcome["status"] = "blocked"
                                 outcome["reasons"] = [f"target:{exc}"]
@@ -669,14 +683,6 @@ def onboard(
                                     path = case_root / name
                                     if path.is_file():
                                         store.record_artifact(run_id, "tests_case", path)
-                                store.record_stage(
-                                    run_id, "tests_case", outcome["status"],
-                                    (case_root / "run.stdout.log").read_bytes()
-                                    if (case_root / "run.stdout.log").is_file() else b"",
-                                    (case_root / "run.stderr.log").read_bytes()
-                                    if (case_root / "run.stderr.log").is_file() else b"",
-                                    details=outcome,
-                                )
                             except ValueError as exc:
                                 outcome["status"] = "blocked"
                                 outcome["reasons"] = [f"target:{exc}"]
@@ -700,7 +706,25 @@ def onboard(
                                 if diagnostic is not None:
                                     break
                         outcome["first_diagnostic"] = diagnostic or "RTL target failed; see retained logs"
+                    if "execution" in outcome and case_root is not None:
+                        store.record_stage(
+                            run_id, "tests_case", outcome["status"],
+                            (case_root / "run.stdout.log").read_bytes()
+                            if (case_root / "run.stdout.log").is_file() else b"",
+                            (case_root / "run.stderr.log").read_bytes()
+                            if (case_root / "run.stderr.log").is_file() else b"",
+                            details=outcome,
+                        )
                     case_outcomes.append(outcome)
+                case_summary = {
+                    row["case_id"]: {
+                        "status": row["status"],
+                        "family": row["family"],
+                        "reasons": row.get("reasons", []),
+                        "first_diagnostic": row.get("first_diagnostic"),
+                    }
+                    for row in case_outcomes
+                }
                 case_statuses = [item["status"] for item in case_outcomes]
                 tests_status = ("failed" if "failed" in case_statuses else
                                 "passed" if case_statuses and all(
@@ -710,6 +734,7 @@ def onboard(
                                    selection.as_dict() | {
                                        "isa_profile": isa_profile.as_dict() if isa_profile else None,
                                        "target_facts_sha256": target_facts.digest,
+                                       "target_identity_sha256": target_facts.identity_digest,
                                        "selected_assets_sha256": selected_assets_sha256,
                                        "selected_assets_artifact_id": selected_assets_id,
                                        "preflight": preflight.as_dict(),
@@ -751,14 +776,19 @@ def onboard(
                                      f"{target.stage}-{target.target_id}"),
                         extra_python_paths=(contracts.root,),
                     )
+                    if perf.stage not in (None, target.stage) or perf.target_id not in (
+                            None, target.target_id):
+                        raise ValueError("Perf plan identity differs from selected target")
+                    plan_row = perf.as_dict() | {"stage": target.stage,
+                                                  "target_id": target.target_id}
                     store.record_stage(run_id, f"perf_{target.stage}_plan", perf.status,
                                        Path(perf.stdout_path).read_bytes() if perf.stdout_path else b"",
                                        Path(perf.stderr_path).read_bytes() if perf.stderr_path else b"",
-                                       details=perf.as_dict())
+                                       details=plan_row)
                     store.record_artifact(run_id, "perf", target.selection_path)
                     if perf.plan_path:
                         store.record_artifact(run_id, "perf", perf.plan_path)
-                    row = perf.as_dict()
+                    row = plan_row
                     if perf.status == "planned":
                         selected_catalog = json.loads(target.selection_path.read_text(encoding="utf-8"))
                         execution = execute_perf_job(
@@ -769,6 +799,9 @@ def onboard(
                                          f"{target.stage}-{target.target_id}-execution"),
                             extra_python_paths=(contracts.root,),
                         )
+                        if (execution.stage != target.stage
+                                or execution.target_id != target.target_id):
+                            raise ValueError("Perf execution identity differs from selected target")
                         row["status"] = execution.status
                         row["reason"] = execution.reason
                         row["execution"] = execution.as_dict()
@@ -787,6 +820,12 @@ def onboard(
                     else:
                         store.record_stage(run_id, f"perf_{target.stage}", "blocked", details=row)
                     perf_rows.append(row)
+                perf_summary = {
+                    f"{row['stage']}:{row['target_id']}": {
+                        "status": row["status"], "reason": row.get("reason"),
+                    }
+                    for row in perf_rows
+                }
                 missing_stages = tuple(stage for stage in REQUIRED_STAGES
                                        if not any(row["stage"] == stage for row in perf_rows))
                 for stage in missing_stages:
@@ -818,6 +857,7 @@ def onboard(
                           f"status {perf_status}, "
                           f"missing {', '.join(missing_stages) or 'no required stage'}")
                 terminal = ("failed" if perf_status == "failed" or tests_status == "failed"
+                            else "passed" if perf_status == tests_status == "passed"
                             else "blocked")
             else:
                 reason = f"Wrapper {wrapper_result.status}: {wrapper_result.reason}"
@@ -829,13 +869,17 @@ def onboard(
             "reason": reason, "config_path": str(config), "discover_report_path": str(report),
             "discover_validation_level": discovery_level,
             "wrapper_qualification": wrapper_result.qualification if wrapper_result else "none",
+            "cases": case_summary, "perf_targets": perf_summary,
         })
-        registry.mark_tested(revision.core_key, revision.sha, qualified=False)
+        registry.mark_tested(revision.core_key, revision.sha,
+                             qualified=terminal == "passed")
         return final
     except Exception as exc:
         store.record_stage(run_id, "orchestration", "crashed", stderr=str(exc),
                            details={"error_type": type(exc).__name__})
-        final = store.finish_run(run_id, "crashed", summary={"reason": str(exc)})
+        final = store.finish_run(run_id, "crashed", summary={
+            "reason": str(exc), "cases": case_summary, "perf_targets": perf_summary,
+        })
         registry.mark_tested(revision.core_key, revision.sha, qualified=False)
         return final
     finally:
