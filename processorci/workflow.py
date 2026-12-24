@@ -263,6 +263,7 @@ def onboard(
     state_root: Path,
     repository_root: Path,
     branch: str | None = None,
+    source_sha: str | None = None,
     top_module: str | None = None,
     max_candidates: int = 3,
     discover_timeout: int = 900,
@@ -293,9 +294,15 @@ def onboard(
     if any(selected_pins.get(name, value) != value for name, value in expected_contract_pins.items()):
         raise ValueError("selected configuration contracts differ from Infrastructure")
     selected_pins.update(expected_contract_pins)
-    revision = fetcher(url, state / "repositories", branch=branch, allow_local=allow_local)
+    fetch_options = {"branch": branch, "allow_local": allow_local}
+    if source_sha is not None:
+        fetch_options["selected_sha"] = source_sha
+    revision = fetcher(url, state / "repositories", **fetch_options)
     registry = CoreRegistry(state / "registry.json")
     previous = registry.get(revision.core_key)
+    if source_sha is not None and (revision.sha != source_sha or previous is None
+                                   or source_sha not in previous.get("observed_history", [])):
+        raise ValueError("queued source revision is not an observed exact commit")
     if top_module is not None:
         if previous and previous.get("config"):
             prior_config, _, _ = _previous_artifacts(state, previous)
@@ -306,7 +313,8 @@ def onboard(
         profile = select_generator_profile(state, revision.url, revision.sha)
         if profile is not None and profile.top_module != top_module:
             raise ValueError("requested top differs from the pinned generator profile")
-    registry.upsert_observed(revision)
+    if source_sha is None:
+        registry.upsert_observed(revision)
     store = RunStore(state)
     case_summary: dict[str, dict[str, Any]] = {}
     perf_summary: dict[str, dict[str, Any]] = {}

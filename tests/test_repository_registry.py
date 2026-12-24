@@ -147,6 +147,14 @@ class RepositoryRegistryTest(unittest.TestCase):
             self.assertNotEqual(first.sha, second.sha)
             self.assertEqual((first.checkout / "core.sv").read_text(), "first\n")
             self.assertEqual((second.checkout / "core.sv").read_text(), "second\n")
+            queued_first = fetch_repository(remote.as_uri(), root / "work", branch="main",
+                                            allow_local=True, selected_sha=first.sha)
+            self.assertEqual(queued_first.sha, first.sha)
+            self.assertEqual((queued_first.checkout / "core.sv").read_text(), "first\n")
+            with self.assertRaises(RepositoryError) as invalid:
+                fetch_repository(remote.as_uri(), root / "work", branch="main",
+                                 allow_local=True, selected_sha="short")
+            self.assertEqual(invalid.exception.code, "invalid_revision")
             registry.upsert_observed(second)
             registry.mark_tested(second.core_key, second.sha, qualified=False)
             entry = registry.get(second.core_key)

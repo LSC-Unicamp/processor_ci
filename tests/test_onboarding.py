@@ -151,6 +151,11 @@ def test_url_intake_saves_config_then_reuses_it_on_new_commit(tmp_path):
     assert entry["observed_commit"] == second_sha
     assert entry["tested_commit"] == second_sha
     assert entry["config"]["digest"] == first["config_digest"]
+    queued = onboard(remote.as_uri(), **options, branch="main", source_sha=first_sha)
+    assert queued["source_sha"] == first_sha
+    assert queued["config_digest"] == first["config_digest"]
+    assert registry.get(first["core_key"])["observed_commit"] == second_sha
+    assert registry.get(first["core_key"])["tested_commit"] == second_sha
 
 
 def test_public_updates_keep_prior_qualified_logs_and_compact_fourth_oldest(

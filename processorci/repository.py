@@ -272,14 +272,19 @@ def _materialize_submodules(checkout: Path, assets: SourceAssets, *, allow_local
 
 
 def fetch_repository(url: str, work_root: Path, *, branch: str | None = None,
-                     allow_local: bool = False) -> RepositoryRevision:
-    """Fetch the observed tip and materialize exactly that commit.
+                     allow_local: bool = False,
+                     selected_sha: str | None = None) -> RepositoryRevision:
+    """Fetch a branch and materialize its tip or an already queued commit.
 
     The cache is mutable under a lock; each SHA checkout is separate. A ref
     moving between resolution and fetch never changes the selected SHA.
+    A queued SHA can remain selectable after the branch advances.
     """
     canonical, core_key = canonical_repository_url(url, allow_local=allow_local)
-    selected_branch, sha = _head(canonical, branch)
+    selected_branch, observed_sha = _head(canonical, branch)
+    if selected_sha is not None and not _SHA.fullmatch(selected_sha):
+        raise RepositoryError("invalid_revision", "selected source SHA is not a full Git SHA")
+    sha = selected_sha if selected_sha is not None else observed_sha
     root = Path(work_root).resolve()
     root.mkdir(parents=True, exist_ok=True)
     cache_name = hashlib.sha256(canonical.encode()).hexdigest()
