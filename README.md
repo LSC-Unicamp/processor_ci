@@ -67,6 +67,7 @@ input snapshot and checks its structure without running HDL tools:
 ```bash
 python -m processorci.cli --state-root STATE validate-inputs https://github.com/OWNER/CORE.git --config core.json --wrapper-bundle wrapper-files/
 python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.git --config core.json
+python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.git --wrapper-bundle wrapper-files/
 python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.git --extension M
 python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.git --case-id RV32I/basic/CASE
 ```
@@ -74,10 +75,16 @@ python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.g
 `add --config` proceeds only when a fresh Discover validation publishes the
 exact submitted neutral config bytes. A different config is retained and
 blocked before Wrapper. A supplied wrapper bundle is currently a snapshot for
-review; there is no imported-wrapper qualification claim. `--family`,
+review and an input to Wrapper's single-file import. Qualification requires
+the imported file to compile and pass the existing exact behavioral suite.
+Extra helper files or a missing matching
+oracle leave the imported candidate unqualified. `--family`,
 `--extension`, and `--case-id` select from the pinned, ISA-compatible Tests
 inventory after Wrapper qualifies. The receipt identifies focused coverage
 separately from the default full compatible selection.
+
+For a supplied input tied to a known commit, add `--source-revision SHA`;
+the ordinary URL-only command continues to follow the current branch head.
 
 For an interactive workflow, start
 `python -m processorci.mcp_server --state-root STATE`. It exposes the same

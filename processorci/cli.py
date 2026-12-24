@@ -65,6 +65,10 @@ def parser() -> argparse.ArgumentParser:
     add.add_argument("--discover-timeout", type=_positive, default=900)
     add.add_argument("--config", type=Path,
                      help="neutral config; proceed only if fresh Discover publishes exact bytes")
+    add.add_argument("--wrapper-bundle", type=Path,
+                     help="single-file HDL bundle to import and qualify as the candidate")
+    add.add_argument("--source-revision",
+                     help="exact source commit for a supplied config or wrapper bundle")
     add.add_argument("--family", choices=("directed_basic", "directed_advanced",
                                            "act4", "riscv_dv"))
     add.add_argument("--extension", help="select cases for one extension of the admitted ISA")
@@ -191,14 +195,21 @@ def main(argv: list[str] | None = None) -> int:
     state = args.state_root.resolve()
     try:
         if args.command == "add":
+            if args.source_revision and args.config is None and args.wrapper_bundle is None:
+                raise ValueError("--source-revision requires a supplied config or wrapper bundle")
             selected_input = (prepare_inputs(
                 url=args.url, state_root=state, config_path=args.config,
-                top_module=args.top_module) if args.config is not None else None)
+                wrapper_bundle=args.wrapper_bundle,
+                source_revision=args.source_revision,
+                top_module=args.top_module)
+                if args.config is not None or args.wrapper_bundle is not None else None)
             receipt = onboard(
                 args.url,
                 state_root=state,
                 repository_root=Path(__file__).resolve().parents[1],
                 branch=args.branch,
+                source_sha=args.source_revision,
+                allow_locked_initial=bool(args.source_revision),
                 top_module=args.top_module,
                 max_candidates=args.max_candidates,
                 discover_timeout=args.discover_timeout,
@@ -206,6 +217,8 @@ def main(argv: list[str] | None = None) -> int:
                 test_case_id=args.case_id,
                 **({"submitted_config_path": Path(selected_input["config_path"]),
                     "submitted_config_sha256": selected_input["config_sha256"]}
+                   if selected_input and selected_input["config_path"] else {}),
+                **({"submitted_input_manifest_path": Path(selected_input["manifest_path"])}
                    if selected_input else {}),
             )
             output = receipt

@@ -164,3 +164,52 @@ def prepare_inputs(
             "config_sha256": config_record["sha256"] if config_record else None,
             "wrapper_bundle_path": str(directory / "wrapper") if bundle_records else None,
             "admission": manifest["admission"]}
+
+
+def verify_input_snapshot(manifest_path: Path) -> dict[str, Any]:
+    """Recheck every retained user byte before a later workflow stage."""
+    path = Path(manifest_path)
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("input snapshot manifest is unavailable")
+    raw = json.loads(path.read_bytes())
+    if not isinstance(raw, dict) or raw.get("schema_version") != 1:
+        raise ValueError("input snapshot manifest is malformed")
+    identity = {key: raw.get(key) for key in
+                ("repository", "core_key", "source_revision", "requested_top",
+                 "config", "wrapper_bundle")}
+    digest = hashlib.sha256(json.dumps(identity, sort_keys=True,
+                                       separators=(",", ":")).encode()).hexdigest()
+    if raw.get("snapshot_id") != digest or path.parent.name != digest:
+        raise ValueError("input snapshot identity differs")
+    config = raw.get("config")
+    if config is not None and (not isinstance(config, dict)
+                               or not isinstance(config.get("sha256"), str)):
+        raise ValueError("input config manifest is malformed")
+    if config is not None:
+        selected = _read_regular(path.parent / "config.json", _CONFIG_LIMIT)
+        if hashlib.sha256(selected).hexdigest() != config.get("sha256"):
+            raise ValueError("input config snapshot changed")
+    bundle = raw.get("wrapper_bundle")
+    if (not isinstance(bundle, list) or any(
+            not isinstance(item, dict) or
+            not isinstance(item.get("path"), str) or
+            not isinstance(item.get("sha256"), str) or
+            type(item.get("bytes")) is not int for item in bundle)):
+        raise ValueError("input wrapper manifest is malformed")
+    root = path.parent / "wrapper"
+    if root.is_symlink():
+        raise ValueError("input wrapper bundle changed to a symlink")
+    paths = list(root.rglob("*")) if root.exists() else []
+    if any(item.is_symlink() for item in paths):
+        raise ValueError("input wrapper bundle contains a symlink")
+    found = sorted(item.relative_to(root).as_posix() for item in paths
+                   if not item.is_dir())
+    expected = sorted(item["path"] for item in bundle)
+    if found != expected:
+        raise ValueError("input wrapper bundle files changed")
+    for item in bundle:
+        selected = _read_regular(root / item["path"], _BUNDLE_LIMIT)
+        if (len(selected) != item["bytes"] or
+                hashlib.sha256(selected).hexdigest() != item["sha256"]):
+            raise ValueError("input wrapper bundle bytes changed")
+    return raw

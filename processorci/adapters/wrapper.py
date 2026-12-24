@@ -15,7 +15,7 @@ from typing import Sequence
 
 _STEPS = (
     "inspect-project", "inspect-interface", "detect-bus", "list-adapters",
-    "select-adapter", "propose-connections", "render-wrapper",
+    "select-adapter", "propose-connections", "render-wrapper", "import-wrapper",
     "compile-wrapper", "validate-wrapper",
 )
 
@@ -111,6 +111,7 @@ def run_wrapper_workflow(
     command: Sequence[str] | None = None,
     extra_python_paths: Sequence[Path] = (),
     discover_report_path: Path | None = None,
+    import_bundle_path: Path | None = None,
 ) -> WrapperHandoff:
     """Run the deterministic path and report only fixed-fixture behavior evidence.
 
@@ -137,6 +138,11 @@ def run_wrapper_workflow(
         if discover_report_path.is_symlink() or not discover_report_path.is_file():
             raise ValueError("admitted Discover report is unavailable")
         discover_report_path = discover_report_path.resolve(strict=True)
+    if import_bundle_path is not None:
+        import_bundle_path = Path(import_bundle_path)
+        if import_bundle_path.is_symlink() or not import_bundle_path.is_dir():
+            raise ValueError("supplied wrapper bundle is unavailable")
+        import_bundle_path = import_bundle_path.resolve(strict=True)
     output_root.mkdir(mode=0o700, parents=True, exist_ok=False)
     state = output_root / "state"
     state.mkdir(mode=0o700)
@@ -250,9 +256,14 @@ def run_wrapper_workflow(
     binding = call("propose-connections", "--selection-id", selected["id"])
     if binding is None or binding.get("status") != "admitted_for_render" or not isinstance(binding.get("id"), str):
         return finish("failed", "Wrapper deterministic binding was not admitted")
-    candidate = call("render-wrapper", "--binding-id", binding["id"])
+    candidate = (call("import-wrapper", "--binding-id", binding["id"],
+                      "--bundle-dir", str(import_bundle_path))
+                 if import_bundle_path is not None else
+                 call("render-wrapper", "--binding-id", binding["id"]))
     if candidate is None or candidate.get("status") != "rendered_unvalidated" or not isinstance(candidate.get("id"), str):
-        return finish("failed", "Wrapper rendering failed")
+        return finish("unsupported" if import_bundle_path is not None else "failed",
+                      "supplied wrapper could not be imported as a single HDL candidate"
+                      if import_bundle_path is not None else "Wrapper rendering failed")
     candidate_id = candidate["id"]
     artifact_name = candidate.get("artifact")
     candidate_sha256 = candidate.get("sha256")

@@ -23,6 +23,7 @@ from processorci.adapters.wrapper import WrapperHandoff, run_wrapper_workflow
 from processorci.contracts import contract_api, infrastructure_contracts
 from processorci.generator_profiles import select_generator_profile
 from processorci.host_perf import discover_host_perf_targets
+from processorci.input_intake import verify_input_snapshot
 from processorci.perf_targets import REQUIRED_STAGES, select_perf_targets
 from processorci.pico_target import (
     CORE_REVISION as PICO_CORE_REVISION,
@@ -339,6 +340,7 @@ def onboard(
     allow_locked_initial: bool = False,
     submitted_config_path: Path | None = None,
     submitted_config_sha256: str | None = None,
+    submitted_input_manifest_path: Path | None = None,
     test_family: str | None = None,
     test_extension: str | None = None,
     test_case_id: str | None = None,
@@ -354,6 +356,16 @@ def onboard(
     selected_repository, _ = canonical_repository_url(url, allow_local=allow_local)
     if top_module is not None and not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_$]*", top_module):
         raise ValueError("requested top module is invalid")
+    selected_input = None
+    if submitted_input_manifest_path is not None:
+        selected_input = verify_input_snapshot(submitted_input_manifest_path)
+        if selected_input["repository"] != selected_repository:
+            raise ValueError("submitted input snapshot repository differs")
+        if selected_input["config"] is not None:
+            if (submitted_config_sha256 != selected_input["config"]["sha256"]
+                    or Path(submitted_config_path or "") !=
+                       Path(submitted_input_manifest_path).parent / "config.json"):
+                raise ValueError("submitted config differs from input snapshot")
     if submitted_config_path is not None:
         submitted = Path(submitted_config_path)
         if submitted.is_symlink() or not submitted.is_file():
@@ -459,6 +471,14 @@ def onboard(
             "sha256": submitted_config_sha256, "source_revision": revision.sha,
             "scope": "schema checked; exact Discover publication still required",
         })
+    if selected_input is not None:
+        store.record_artifact(run_id, "submitted_inputs", submitted_input_manifest_path)
+        if selected_input["wrapper_bundle"]:
+            store.record_stage(run_id, "submitted_wrapper", "snapshotted", details={
+                "snapshot_id": selected_input["snapshot_id"],
+                "files": selected_input["wrapper_bundle"],
+                "scope": "candidate import, compile and behavior remain required",
+            })
     try:
         if not assets["complete"]:
             reason = f"source assets incomplete: {assets['block_code']}"
@@ -646,6 +666,8 @@ def onboard(
             store.record_stage(run_id, "wrapper", "blocked", details={"reason": reason})
             terminal = "blocked"
         else:
+            if selected_input is not None:
+                verify_input_snapshot(submitted_input_manifest_path)
             wrapper_result = wrapper_runner(
                 config_path=config, source_root=revision.checkout,
                 component_root=Path(repository_root) / "components" / "wrapper",
@@ -654,6 +676,8 @@ def onboard(
                 expected_config_sha256=config_sha,
                 extra_python_paths=(contracts.root,),
                 **({"discover_report_path": report} if generated else {}),
+                **({"import_bundle_path": Path(submitted_input_manifest_path).parent / "wrapper"}
+                   if selected_input and selected_input["wrapper_bundle"] else {}),
             )
             retained_candidate = _record_wrapper(store, run_id, wrapper_result)
             if retained_candidate is not None:

@@ -17,8 +17,10 @@
   unprojected flat fields remain visibly unsupported or blocked. A historical
   wrapper validation label never qualifies a current run.
 - Supplied neutral configs can enter `add` only when a fresh Discover run
-  publishes byte-identical config bytes. Supplied wrapper bundles can be
-  snapshotted but cannot yet be imported and qualified by Wrapper. Focused
+  publishes byte-identical config bytes. A supplied single-file wrapper can
+  be imported and qualified only through the same exact compile and behavior
+  suite as a rendered candidate. Helper HDL bundles and unmatched behavioral
+  oracles remain unsupported. Focused
   Tests selection labels the selected subset and does not establish complete
   ISA coverage or a general execution target.
   Of its 202 wrappers, 134 have a positive RV-Bench validation record, four

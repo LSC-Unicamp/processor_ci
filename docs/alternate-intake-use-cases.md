@@ -1,7 +1,8 @@
 # Additional ProcessorCI entry paths — design review
 
 Date: 2026-12-24. Named catalog selection, parallel batch planning, supplied
-input snapshots, exact-match neutral config admission, and focused Tests
+input snapshots, exact-match neutral config admission, single-file imported
+Wrapper qualification, and focused Tests
 selection are implemented. The other paths remain proposals. This does not
 amend the frozen I0–I5 checks.
 
@@ -24,8 +25,8 @@ catalog's selected files, include order, frontend flags and compile dialect
 before Wrapper, Tests or Perf can run. Unmapped flat fields, required patches,
 unsupported repository origins and mismatches stay blocked or unsupported in
 per-config receipts. The imported wrapper validation label is retained as
-provenance only. This slice does not admit a supplied wrapper, new config
-version for a moving core, or arbitrary flat-to-neutral conversion.
+provenance only. New config versions for a moving core and arbitrary
+flat-to-neutral conversion remain unavailable.
 
 `validate-inputs URL --config FILE [--wrapper-bundle DIR]` also snapshots
 bounded user files with hashes and validates a neutral config against the
@@ -33,7 +34,15 @@ pinned Infrastructure schema, URL and optional top/revision. It does not run
 Discover, Wrapper or Tests. `add URL --config FILE` proceeds through the
 ordinary workflow only if Discover freshly publishes byte-identical neutral
 config input; a mismatch blocks before Wrapper. The snapshot of a supplied
-wrapper bundle remains pending a public Wrapper import-candidate API.
+wrapper bundle is rechecked and imported as one private candidate when it
+contains exactly one HDL file. Its candidate goes through the same compile
+and behavioral suite as rendered candidates. A helper-file bundle or absent
+matching oracle remains unqualified; the historical wrapper label does not
+substitute for current evidence.
+
+`add --source-revision SHA` is available with supplied inputs to select the
+exact reviewed core commit before fresh validation.
+
 `add URL [--family FAMILY] [--extension EXT] [--case-id ID]` filters only the
 already pinned, ISA-compatible Tests inventory after Wrapper qualification.
 The run records selected and excluded IDs, a selection digest, and whether
@@ -47,14 +56,14 @@ config and same-run report, asks Wrapper to generate and fully qualify a
 candidate, then selects ISA-compatible Tests and host Perf targets. `--top`
 restricts Discover's choice. The registry holds one immutable config per
 tracked core and branch. A new config digest cannot replace the admitted one.
-Supplied wrapper qualification and a separate ad hoc replay command are not
-yet available.
+General helper-file wrapper qualification and a separate ad hoc replay
+command are not yet available.
 
 Discover's current `revalidate` operation needs a prior Discover report. Its
 `--core-config` option is a bounded embedded-patch discovery path for Verilog,
 not general admission of an arbitrary neutral config. Wrapper's public
-workflow renders its own candidate and validates that candidate ID. It has no
-public operation for a supplied wrapper file. Test selection inventories all
+workflow renders its own candidate or imports one single-file bundle and
+validates that candidate ID. Test selection inventories all
 compatible committed cases. Actual RTL execution is presently tied to pinned
 PicoRV32 and VexRiscv target harnesses; other cases remain visibly blocked.
 The versioned RV-Bench catalog remains historical reference material; named
@@ -153,12 +162,11 @@ Perf targets.
    config hash. It must cover the intended Verilog/VHDL and generated-source
    profiles; existing `revalidate` remains for a previously admitted report.
    A flat RV-Bench config needs an explicit, checked migration first.
-3. **Supplied Wrapper admission.** Wrapper needs an import-candidate operation
-   that checks the ProcessorCI top interface, source/config/adapter profile,
-   helper HDL closure and candidate hash. Compilation and the complete
-   required behavioral suite must run on those exact bytes. Generation and
-   supplied-candidate validation may share the later steps, while failed or
-   repaired candidates retain separate lineage.
+3. **Supplied Wrapper admission.** The implemented single-file import checks
+   the selected source/config/adapter binding and candidate hash, then shares
+   compilation and the complete required behavioral suite with rendering.
+   General helper HDL closure and broader oracle support remain before
+   arbitrary bundles can qualify.
 4. **Multiple immutable profiles.** Replace the registry's single `config`
    field with versioned profiles keyed by source identity, top and config
    version. Extend queue items, run receipts and history to name the selected
