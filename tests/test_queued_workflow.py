@@ -3,8 +3,9 @@
 import hashlib
 import json
 
-from processorci.queued_workflow import run_queued_item, verify_queued_item
-from processorci.reconcile import read_queue
+from processorci.queued_workflow import (recover_interrupted_queue,
+                                         run_queued_item, verify_queued_item)
+from processorci.reconcile import claim_queued_item, read_queue
 from processorci.registry import CoreRegistry
 from processorci.repository import RepositoryRevision
 from processorci.results import RunStore
@@ -44,6 +45,10 @@ def test_queued_run_uses_exact_snapshot_and_blocks_changed_tool_pin(tmp_path):
     assert read_queue(state)["items"][0]["attempts"][0]["status"] == "blocked"
     from processorci.reconcile import retry_queued_item
     retry_queued_item(state, item_id)
+    claim = claim_queued_item(state, item_id)
+    assert claim is not None
+    assert recover_interrupted_queue(state)["items"] == [item_id]
+    assert read_queue(state)["items"][0]["attempts"][-1]["status"] == "interrupted"
     result = run_queued_item(state, tmp_path, item_id,
                              checked_pins=pins, runner=run)
     assert result["status"] == "passed"

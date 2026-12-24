@@ -10,12 +10,14 @@ import subprocess
 import sys
 
 from processorci.registry import CoreRegistry
-from processorci.queued_workflow import run_queued_item, verify_queued_item
+from processorci.queued_workflow import (recover_interrupted_queue,
+                                         run_queued_item, verify_queued_item)
 from processorci.reconcile import (read_queue, reconcile_all_tracked,
                                    reconcile_tracked_core, retry_queued_item)
 from processorci.repository import RepositoryError
 from processorci.results import RunStore
 from processorci.scheduler import run_plan
+from processorci.scheduler.storage import file_lock
 from processorci.sweep import build_queued_plan
 from processorci.workflow import component_pins, onboard
 
@@ -64,6 +66,7 @@ def parser() -> argparse.ArgumentParser:
     reconcile.add_argument("--push", action="store_true", help="scan after a push notification")
     commands.add_parser("queue", help="show the durable moving-core queue")
     commands.add_parser("plan-queue", help="show the immutable queued-core dependency plan")
+    commands.add_parser("recover-queue", help="retain orphan attempts and requeue them")
     run_queue = commands.add_parser("run-queue", help="execute queued cores with resource limits")
     run_queue.add_argument("--mode", choices=("serial", "parallel"), default="parallel")
     run_queue.add_argument("--max-jobs", type=_positive, default=2)
@@ -126,18 +129,30 @@ def main(argv: list[str] | None = None) -> int:
                 state, processorci_revision=_processorci_revision()).as_dict()
             code = 0
         elif args.command == "run-queue":
-            plan = build_queued_plan(state, processorci_revision=_processorci_revision())
-            sweep = run_plan(
-                plan, state, mode=args.mode, max_jobs=args.max_jobs,
-                memory_budget_bytes=args.memory_budget_gib * 1024 ** 3,
-                scratch_budget_bytes=args.scratch_budget_gib * 1024 ** 3)
+            with file_lock(state / ".queue-coordinator.lock"):
+                recover_interrupted_queue(state)
+                plan = build_queued_plan(state, processorci_revision=_processorci_revision())
+                sweep = run_plan(
+                    plan, state, mode=args.mode, max_jobs=args.max_jobs,
+                    memory_budget_bytes=args.memory_budget_gib * 1024 ** 3,
+                    scratch_budget_bytes=args.scratch_budget_gib * 1024 ** 3)
             output = sweep.as_dict()
             code = 0 if sweep.status == "passed" else 2
+        elif args.command == "recover-queue":
+            output = recover_interrupted_queue(state)
+            code = 0
         elif args.command in {"run-queued", "execute-queued"}:
             if args.command == "execute-queued":
+                if not os.environ.get("PROCESSORCI_JOB_ID"):
+                    raise ValueError("execute-queued requires a scheduler job")
                 _processorci_revision()
-            output = run_queued_item(
-                state, Path(__file__).resolve().parents[1], args.item_id)
+                output = run_queued_item(
+                    state, Path(__file__).resolve().parents[1], args.item_id)
+            else:
+                with file_lock(state / ".queue-coordinator.lock"):
+                    with file_lock(state / ".scheduler.lock"):
+                        output = run_queued_item(
+                            state, Path(__file__).resolve().parents[1], args.item_id)
             code = 0 if (output["status"] == "passed" or
                          (args.command == "execute-queued" and "run" in output)) else 2
         elif args.command == "verify-queued":

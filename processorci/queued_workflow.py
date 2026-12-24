@@ -10,6 +10,7 @@ from processorci.reconcile import (claim_queued_item, finish_queued_item,
                                    interrupt_queued_item, read_queue)
 from processorci.registry import CoreRegistry
 from processorci.results import RunStore
+from processorci.scheduler.storage import file_lock
 from processorci.workflow import component_pins, onboard
 
 
@@ -88,3 +89,16 @@ def verify_queued_item(state_root: Path, item_id: str) -> dict:
         raise ValueError("queued run receipt differs from its immutable selection")
     return {"status": "verified", "run_status": item["status"],
             "item_id": item_id, "run_id": run_id}
+
+
+def recover_interrupted_queue(state_root: Path) -> dict:
+    """Requeue orphan claims only after every local scheduler worker has stopped."""
+    state = Path(state_root).resolve()
+    recovered = []
+    with file_lock(state / ".scheduler.lock"):
+        for item in read_queue(state)["items"]:
+            if item["status"] == "running":
+                interrupt_queued_item(state, item["item_id"],
+                                      item["attempts"][-1]["attempt_id"])
+                recovered.append(item["item_id"])
+    return {"status": "recovered", "items": recovered}
