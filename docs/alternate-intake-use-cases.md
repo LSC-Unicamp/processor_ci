@@ -31,6 +31,10 @@ input to `add` or a source of current Wrapper qualification.
 | URL, neutral config and wrapper | Validate the specific config; import the exact wrapper and helper HDL as a candidate; compile and run its complete applicable Wrapper suite | Tests and Perf only on a fully qualified imported candidate |
 | URL and wrapper only | Discover produces and validates a config; bind the supplied wrapper to that exact config and source | Same qualification and downstream gates |
 | A config or wrapper from the versioned RV-Bench catalog | Resolve by catalog ID and hash; migrate a flat config to the neutral schema where supported; qualify against the current core checkout | Historical `validated` labels are provenance, never a current pass |
+| One named catalog configuration | Select its exact catalog key and display the matched core repository, top, config digest and qualification state before execution | Validate and run that one profile; retain its named identity in every receipt |
+| One core with several catalog configurations | Resolve by canonical repository identity and list every matching config name | Require an exact config choice for a single run, or explicitly queue all its variants |
+| Every config in a selected catalog | Freeze the catalog selection, selected source revisions, tool pins and per-config input identities in one batch plan | Queue one independent ProcessorCI workflow per config; keep unsupported and failed entries visible |
+| The selected catalog in parallel | Use the same immutable batch plan with a bounded parallel executor | Isolate each workspace and retain one receipt per config plus an aggregate batch summary |
 | Existing core, one ISA extension or named case | Reuse the selected source/config/wrapper profile; record the requested Tests subset and its case digests | Run the selected cases only; report partial coverage, without changing default scheduled runs |
 | Existing core, custom program | Import a versioned Tests package with program, ISA requirement, loading and result oracle | Preflight against a checked execution target; run or report a precise block |
 | New upstream commit | Revalidate each active config profile against the new source revision | Keep older profiles, receipts and comparisons intact; never silently rewrite inputs |
@@ -51,10 +55,18 @@ Keep `add URL` unchanged. Extend it with optional, explicit candidate inputs:
 processorci add URL [--branch BRANCH] [--top TOP]
                     [--config FILE | --config-ref CATALOG:KEY]
                     [--wrapper-bundle DIR | --wrapper-ref CATALOG:KEY]
+processorci configs list [--catalog CATALOG] [--core URL_OR_CORE_KEY]
+processorci configs show CATALOG:KEY
 processorci run CORE_KEY [--config-version ID] [--source-revision SHA]
                          [--family FAMILY] [--extension EXT] [--case-id ID]
                          [--stages tests,fpga,asic]
+processorci run --config-ref CATALOG:KEY [--plan]
 processorci run CORE_KEY --workload-package FILE [--stages tests]
+processorci enqueue --config-ref CATALOG:KEY [--plan]
+processorci enqueue --core URL_OR_CORE_KEY --all-profiles [--plan]
+processorci enqueue --all --catalog CATALOG [--plan]
+processorci run-queue --mode parallel --max-jobs N
+processorci batch-status BATCH_ID
 processorci profiles CORE_KEY
 processorci validate-inputs URL --config FILE [--wrapper-bundle DIR]
 ```
@@ -64,6 +76,19 @@ long run. `add` registers a core/profile and starts its first run; `run`
 reuses one admitted profile for an ad hoc or selected workload. `reconcile`
 continues to schedule the full default run for every active profile. Explicit
 `--stages` does not turn a selected-test run into full pipeline coverage.
+
+`configs list --core` resolves by canonical repository identity and shows all
+matching names. A unique match may be selected automatically; multiple matches
+require an exact key or explicit `--all-profiles`. `run --config-ref`
+selects one exact catalog entry and performs the same admission checks as
+`add --config-ref`. `enqueue --all --catalog` means all configuration keys in
+that sealed catalog selection, not all GitHub repositories or all RV-Bench
+tool jobs. `--plan` reports the selected count, identities, available inputs,
+known unsupported migrations, resource needs and expected stages without
+launching work. `run-queue` retains its existing serial/parallel modes and
+resource budgets; `batch-status` aggregates the batch without hiding failed
+or blocked config receipts. `--all-profiles` is explicit because one core may
+have several config variants and tops.
 
 The selectors must be unambiguous: `--case-id` names an exact committed case,
 `--extension` filters by a package's declared ISA requirement, and `--family`
@@ -117,6 +142,24 @@ Perf targets.
    `status`/`compare` views. Distinguish full default runs from focused runs,
    so a passing subset is not reported as complete ISA or pipeline coverage.
    Preserve the latest-three-commit raw-log policy per comparable profile.
+8. **Catalog selection and batch planning.** Index exact catalog IDs and
+   config keys alongside canonical repository URLs. Reject a missing or
+   ambiguous name. Freeze one batch selection manifest before launch: ordered
+   config refs and hashes, resolved source commits, component pins, stage and
+   test filters, and a batch ID. The imported correction 5 `config_keys` list
+   has 202 entries; its RV-Bench `jobs` list is a different set of tool jobs
+   and must not be used as ProcessorCI workflow count. One config may be
+   unsupported or lack source assets without suppressing the other entries.
+9. **Profile-aware queue.** The current queue identifies a job by core key and
+   source SHA, so two configurations of the same core at the same commit
+   collide. Include profile ID, config digest, wrapper choice, test-selection
+   digest, stage set and component pins in a stable job key. Use separate
+   scratch and retained receipts per job, allow resume and bounded retry,
+   and aggregate counts by passed, failed, blocked and unsupported. Limit
+   concurrency by CPU, available memory and scratch, with stage-specific
+   resource estimates; do not reserve the current whole-workflow 24 GiB for
+   a lightweight stage. A parallel batch is still one independently
+   validated workflow per selected configuration.
 
 Discover, Wrapper and Perf keep their specialist MCP repair operations. The
 central coordinator may route a failed candidate and attach the returned
