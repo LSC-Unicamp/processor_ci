@@ -17,7 +17,7 @@
   unprojected flat fields remain visibly unsupported or blocked. A historical
   wrapper validation label never qualifies a current run.
 - Supplied neutral configs can enter `add` only when a fresh Discover run
-  publishes byte-identical config bytes. A supplied single-file wrapper can
+  publishes byte-identical config bytes. A supplied HDL wrapper bundle can
   be imported and qualified only through the same exact compile and behavior
   suite as a rendered candidate. Helper HDL bundles and unmatched behavioral
   oracles remain unsupported. Focused

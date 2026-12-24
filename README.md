@@ -75,10 +75,10 @@ python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.g
 `add --config` proceeds only when a fresh Discover validation publishes the
 exact submitted neutral config bytes. A different config is retained and
 blocked before Wrapper. A supplied wrapper bundle is currently a snapshot for
-review and an input to Wrapper's single-file import. Qualification requires
-the imported file to compile and pass the existing exact behavioral suite.
-Extra helper files or a missing matching
-oracle leave the imported candidate unqualified. `--family`,
+review and an input to Wrapper's HDL bundle import. Qualification requires
+the imported wrapper and every helper source to compile and pass an applicable
+behavioral suite. A missing helper-aware oracle leaves the imported candidate
+unqualified. `--family`,
 `--extension`, and `--case-id` select from the pinned, ISA-compatible Tests
 inventory after Wrapper qualifies. The receipt identifies focused coverage
 separately from the default full compatible selection.

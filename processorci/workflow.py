@@ -293,9 +293,18 @@ def _record_wrapper(store: RunStore, run_id: str, result: WrapperHandoff) -> Pat
     if result.candidate_artifact:
         artifact_id = store.record_artifact(run_id, "wrapper", result.candidate_artifact)
         retained_candidate = store.runs / run_id / "artifacts" / artifact_id / "data"
+    retained_helpers = []
+    for helper in result.imported_helpers:
+        path = Path(helper["artifact"])
+        if path.is_symlink() or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != helper["sha256"]:
+            raise ValueError("imported Wrapper helper changed before run retention")
+        artifact_id = store.record_artifact(run_id, "wrapper_helper", path)
+        retained_helpers.append({"path": helper["path"], "sha256": helper["sha256"],
+                                 "artifact_id": artifact_id})
     status = ("passed" if result.status == "qualified" else
               "blocked" if result.status in {"unsupported", "behavior_only"} else "failed")
-    store.record_stage(run_id, "wrapper", status, details=result.as_dict())
+    store.record_stage(run_id, "wrapper", status,
+                       details=result.as_dict() | {"retained_imported_helpers": retained_helpers})
     return retained_candidate
 
 

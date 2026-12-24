@@ -66,7 +66,7 @@ def parser() -> argparse.ArgumentParser:
     add.add_argument("--config", type=Path,
                      help="neutral config; proceed only if fresh Discover publishes exact bytes")
     add.add_argument("--wrapper-bundle", type=Path,
-                     help="single-file HDL bundle to import and qualify as the candidate")
+                     help="HDL wrapper bundle, including helper sources, to import and qualify")
     add.add_argument("--source-revision",
                      help="exact source commit for a supplied config or wrapper bundle")
     add.add_argument("--family", choices=("directed_basic", "directed_advanced",

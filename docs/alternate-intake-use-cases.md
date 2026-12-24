@@ -1,7 +1,7 @@
 # Additional ProcessorCI entry paths — design review
 
 Date: 2026-12-24. Named catalog selection, parallel batch planning, supplied
-input snapshots, exact-match neutral config admission, single-file imported
+input snapshots, exact-match neutral config admission, imported HDL bundles,
 Wrapper qualification, and focused Tests
 selection are implemented. The other paths remain proposals. This does not
 amend the frozen I0–I5 checks.
@@ -62,7 +62,7 @@ command are not yet available.
 Discover's current `revalidate` operation needs a prior Discover report. Its
 `--core-config` option is a bounded embedded-patch discovery path for Verilog,
 not general admission of an arbitrary neutral config. Wrapper's public
-workflow renders its own candidate or imports one single-file bundle and
+workflow renders its own candidate or imports one HDL bundle and
 validates that candidate ID. Test selection inventories all
 compatible committed cases. Actual RTL execution is presently tied to pinned
 PicoRV32 and VexRiscv target harnesses; other cases remain visibly blocked.
@@ -162,11 +162,12 @@ Perf targets.
    config hash. It must cover the intended Verilog/VHDL and generated-source
    profiles; existing `revalidate` remains for a previously admitted report.
    A flat RV-Bench config needs an explicit, checked migration first.
-3. **Supplied Wrapper admission.** The implemented single-file import checks
-   the selected source/config/adapter binding and candidate hash, then shares
-   compilation and the complete required behavioral suite with rendering.
-   General helper HDL closure and broader oracle support remain before
-   arbitrary bundles can qualify.
+3. **Supplied Wrapper admission.** The import checks the selected
+   source/config/adapter binding, one `processorci_top` source, and every
+   bounded HDL helper byte. It compiles the complete source bundle and shares
+   behavioral validation with rendering. The pinned PicoRV32 replay includes
+   supplied helper sources in its behavioral command. Other bundles still need
+   a matching helper-aware oracle before full qualification.
 4. **Multiple immutable profiles.** Replace the registry's single `config`
    field with versioned profiles keyed by source identity, top and config
    version. Extend queue items, run receipts and history to name the selected

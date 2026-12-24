@@ -50,6 +50,8 @@ class WrapperHandoff:
     required_suite: tuple[str, ...] = ()
     completed_suite: tuple[str, ...] = ()
     missing_suite: tuple[str, ...] = ()
+    imported_bundle_sha256: str | None = None
+    imported_helpers: tuple[dict[str, str], ...] = ()
 
     def as_dict(self) -> dict:
         data = asdict(self)
@@ -164,6 +166,8 @@ def run_wrapper_workflow(
     required_suite: tuple[str, ...] = ()
     completed_suite: tuple[str, ...] = ()
     missing_suite: tuple[str, ...] = ()
+    imported_bundle_sha256: str | None = None
+    imported_helpers: tuple[dict[str, str], ...] = ()
 
     def finish(status: str, reason: str) -> WrapperHandoff:
         return WrapperHandoff(
@@ -174,6 +178,8 @@ def run_wrapper_workflow(
             candidate_sha256=candidate_sha256, state_dir=str(state), steps=tuple(steps),
             required_suite=required_suite, completed_suite=completed_suite,
             missing_suite=missing_suite,
+            imported_bundle_sha256=imported_bundle_sha256,
+            imported_helpers=imported_helpers,
         )
 
     def call(operation: str, *args: str) -> dict | None:
@@ -262,7 +268,7 @@ def run_wrapper_workflow(
                  call("render-wrapper", "--binding-id", binding["id"]))
     if candidate is None or candidate.get("status") != "rendered_unvalidated" or not isinstance(candidate.get("id"), str):
         return finish("unsupported" if import_bundle_path is not None else "failed",
-                      "supplied wrapper could not be imported as a single HDL candidate"
+                      "supplied wrapper HDL bundle could not be imported"
                       if import_bundle_path is not None else "Wrapper rendering failed")
     candidate_id = candidate["id"]
     artifact_name = candidate.get("artifact")
@@ -275,11 +281,30 @@ def run_wrapper_workflow(
     if _sha256(artifact) != candidate_sha256:
         return finish("failed", "Wrapper candidate artifact digest differs")
     candidate_artifact = str(artifact.resolve())
+    if import_bundle_path is not None:
+        imported_bundle_sha256 = candidate.get("imported_bundle_sha256")
+        files = candidate.get("imported_files")
+        if (not isinstance(imported_bundle_sha256, str) or len(imported_bundle_sha256) != 64
+                or not isinstance(files, list)):
+            return finish("failed", "imported bundle receipt is incomplete")
+        retained_helpers = []
+        for row in files:
+            if row["path"] == candidate.get("imported_file"):
+                continue
+            helper = state / "artifacts" / "imported" / imported_bundle_sha256 / row["path"]
+            if (helper.is_symlink() or not helper.is_file()
+                    or not helper.resolve().is_relative_to(state.resolve())
+                    or _sha256(helper) != row["sha256"]):
+                return finish("failed", "imported helper artifact differs")
+            retained_helpers.append({"path": row["path"], "sha256": row["sha256"],
+                                     "artifact": str(helper.resolve())})
+        imported_helpers = tuple(retained_helpers)
 
     compiled = call("compile-wrapper", "--candidate-id", candidate_id)
     if compiled is None or compiled.get("status") != "compiled" or not isinstance(compiled.get("id"), str):
         return finish("failed", "Wrapper candidate did not compile")
-    if compiled.get("candidate_id") != candidate_id or compiled.get("profile") != profile:
+    if (compiled.get("candidate_id") != candidate_id or compiled.get("profile") != profile
+            or compiled.get("imported_bundle_sha256") != imported_bundle_sha256):
         return finish("failed", "Wrapper compile identity differs from selected candidate")
     qualification = "compiled_only"
     validated = call("validate-wrapper", "--compile-id", compiled["id"])
@@ -311,6 +336,7 @@ def run_wrapper_workflow(
                 scope.get("source_revision") != source_revision or
                 scope.get("source_sha256") != selected_source_sha256 or
                 scope.get("candidate_sha256") != candidate_sha256 or
+                scope.get("imported_bundle_sha256") != imported_bundle_sha256 or
                 scope.get("profile") != profile):
             return finish("failed", "Wrapper qualification scope differs from selected job")
         qualification = "fully_qualified"
