@@ -5,9 +5,11 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import pytest
 
 from processorci.adapters.perf import inspect_perf_readiness
 from processorci.adapters.perf_execution import execute_perf_job
+from processorci.perf_measurements import normalize_selected_fpga_report
 from processorci.contracts import infrastructure_contracts
 
 
@@ -92,3 +94,72 @@ def test_selected_local_perf_job_retains_native_result_and_preflight(tmp_path):
     assert Path(result.result_path).is_file()
     assert result.start_argv[-5:] == ("start", "--stage", "fpga_metrics",
                                       "--target", "fixture-fpga")
+
+
+@pytest.mark.parametrize("frontend,platform,target,filename,csv_text,fmax", [
+    ("yosys", "colorlight_i9", "colorlight-i9-ecp5", "colorlight_i9_report.csv",
+     "Resource,Used,Available,Utilization %\n"
+     "FMAX,25.00,79.69,31.37%\nTRELLIS_COMB,3,100,3%\n"
+     "TRELLIS_FF,4,100,4%\nDP16KD,1,10,10%\n", 79.69),
+    ("vivado", "digilent_nexys4_ddr", "nexys4-vivado",
+     "digilent_nexys4_ddr_report.csv", "Type,Name,Value\n"
+     "FMAX (MHz),clk,105.90\nResource,Total LUTs,1516\n"
+     "Resource,Logic LUTs,1516\nResource,LUTRAMs,0\nResource,SRLs,0\n"
+     "Resource,FFs,1139\nResource,RAMB36,1\nResource,RAMB18,8\n"
+     "Resource,DSP Blocks,4\nPower,Dynamic (W),0.039\n"
+     "Power,Device Static (W),0.084\n", 105.9),
+])
+def test_selected_fpga_report_is_typed_and_fails_closed(
+        tmp_path, frontend, platform, target, filename, csv_text, fmax):
+    profile_path = tmp_path / "profile.json"
+    profile = {"target_id": target, "platform": platform, "stage": "fpga_metrics",
+               "frontend": {"name": frontend},
+               "clock": {"period_ns": 40 if frontend == "yosys" else 10,
+                         "port": "clk"}}
+    profile_path.write_text(json.dumps(profile))
+    report = tmp_path / "job" / "results" / "reports" / filename
+    report.parent.mkdir(parents=True)
+    report.write_text(csv_text)
+    sha = "a" * 64
+    plan = {"stage": "fpga_metrics", "job_id": sha, "plan_digest": sha,
+            "target_digest": sha, "frontend": {"name": frontend},
+            "clock": profile["clock"],
+            "expected_outputs": [f"reports/{filename}"],
+            "input_receipt": {"target_profile": profile,
+                              "profile_path": str(profile_path),
+                              "profile_sha256": _sha(profile_path),
+                              "source_snapshot": {"source_revision": "b" * 40},
+                              "config_sha256": sha}}
+    receipt = {"status": "succeeded", "exit_code": 0}
+    artifacts = [(str(report), _sha(report))]
+
+    def read(**changes):
+        args = {"plan": plan, "receipt": receipt, "artifacts": artifacts,
+                "target_id": target, "source_revision": "b" * 40,
+                "stage_config_sha256": sha}
+        return normalize_selected_fpga_report(**(args | changes))
+
+    measured = read()
+    assert measured["status"] == "measured"
+    assert measured["timing"]["reported_fmax_mhz"] == fmax
+    assert measured["timing"]["status"] == "report_only_not_board_qualified"
+    assert measured["target_id"] == target
+    assert measured["raw_report"] == {"path": str(report), "sha256": _sha(report)}
+    assert measured["resources"]
+    with pytest.raises(ValueError):
+        read(target_id="wrong-target")
+    with pytest.raises(ValueError):
+        read(artifacts=[(str(report), "0" * 64)])
+    with pytest.raises(ValueError):
+        read(stage_config_sha256="0" * 64)
+    report.write_text(csv_text.replace("MHz", "kHz") if frontend == "vivado"
+                      else csv_text.replace("31.37%", "31.37"))
+    with pytest.raises(ValueError):
+        read(artifacts=[(str(report), _sha(report))])
+    profile_path.write_text(profile_path.read_text() + "\n")
+    with pytest.raises(ValueError):
+        read(artifacts=[(str(report), _sha(report))])
+    assert normalize_selected_fpga_report(
+        plan=plan, receipt={"status": "failed", "exit_code": 1},
+        artifacts=artifacts, target_id=target, source_revision="b" * 40,
+        stage_config_sha256=sha) is None

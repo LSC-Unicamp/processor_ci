@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass
 from typing import Callable, Sequence
 
 from processorci.adapters.perf import PerfReadiness, _revision
+from processorci.perf_measurements import normalize_selected_fpga_report
 
 
 _HEX = re.compile(r"[0-9a-f]{64}\Z")
@@ -44,6 +45,7 @@ class PerfExecution:
     stdout_path: str | None = None
     stderr_path: str | None = None
     artifacts: tuple[tuple[str, str], ...] = ()
+    measurement: dict | None = None
 
     def as_dict(self) -> dict:
         result = asdict(self)
@@ -222,8 +224,18 @@ def execute_perf_job(
     status = result.get("status") if code == 0 and result else latest["status"]
     reason = ("Perf selected job completed" if code == 0 and result
               else "Perf execution ended; result normalization was unavailable")
+    measurement = None
+    if (code == 0 and result is not None and status in {"partial", "measured"}
+            and latest["status"] == "succeeded" and planned.stage == "fpga_metrics"):
+        measurement = normalize_selected_fpga_report(
+            plan=plan, receipt=receipt, artifacts=artifacts,
+            target_id=planned.target_id, source_revision=planned.source_revision,
+            stage_config_sha256=planned.stage_config_sha256)
+        if measurement is not None:
+            status = "measured"
+            reason = "Perf selected FPGA report normalized from pinned native evidence"
     return PerfExecution(status, reason, planned.stage, planned.target_id,
                          job_id, digest, start_argv, status_argv, result_argv,
                          str(start_out), str(start_err), str(status_path),
                          str(result_path), str(result_err), str(receipt_path),
-                         stdout_path, stderr_path, artifacts)
+                         stdout_path, stderr_path, artifacts, measurement)
