@@ -332,7 +332,25 @@ class RunStore:
             if receipt.get("status") not in _TERMINAL:
                 continue
             terminal.append(receipt)
-        terminal.sort(key=lambda r: (r["finished_at_ns"], r["run_id"]), reverse=True)
+        registry_path = self.root / "registry.json"
+        if registry_path.exists():
+            try:
+                registry = json.loads(registry_path.read_text())
+                tracked = registry["cores"][core_key]
+                history = tracked["observed_history"]
+                if (tracked["branch"] != branch or not isinstance(history, list)
+                        or len(history) != len(set(history))
+                        or any(not isinstance(sha, str) or not _SHA.fullmatch(sha)
+                               for sha in history)
+                        or any(row["source_sha"] not in history for row in terminal)):
+                    return  # Unknown ordering must never delete raw evidence.
+            except (OSError, ValueError, KeyError, TypeError):
+                return
+            rank = {sha: index for index, sha in enumerate(history)}
+            terminal.sort(key=lambda row: (rank[row["source_sha"]],
+                                           row["finished_at_ns"], row["run_id"]), reverse=True)
+        else:
+            terminal.sort(key=lambda row: (row["finished_at_ns"], row["run_id"]), reverse=True)
         newest: set[str] = set()
         for receipt in terminal:
             if len(newest) >= 3:

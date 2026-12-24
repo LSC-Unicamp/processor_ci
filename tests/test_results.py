@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +11,27 @@ from processorci.results import RunStore, _outcome_change
 
 
 class RunStoreTests(unittest.TestCase):
+    def test_late_old_revision_does_not_evict_newer_raw_logs(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            history = [f"{number:040x}" for number in range(1, 5)]
+            (root / "registry.json").write_text(json.dumps({
+                "schema_version": 1, "cores": {"example/core": {
+                    "branch": "main", "observed_history": history,
+                }},
+            }))
+            store = RunStore(root)
+            runs = {}
+            for sha in history:
+                run_id = store.start_run("example/core", "main", sha, None, {})
+                store.record_stage(run_id, "directed", "passed", f"commit={sha}\n")
+                runs[sha] = run_id
+            for sha in reversed(history):
+                store.finish_run(runs[sha], "passed")
+            self.assertFalse(store.get_run(runs[history[0]])["raw_logs_available"])
+            for sha in history[1:]:
+                self.assertTrue(store.get_run(runs[sha])["raw_logs_available"])
+
     def test_nonexecuted_cases_are_not_classified_as_failures(self) -> None:
         expected = {
             (None, "blocked"): "new_blocked",
