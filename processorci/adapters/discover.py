@@ -67,6 +67,89 @@ class RevalidationResult:
         return asdict(self) | {"argv": list(self.argv)}
 
 
+@dataclass(frozen=True)
+class ConfigValidationResult:
+    status: str
+    reason: str
+    config_sha256: str
+    source_revision: str
+    frontend: str
+    receipt_path: str | None
+    stdout_path: str
+    stderr_path: str
+    argv: tuple[str, ...]
+    return_code: int | None
+
+    def as_dict(self) -> dict:
+        return asdict(self) | {"argv": list(self.argv)}
+
+
+def validate_submitted_config(*, config_path: Path, source_root: Path,
+                              output_root: Path, component_root: Path,
+                              frontend: str, timeout_seconds: int = 120,
+                              extra_python_paths: Sequence[Path] = ()) -> ConfigValidationResult:
+    """Ask Discover to lint the exact supplied neutral job and retain its logs."""
+    config_path = Path(config_path).resolve(strict=True)
+    source_root = Path(source_root).resolve(strict=True)
+    component_root = Path(component_root).resolve(strict=True)
+    output_root = Path(output_root).absolute()
+    output_root.mkdir(parents=True, exist_ok=False)
+    lint_root = output_root / "lint"
+    argv = (sys.executable, "-m", "processor_discover.cli", "validate-config",
+            "--config", str(config_path), "--local-repo", str(source_root),
+            "--output-dir", str(lint_root), "--frontend", frontend,
+            "--timeout", str(timeout_seconds))
+    environment = os.environ.copy()
+    environment["PYTHONPATH"] = os.pathsep.join(
+        [*(str(Path(path).resolve(strict=True)) for path in extra_python_paths),
+         str(component_root)])
+    environment["PYTHONDONTWRITEBYTECODE"] = "1"
+    environment["PYTHONPYCACHEPREFIX"] = str(output_root / "pycache")
+    try:
+        run = subprocess.run(argv, cwd=output_root, env=environment,
+                             stdin=subprocess.DEVNULL, capture_output=True,
+                             timeout=timeout_seconds + 30, check=False)
+        stdout, stderr, return_code = run.stdout, run.stderr, run.returncode
+    except subprocess.TimeoutExpired as exc:
+        stdout = exc.stdout or b""
+        stderr = (exc.stderr or b"") + b"\nDiscover config validation timed out.\n"
+        return_code = None
+    except OSError as exc:
+        stdout, stderr, return_code = b"", str(exc).encode(), None
+    stdout_path = output_root / "discover.stdout.log"
+    stderr_path = output_root / "discover.stderr.log"
+    stdout_path.write_bytes(stdout)
+    stderr_path.write_bytes(stderr)
+    selected_sha = _sha256(config_path)
+    revision = _source_revision(source_root)
+    try:
+        envelope = _json_object(stdout.decode("utf-8"), "Discover validation result")
+    except (ValueError, UnicodeError):
+        envelope = {"status": "tool_failure", "error": "Discover returned no JSON result"}
+    receipt = lint_root / "receipt.json"
+    accepted = (return_code == 0 and envelope.get("status") == "validated"
+                and envelope.get("config_sha256") == selected_sha
+                and envelope.get("source_revision") == revision
+                and envelope.get("frontend") == frontend
+                and envelope.get("receipt_path") == str(receipt)
+                and receipt.is_file() and not receipt.is_symlink())
+    if accepted:
+        payload = json.loads(receipt.read_bytes())
+        accepted = (payload.get("status") == "validated"
+                    and payload.get("config_sha256") == selected_sha
+                    and payload.get("source_revision") == revision
+                    and payload.get("frontend") == frontend
+                    and payload.get("source_unchanged") is True)
+    return ConfigValidationResult(
+        status="validated" if accepted else "failed",
+        reason="selected source lint passed" if accepted else str(
+            envelope.get("error") or "Discover lint did not validate the selected job"),
+        config_sha256=selected_sha, source_revision=revision, frontend=frontend,
+        receipt_path=str(receipt) if receipt.is_file() else None,
+        stdout_path=str(stdout_path), stderr_path=str(stderr_path),
+        argv=argv, return_code=return_code)
+
+
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

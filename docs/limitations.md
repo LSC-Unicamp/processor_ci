@@ -34,6 +34,11 @@
   have a negative record, and 64 have no record. None receives a ProcessorCI
   `fully_qualified` handoff solely from that archive; its configs may also
   require external source checkouts and preparation.
+- `validate-config` checks a submitted direct neutral source job with its
+  selected frontend and then runs Wrapper qualification. Prepared generator
+  outputs, unresolved parameter catalogs and exceptional VHDL libraries need
+  a reviewed job before this command can lint them. A lint pass alone never
+  qualifies a Wrapper; a bus-only pass remains incomplete.
 - Inspector's checked ISA handoff is deferred. The admitted ISA profile drives
   test selection, and unverified cases remain blocked.
 - The execution-target proposal probe covers one pinned VexRiscv direct-memory

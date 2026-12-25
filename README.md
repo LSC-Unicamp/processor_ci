@@ -66,6 +66,9 @@ input snapshot and checks its structure without running HDL tools:
 
 ```bash
 python -m processorci.cli --state-root STATE validate-inputs https://github.com/OWNER/CORE.git --config core.json --wrapper-bundle wrapper-files/
+python -m processorci.cli --state-root STATE validate-config https://github.com/OWNER/CORE.git --config core.json
+python -m processorci.cli --state-root STATE validate-config --config core.json
+python -m processorci.cli --state-root STATE validate-config https://github.com/OWNER/CORE.git --config core.json --wrapper-bundle wrapper-files/
 python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.git --config core.json
 python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.git --wrapper-bundle wrapper-files/
 python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.git --extension M
@@ -74,7 +77,15 @@ python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.g
 
 `add --config` proceeds only when a fresh Discover validation publishes the
 exact submitted neutral config bytes. A different config is retained and
-blocked before Wrapper. A supplied wrapper bundle is currently a snapshot for
+blocked before Wrapper. `validate-config` instead lints the submitted neutral
+source job directly, then runs Wrapper's selected adapter and processor
+workloads without registering the core or launching Tests and Perf. It saves
+the exact frontend and Wrapper receipts under `STATE/validation-runs/`.
+Direct Verilog/SystemVerilog and VHDL source jobs are supported; generated
+sources and unresolved parameter catalogs need a reviewed preparation job.
+The command exits successfully only when lint and the applicable Wrapper
+workloads qualify the selected core; protocol-only results remain incomplete.
+A supplied wrapper bundle is currently a snapshot for
 review and an input to Wrapper's HDL bundle import. Qualification requires
 the imported wrapper and every helper source to compile and pass an applicable
 behavioral suite. A missing helper-aware oracle leaves the imported candidate

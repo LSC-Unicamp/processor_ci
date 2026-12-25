@@ -1,6 +1,6 @@
 # Additional ProcessorCI entry paths — design review
 
-Date: 2026-12-24. Named catalog selection, parallel batch planning, supplied
+Date: 2026-12-24; updated 2026-12-25 for submitted config validation. Named catalog selection, parallel batch planning, supplied
 input snapshots, exact-match neutral config admission, imported HDL bundles,
 Wrapper qualification, and focused Tests
 selection are implemented. The other paths remain proposals. This does not
@@ -31,7 +31,10 @@ flat-to-neutral conversion remain unavailable.
 `validate-inputs URL --config FILE [--wrapper-bundle DIR]` also snapshots
 bounded user files with hashes and validates a neutral config against the
 pinned Infrastructure schema, URL and optional top/revision. It does not run
-Discover, Wrapper or Tests. `add URL --config FILE` proceeds through the
+Discover, Wrapper or Tests. `validate-config URL --config FILE` now lints the
+submitted direct source job through Discover, then runs Wrapper's applicable
+adapter and processor workloads. It retains an isolated receipt and does not
+register the core or run Tests and Perf. `add URL --config FILE` proceeds through the
 ordinary workflow only if Discover freshly publishes byte-identical neutral
 config input; a mismatch blocks before Wrapper. The snapshot of a supplied
 wrapper bundle is rechecked and imported as one private candidate when it
@@ -60,7 +63,9 @@ tracked core and branch. A new config digest cannot replace the admitted one.
 General helper-file wrapper qualification and a separate ad hoc replay
 command are not yet available.
 
-Discover's current `revalidate` operation needs a prior Discover report. Its
+Discover's current `revalidate` operation needs a prior Discover report. The
+new `validate-config` operation checks direct neutral Verilog/SystemVerilog
+and VHDL jobs without an earlier report. Its
 `--core-config` option is a bounded embedded-patch discovery path for Verilog,
 not general admission of an arbitrary neutral config. Wrapper's public
 workflow renders its own candidate or imports one HDL bundle and
@@ -119,10 +124,12 @@ processorci run-queue --mode parallel --max-jobs N
 processorci batch-status BATCH_ID
 processorci profiles CORE_KEY
 processorci validate-inputs URL --config FILE [--wrapper-bundle DIR]
+processorci validate-config [URL] --config FILE [--wrapper-bundle DIR]
 ```
 
-`validate-inputs` is a dry admission check with receipts, useful before a
-long run. `add` registers a core/profile and starts its first run; `run`
+`validate-inputs` is a dry admission check with receipts. `validate-config`
+runs frontend lint and Wrapper workload qualification without a registered
+run. `add` registers a core/profile and starts its first run; `run`
 reuses one admitted profile for an ad hoc or selected workload. `reconcile`
 continues to schedule the full default run for every active profile. Explicit
 `--stages` does not turn a selected-test run into full pipeline coverage.
