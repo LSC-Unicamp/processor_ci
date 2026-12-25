@@ -14,7 +14,8 @@ from processorci.coordination import CoordinationService
 from processorci.catalog import Catalog, DEFAULT_CATALOG
 from processorci.catalog_runs import (build_catalog_plan, execute_catalog_entry,
                                       summarize_catalog_sweep)
-from processorci.config_validation import validate_config_workflow
+from processorci.config_validation import (validate_config_workflow,
+                                           validate_wrapper_workflow)
 from processorci.input_intake import prepare_inputs
 from processorci.target_proposals import TargetProposals
 from processorci.registry import CoreRegistry
@@ -82,13 +83,17 @@ def parser() -> argparse.ArgumentParser:
     validate_inputs.add_argument("--source-revision")
     validate_inputs.add_argument("--top", dest="top_module")
     validate_config = commands.add_parser(
-        "validate-config", help="lint a supplied neutral config and qualify its Wrapper")
+        "validate-config", help="check and lint a supplied neutral config")
     validate_config.add_argument("url", nargs="?",
                                  help="GitHub URL; defaults to the config's repository")
     validate_config.add_argument("--config", type=Path, required=True)
-    validate_config.add_argument("--wrapper-bundle", type=Path)
     validate_config.add_argument("--source-revision")
     validate_config.add_argument("--top", dest="top_module")
+    validate_wrapper = commands.add_parser(
+        "validate-wrapper", help="qualify a supplied Wrapper against a passed config receipt")
+    validate_wrapper.add_argument("--config-validation", type=Path, required=True,
+                                  help="receipt.json from validate-config")
+    validate_wrapper.add_argument("--wrapper-bundle", type=Path, required=True)
     configs = commands.add_parser("configs", help="inspect exact versioned configuration names")
     config_commands = configs.add_subparsers(dest="config_command", required=True)
     config_list = config_commands.add_parser("list", help="list catalog configurations")
@@ -242,8 +247,13 @@ def main(argv: list[str] | None = None) -> int:
             output = validate_config_workflow(
                 url=args.url, config_path=args.config, state_root=state,
                 repository_root=Path(__file__).resolve().parents[1],
-                wrapper_bundle=args.wrapper_bundle,
                 source_revision=args.source_revision, top_module=args.top_module)
+            code = 0 if output["status"] == "passed" else 2
+        elif args.command == "validate-wrapper":
+            output = validate_wrapper_workflow(
+                config_validation_receipt=args.config_validation,
+                wrapper_bundle=args.wrapper_bundle, state_root=state,
+                repository_root=Path(__file__).resolve().parents[1])
             code = 0 if output["status"] == "passed" else 2
         elif args.command == "configs":
             root = Path(__file__).resolve().parents[1]

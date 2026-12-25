@@ -31,18 +31,22 @@ flat-to-neutral conversion remain unavailable.
 `validate-inputs URL --config FILE [--wrapper-bundle DIR]` also snapshots
 bounded user files with hashes and validates a neutral config against the
 pinned Infrastructure schema, URL and optional top/revision. It does not run
-Discover, Wrapper or Tests. `validate-config URL --config FILE` now lints the
-submitted direct source job through Discover, then runs Wrapper's applicable
-adapter and processor workloads. It retains an isolated receipt and does not
-register the core or run Tests and Perf. `add URL --config FILE` proceeds through the
+Discover, Wrapper or Tests. `validate-config URL --config FILE` now checks the
+submitted direct source job through Discover frontend lint and retains a
+config-only receipt. `validate-wrapper` separately imports the supplied bundle
+with `--config-validation RECEIPT --wrapper-bundle DIR` and runs
+Wrapper's applicable adapter and processor workloads against that exact
+passing config receipt. Neither command registers the core or runs Tests and
+Perf. `add URL --config FILE` proceeds through the
 ordinary workflow only if Discover freshly publishes byte-identical neutral
 config input; a mismatch blocks before Wrapper. The snapshot of a supplied
-wrapper bundle is rechecked and imported as one private candidate when it
-contains exactly one HDL file. Its candidate goes through the same compile
-  and behavioral suite as rendered candidates. Its bus fixture and a selected
-  processor program must both pass before full qualification. A missing
-  matching program or protocol fixture leaves `missing_suite` populated; the
-  historical wrapper label does not substitute for current evidence.
+wrapper bundle is rechecked and imported as one private candidate with one
+top-level wrapper source and any required helper HDL. Its candidate goes
+through the same compile and behavioral suite as rendered candidates. Its
+bus fixture and a selected processor program must both pass before full
+qualification. A missing matching program or protocol fixture leaves
+`missing_suite` populated; the historical wrapper label does not substitute
+for current evidence.
 
 `add --source-revision SHA` is available with supplied inputs to select the
 exact reviewed core commit before fresh validation.
@@ -60,8 +64,9 @@ config and same-run report, asks Wrapper to generate and fully qualify a
 candidate, then selects ISA-compatible Tests and host Perf targets. `--top`
 restricts Discover's choice. The registry holds one immutable config per
 tracked core and branch. A new config digest cannot replace the admitted one.
-General helper-file wrapper qualification and a separate ad hoc replay
-command are not yet available.
+The separate `validate-wrapper` command qualifies a supplied bundle after a
+passing config validation; it does not register a core or launch Tests and
+Perf.
 
 Discover's current `revalidate` operation needs a prior Discover report. The
 new `validate-config` operation checks direct neutral Verilog/SystemVerilog
@@ -124,12 +129,14 @@ processorci run-queue --mode parallel --max-jobs N
 processorci batch-status BATCH_ID
 processorci profiles CORE_KEY
 processorci validate-inputs URL --config FILE [--wrapper-bundle DIR]
-processorci validate-config [URL] --config FILE [--wrapper-bundle DIR]
+processorci validate-config [URL] --config FILE
+processorci validate-wrapper --config-validation RECEIPT --wrapper-bundle DIR
 ```
 
 `validate-inputs` is a dry admission check with receipts. `validate-config`
-runs frontend lint and Wrapper workload qualification without a registered
-run. `add` registers a core/profile and starts its first run; `run`
+runs frontend lint; `validate-wrapper` qualifies a supplied bundle against a
+passing config-validation receipt. Both run without registration. `add`
+registers a core/profile and starts its first run; `run`
 reuses one admitted profile for an ad hoc or selected workload. `reconcile`
 continues to schedule the full default run for every active profile. Explicit
 `--stages` does not turn a selected-test run into full pipeline coverage.
