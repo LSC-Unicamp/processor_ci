@@ -40,6 +40,12 @@
   a reviewed job before this command can lint them. `validate-wrapper` uses a
   passing config receipt to qualify a supplied bundle separately. A lint pass
   alone never qualifies a Wrapper; a bus-only pass remains incomplete.
+- `admit-profile` preserves passing config and Wrapper receipts as one exact
+  source/config/candidate version. `run-profile` replays the pinned Wrapper
+  bundle before downstream work. These profiles do not silently move to a new
+  upstream commit; each new revision needs fresh validation and admission.
+  Legacy `add` and its single-config reconciliation queue retain their
+  existing selection until profile-aware update scheduling is implemented.
 - Inspector's checked ISA handoff is deferred. The admitted ISA profile drives
   test selection, and unverified cases remain blocked.
 - The execution-target proposal probe covers one pinned VexRiscv direct-memory

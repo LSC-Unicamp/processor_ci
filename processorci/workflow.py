@@ -353,6 +353,7 @@ def onboard(
     test_family: str | None = None,
     test_extension: str | None = None,
     test_case_id: str | None = None,
+    admitted_profile: dict | None = None,
 ) -> dict[str, Any]:
     """Run the finite URL-only slice and report every unqualified stage.
 
@@ -363,6 +364,19 @@ def onboard(
     state = Path(state_root).resolve()
     state.mkdir(parents=True, exist_ok=True)
     selected_repository, _ = canonical_repository_url(url, allow_local=allow_local)
+    if admitted_profile is not None:
+        if (submitted_config_path is not None or submitted_input_manifest_path is not None
+                or catalog_config_path is not None):
+            raise ValueError("admitted profile cannot be combined with submitted inputs")
+        if admitted_profile.get("repository") != selected_repository:
+            raise ValueError("admitted profile repository differs")
+        if branch is not None and branch != admitted_profile.get("branch"):
+            raise ValueError("admitted profile branch differs")
+        if source_sha is not None and source_sha != admitted_profile.get("source_revision"):
+            raise ValueError("admitted profile source revision differs")
+        source_sha = admitted_profile["source_revision"]
+        if top_module is not None and top_module != admitted_profile.get("top_module"):
+            raise ValueError("admitted profile top differs")
     if top_module is not None and not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_$]*", top_module):
         raise ValueError("requested top module is invalid")
     selected_input = None
@@ -402,10 +416,14 @@ def onboard(
     if any(selected_pins.get(name, value) != value for name, value in expected_contract_pins.items()):
         raise ValueError("selected configuration contracts differ from Infrastructure")
     selected_pins.update(expected_contract_pins)
+    if admitted_profile is not None and admitted_profile.get("component_pins") != selected_pins:
+        raise ValueError("admitted profile component pins differ")
     fetch_options = {"branch": branch, "allow_local": allow_local}
     if source_sha is not None:
         fetch_options["selected_sha"] = source_sha
     revision = fetcher(url, state / "repositories", **fetch_options)
+    if admitted_profile is not None and revision.branch != admitted_profile.get("branch"):
+        raise ValueError("fetched branch differs from admitted profile")
     if (submitted_config_path is not None
             and submitted_core.get("source_revision") not in (None, revision.sha)):
         raise ValueError("submitted config source revision differs from fetched source")
@@ -431,7 +449,7 @@ def onboard(
                                        or (previous is not None and
                                            source_sha not in previous.get("observed_history", []))):
             raise ValueError("queued source revision is not an observed exact commit")
-        if top_module is not None:
+        if top_module is not None and admitted_profile is None:
             if previous and previous.get("config"):
                 prior_config, _, _ = _previous_artifacts(state, previous)
                 prior = json.loads(prior_config.read_bytes())
@@ -456,8 +474,10 @@ def onboard(
     test_choice = None
     run_id = store.start_run(
         revision.core_key, revision.branch, revision.sha,
-        previous["config"]["digest"] if previous and previous.get("config") else None,
+        (admitted_profile["config_sha256"] if admitted_profile is not None else
+         previous["config"]["digest"] if previous and previous.get("config") else None),
         selected_pins,
+        profile_id=admitted_profile["profile_id"] if admitted_profile else None,
     )
     if assigned_work:
         work_root = work_parent / run_id
@@ -498,7 +518,35 @@ def onboard(
             })
             registry.mark_tested(revision.core_key, revision.sha, qualified=False)
             return final
-        if previous and previous.get("config"):
+        if admitted_profile is not None:
+            relative = Path(admitted_profile["config_path"])
+            config = state / relative
+            if (relative.is_absolute() or ".." in relative.parts or config.is_symlink()
+                    or not config.is_file() or not config.resolve(strict=True).is_relative_to(state)
+                    or hashlib.sha256(config.read_bytes()).hexdigest()
+                       != admitted_profile["config_sha256"]):
+                raise ValueError("admitted profile config changed")
+            config_sha = admitted_profile["config_sha256"]
+            receipt = state / admitted_profile["config_validation_receipt"]
+            report = receipt.parent / "discover" / "lint" / "receipt.json"
+            if report.is_symlink() or not report.is_file():
+                raise ValueError("admitted profile lint evidence is unavailable")
+            store.record_artifact(run_id, "discover", config)
+            store.record_artifact(run_id, "discover", report)
+            store.record_stage(run_id, "discover", "passed", details={
+                "validation_level": "admitted_config_receipt",
+                "profile_id": admitted_profile["profile_id"],
+                "config_sha256": config_sha,
+                "source_revision": revision.sha,
+            })
+            store.record_stage(run_id, "profile", "passed", details={
+                "profile_id": admitted_profile["profile_id"],
+                "version": admitted_profile["version"],
+                "wrapper_candidate_sha256": admitted_profile["wrapper_candidate_sha256"],
+            })
+            store.bind_config(run_id, config_sha)
+            discovery_level = "admitted_config_receipt"
+        elif previous and previous.get("config"):
             config, report, config_sha = _previous_artifacts(state, previous)
             if (submitted_config_sha256 is not None
                     and config_sha != submitted_config_sha256):
@@ -685,9 +733,19 @@ def onboard(
                 expected_config_sha256=config_sha,
                 extra_python_paths=(contracts.root,),
                 **({"discover_report_path": report} if generated else {}),
-                **({"import_bundle_path": Path(submitted_input_manifest_path).parent / "wrapper"}
+                **({"import_bundle_path": state / admitted_profile["wrapper_bundle_path"]}
+                   if admitted_profile is not None else
+                   {"import_bundle_path": Path(submitted_input_manifest_path).parent / "wrapper"}
                    if selected_input and selected_input["wrapper_bundle"] else {}),
             )
+            if (admitted_profile is not None and wrapper_result.status == "qualified"
+                    and (wrapper_result.candidate_sha256 !=
+                         admitted_profile["wrapper_candidate_sha256"]
+                         or wrapper_result.imported_bundle_sha256 !=
+                            admitted_profile["wrapper_bundle_sha256"]
+                         or wrapper_result.component_revision != selected_pins["wrapper"]
+                         or wrapper_result.qualification != "fully_qualified")):
+                raise ValueError("admitted Wrapper replay differs from validated candidate")
             retained_candidate = _record_wrapper(store, run_id, wrapper_result)
             if retained_candidate is not None:
                 wrapper_result = replace(wrapper_result,
@@ -795,8 +853,9 @@ def onboard(
                         expected_controller_revision=selected_pins["controller"],
                         expected_communication_revision=selected_pins["communication"],
                         source_root=revision.checkout, source_paths=("VexRiscv.v",),
-                        discover_report_path=report,
-                        discover_report_sha256=hashlib.sha256(report.read_bytes()).hexdigest(),
+                        **({"discover_report_path": report,
+                            "discover_report_sha256": hashlib.sha256(report.read_bytes()).hexdigest()}
+                           if admitted_profile is None else {}),
                         evidence_root=harness_root,
                         evidence_paths=("tb.sv", "profile.json"),
                     )
@@ -824,8 +883,9 @@ def onboard(
                         expected_controller_revision=selected_pins["controller"],
                         expected_communication_revision=selected_pins["communication"],
                         source_root=revision.checkout, source_paths=("picorv32.v",),
-                        discover_report_path=report,
-                        discover_report_sha256=hashlib.sha256(report.read_bytes()).hexdigest(),
+                        **({"discover_report_path": report,
+                            "discover_report_sha256": hashlib.sha256(report.read_bytes()).hexdigest()}
+                           if admitted_profile is None else {}),
                         evidence_root=harness_root,
                         evidence_paths=("tb.sv", "processor_ci_defines.vh", "program.hex",
                                         "wrapper.sv", "target_profile.json"),
@@ -1100,6 +1160,7 @@ def onboard(
         final = store.finish_run(run_id, terminal, summary={
             "reason": reason, "config_path": str(config), "discover_report_path": str(report),
             "discover_validation_level": discovery_level,
+            "profile_id": admitted_profile["profile_id"] if admitted_profile else None,
             "wrapper_qualification": wrapper_result.qualification if wrapper_result else "none",
             "tests_scope": test_choice.scope if test_choice else None,
             "tests_selection_digest": test_choice.digest if test_choice else None,

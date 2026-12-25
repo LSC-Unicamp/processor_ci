@@ -2,7 +2,7 @@
 
 Date: 2026-12-24; updated 2026-12-25 for submitted config validation. Named catalog selection, parallel batch planning, supplied
 input snapshots, exact-match neutral config admission, imported HDL bundles,
-Wrapper qualification, and focused Tests
+Wrapper qualification, versioned receipt admission, and focused Tests
 selection are implemented. The other paths remain proposals. This does not
 amend the frozen I0–I5 checks.
 
@@ -25,7 +25,8 @@ catalog's selected files, include order, frontend flags and compile dialect
 before Wrapper, Tests or Perf can run. Unmapped flat fields, required patches,
 unsupported repository origins and mismatches stay blocked or unsupported in
 per-config receipts. The imported wrapper validation label is retained as
-provenance only. New config versions for a moving core and arbitrary
+provenance only. Receipt-backed profile versions are now available for exact
+source commits; automatic profile migration to a new commit and arbitrary
 flat-to-neutral conversion remain unavailable.
 
 `validate-inputs URL --config FILE [--wrapper-bundle DIR]` also snapshots
@@ -37,7 +38,9 @@ config-only receipt. `validate-wrapper` separately imports the supplied bundle
 with `--config-validation RECEIPT --wrapper-bundle DIR` and runs
 Wrapper's applicable adapter and processor workloads against that exact
 passing config receipt. Neither command registers the core or runs Tests and
-Perf. `add URL --config FILE` proceeds through the
+Perf. `admit-profile` binds their passing receipts into an immutable numbered
+profile; `run-profile` selects that exact source/config/Wrapper version and
+replays Wrapper qualification before Tests and Perf. `add URL --config FILE` proceeds through the
 ordinary workflow only if Discover freshly publishes byte-identical neutral
 config input; a mismatch blocks before Wrapper. The snapshot of a supplied
 wrapper bundle is rechecked and imported as one private candidate with one
@@ -62,8 +65,9 @@ are never counted as passed.
 `add URL` fetches a GitHub revision, runs Discover, admits its published neutral
 config and same-run report, asks Wrapper to generate and fully qualify a
 candidate, then selects ISA-compatible Tests and host Perf targets. `--top`
-restricts Discover's choice. The registry holds one immutable config per
-tracked core and branch. A new config digest cannot replace the admitted one.
+restricts Discover's choice. The legacy `add` selection holds one immutable
+config per tracked core and branch. Versioned receipt profiles are stored
+alongside it; a new config digest cannot replace the legacy selection.
 The separate `validate-wrapper` command qualifies a supplied bundle after a
 passing config validation; it does not register a core or launch Tests and
 Perf.
@@ -87,16 +91,16 @@ qualification.
 | --- | --- | --- |
 | GitHub URL only | Current Discover publication and Wrapper generation | Default full compatible Tests selection and available Perf targets |
 | URL and neutral config | Copy exact input, check schema/repository/top/source paths, run a fresh Discover frontend job for those **specific** bytes and source revision | Generate and fully validate Wrapper; then Tests and Perf |
-| URL, neutral config and wrapper | Validate the specific config; import the exact wrapper and helper HDL as a candidate; compile and run its complete applicable Wrapper suite | Tests and Perf only on a fully qualified imported candidate |
+| URL, neutral config and wrapper | Validate the specific config and supplied Wrapper separately, then admit their passing receipts as a versioned profile | `run-profile` replays the exact imported candidate before Tests and Perf |
 | URL and wrapper only | Discover produces and validates a config; bind the supplied wrapper to that exact config and source | Same qualification and downstream gates |
 | A config or wrapper from the versioned RV-Bench catalog | Resolve by catalog ID and hash; migrate a flat config to the neutral schema where supported; qualify against the current core checkout | Historical `validated` labels are provenance, never a current pass |
 | One named catalog configuration | Select its exact catalog key and display the matched core repository, top, config digest and qualification state before execution | Validate and run that one profile; retain its named identity in every receipt |
-| One core with several catalog configurations | Resolve by canonical repository identity and list every matching config name | Require an exact config choice for a single run, or explicitly queue all its variants |
+| One core with several catalog configurations or admitted profiles | Resolve by canonical repository identity and list every matching config or admitted version | Require an exact choice for a single run, or explicitly queue catalog variants |
 | Every config in a selected catalog | Freeze the catalog selection, selected source revisions, tool pins and per-config input identities in one batch plan | Queue one independent ProcessorCI workflow per config; keep unsupported and failed entries visible |
 | The selected catalog in parallel | Use the same immutable batch plan with a bounded parallel executor | Isolate each workspace and retain one receipt per config plus an aggregate batch summary |
 | Existing core, one ISA extension or named case | Reuse the selected source/config/wrapper profile; record the requested Tests subset and its case digests | Run the selected cases only; report partial coverage, without changing default scheduled runs |
 | Existing core, custom program | Import a versioned Tests package with program, ISA requirement, loading and result oracle | Preflight against a checked execution target; run or report a precise block |
-| New upstream commit | Revalidate each active config profile against the new source revision | Keep older profiles, receipts and comparisons intact; never silently rewrite inputs |
+| New upstream commit | Legacy `reconcile` revalidates its selected config; receipt-backed profiles remain pinned to their exact source commits | Admit a new profile version after fresh config and Wrapper validation; keep older receipts intact |
 
 The ISA a DUT claims to implement and the **test subset** a user requests are
 different inputs. An extension filter selects tests from an admitted ISA; it
@@ -131,11 +135,16 @@ processorci profiles CORE_KEY
 processorci validate-inputs URL --config FILE [--wrapper-bundle DIR]
 processorci validate-config [URL] --config FILE
 processorci validate-wrapper --config-validation RECEIPT --wrapper-bundle DIR
+processorci admit-profile --wrapper-validation RECEIPT
+processorci profiles CORE_KEY
+processorci run-profile CORE_KEY PROFILE_ID
 ```
 
 `validate-inputs` is a dry admission check with receipts. `validate-config`
 runs frontend lint; `validate-wrapper` qualifies a supplied bundle against a
-passing config-validation receipt. Both run without registration. `add`
+passing config-validation receipt. Both run without registration.
+`admit-profile` registers their reviewed pair, and `run-profile` selects an
+exact version for a fresh Wrapper replay and downstream workflow. `add`
 registers a core/profile and starts its first run; `run`
 reuses one admitted profile for an ad hoc or selected workload. `reconcile`
 continues to schedule the full default run for every active profile. Explicit

@@ -141,6 +141,7 @@ class RunStore:
         config_digest: str | None,
         component_pins: dict[str, str],
         *,
+        profile_id: str | None = None,
         target_digest: str | None = None,
         package_digests: dict[str, str] | None = None,
     ) -> str:
@@ -150,6 +151,8 @@ class RunStore:
             raise ValueError("source SHA must be a full Git SHA")
         if config_digest is not None and not _SHA.fullmatch(config_digest):
             raise ValueError("invalid config digest")
+        if profile_id is not None and not _SHA.fullmatch(profile_id):
+            raise ValueError("invalid profile ID")
         if target_digest is not None and not _SHA.fullmatch(target_digest):
             raise ValueError("invalid target digest")
         if not isinstance(component_pins, dict) or any(
@@ -174,6 +177,7 @@ class RunStore:
             "branch": branch,
             "source_sha": source_sha,
             "config_digest": config_digest,
+            "profile_id": profile_id,
             "component_pins": dict(sorted(component_pins.items())),
             "target_digest": target_digest,
             "package_digests": dict(sorted((package_digests or {}).items())),
@@ -402,7 +406,7 @@ class RunStore:
         if old["status"] not in _TERMINAL or new["status"] not in _TERMINAL:
             raise ValueError("both runs must be complete")
         reasons = []
-        for field in ("core_key", "branch", "config_digest", "component_pins",
+        for field in ("core_key", "branch", "config_digest", "profile_id", "component_pins",
                       "target_digest", "package_digests"):
             if old.get(field) != new.get(field):
                 reasons.append(f"{field}_mismatch")

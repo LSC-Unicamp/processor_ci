@@ -17,6 +17,7 @@ from processorci.catalog_runs import (build_catalog_plan, execute_catalog_entry,
 from processorci.config_validation import (validate_config_workflow,
                                            validate_wrapper_workflow)
 from processorci.input_intake import prepare_inputs
+from processorci.profile_admission import admit_profile, load_admitted_profile
 from processorci.target_proposals import TargetProposals
 from processorci.registry import CoreRegistry
 from processorci.queued_workflow import (recover_interrupted_queue,
@@ -88,12 +89,26 @@ def parser() -> argparse.ArgumentParser:
                                  help="GitHub URL; defaults to the config's repository")
     validate_config.add_argument("--config", type=Path, required=True)
     validate_config.add_argument("--source-revision")
+    validate_config.add_argument("--branch")
     validate_config.add_argument("--top", dest="top_module")
     validate_wrapper = commands.add_parser(
         "validate-wrapper", help="qualify a supplied Wrapper against a passed config receipt")
     validate_wrapper.add_argument("--config-validation", type=Path, required=True,
                                   help="receipt.json from validate-config")
     validate_wrapper.add_argument("--wrapper-bundle", type=Path, required=True)
+    admit = commands.add_parser(
+        "admit-profile", help="admit passing config and Wrapper receipts as one versioned core profile")
+    admit.add_argument("--wrapper-validation", type=Path, required=True,
+                       help="receipt.json from validate-wrapper")
+    profiles = commands.add_parser("profiles", help="list admitted versions for one core")
+    profiles.add_argument("core_key")
+    run_profile = commands.add_parser("run-profile", help="run one exact admitted core profile")
+    run_profile.add_argument("core_key")
+    run_profile.add_argument("profile_id")
+    run_profile.add_argument("--family", choices=("directed_basic", "directed_advanced",
+                                                  "act4", "riscv_dv"))
+    run_profile.add_argument("--extension")
+    run_profile.add_argument("--case-id")
     configs = commands.add_parser("configs", help="inspect exact versioned configuration names")
     config_commands = configs.add_subparsers(dest="config_command", required=True)
     config_list = config_commands.add_parser("list", help="list catalog configurations")
@@ -247,13 +262,43 @@ def main(argv: list[str] | None = None) -> int:
             output = validate_config_workflow(
                 url=args.url, config_path=args.config, state_root=state,
                 repository_root=Path(__file__).resolve().parents[1],
-                source_revision=args.source_revision, top_module=args.top_module)
+                source_revision=args.source_revision, top_module=args.top_module,
+                branch=args.branch)
             code = 0 if output["status"] == "passed" else 2
         elif args.command == "validate-wrapper":
             output = validate_wrapper_workflow(
                 config_validation_receipt=args.config_validation,
                 wrapper_bundle=args.wrapper_bundle, state_root=state,
                 repository_root=Path(__file__).resolve().parents[1])
+            code = 0 if output["status"] == "passed" else 2
+        elif args.command == "admit-profile":
+            output = admit_profile(
+                wrapper_validation_receipt=args.wrapper_validation,
+                state_root=state, repository_root=Path(__file__).resolve().parents[1])
+            code = 0
+        elif args.command == "profiles":
+            entry = CoreRegistry(state / "registry.json").get(args.core_key)
+            if entry is None:
+                raise ValueError("core is not tracked")
+            output = {"status": "selected", "core_key": args.core_key,
+                      "profiles": sorted(entry.get("profiles", {}).values(),
+                                         key=lambda row: row["version"])}
+            code = 0
+        elif args.command == "run-profile":
+            root = Path(__file__).resolve().parents[1]
+            entry = CoreRegistry(state / "registry.json").get(args.core_key)
+            if entry is None:
+                raise ValueError("core is not tracked")
+            pins = component_pins(root)
+            profile = load_admitted_profile(
+                core_key=args.core_key, profile_id=args.profile_id,
+                state_root=state, repository_root=root, pins=pins)
+            output = onboard(
+                entry["url"], state_root=state, repository_root=root,
+                branch=entry["branch"], source_sha=profile["source_revision"],
+                allow_locked_initial=True, pins=pins, admitted_profile=profile,
+                test_family=args.family, test_extension=args.extension,
+                test_case_id=args.case_id)
             code = 0 if output["status"] == "passed" else 2
         elif args.command == "configs":
             root = Path(__file__).resolve().parents[1]

@@ -69,6 +69,9 @@ python -m processorci.cli --state-root STATE validate-inputs https://github.com/
 python -m processorci.cli --state-root STATE validate-config https://github.com/OWNER/CORE.git --config core.json
 python -m processorci.cli --state-root STATE validate-config --config core.json
 python -m processorci.cli --state-root STATE validate-wrapper --config-validation STATE/validation-runs/CONFIG_RUN_ID/receipt.json --wrapper-bundle wrapper-files/
+python -m processorci.cli --state-root STATE admit-profile --wrapper-validation STATE/validation-runs/WRAPPER_RUN_ID/receipt.json
+python -m processorci.cli --state-root STATE profiles owner/core
+python -m processorci.cli --state-root STATE run-profile owner/core PROFILE_ID
 python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.git --config core.json
 python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.git --wrapper-bundle wrapper-files/
 python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.git --extension M
@@ -88,6 +91,13 @@ sources and unresolved parameter catalogs need a reviewed preparation job.
 Config validation passes only when frontend lint passes. Wrapper validation
 passes only when the supplied bundle qualifies; protocol-only results remain
 incomplete.
+`admit-profile` rechecks both passing receipts, the source and candidate
+bytes, and current component pins. Each admitted profile has an immutable ID
+and version; another validated config or wrapper creates another version
+without replacing the legacy `add` selection. `run-profile` selects one exact
+version, replays Wrapper qualification for its pinned source and bundle, then
+proceeds to Tests and Perf when that replay qualifies. A new upstream commit
+requires fresh validation and admission.
 A supplied wrapper bundle is currently a snapshot for
 review and an input to Wrapper's HDL bundle import. Qualification requires
 the imported wrapper and every helper source to compile and pass an applicable

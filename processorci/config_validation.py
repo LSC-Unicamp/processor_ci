@@ -42,6 +42,7 @@ def _repository_from_config(config_path: Path) -> str:
 def validate_config_workflow(
     *, url: str | None, config_path: Path, state_root: Path, repository_root: Path,
     source_revision: str | None = None, top_module: str | None = None,
+    branch: str | None = None,
     fetcher: Callable[..., RepositoryRevision] = fetch_repository,
     lint_runner: Callable[..., ConfigValidationResult] = validate_submitted_config,
     pins: dict[str, str] | None = None,
@@ -70,7 +71,8 @@ def validate_config_workflow(
         raise ValueError("submitted config top differs from requested top")
     pin = source_revision or document.get("source_revision")
     revision = fetcher(url, state / "repositories",
-                       **({"selected_sha": pin} if pin else {}))
+                       **({"selected_sha": pin} if pin else {}),
+                       **({"branch": branch} if branch else {}))
     if revision.url != canonical or (pin is not None and revision.sha != pin):
         raise ValueError("fetched source differs from submitted config identity")
     run_root = state / "validation-runs" / uuid4().hex
@@ -78,6 +80,7 @@ def validate_config_workflow(
     receipt_path = run_root / "receipt.json"
     base = {"schema_version": 1, "mode": "config-validation",
             "repository": canonical, "source_revision": revision.sha,
+            "branch": revision.branch,
             "source_root": str(revision.checkout), "config_sha256": config_sha,
             "config_snapshot": str(config), "input_snapshot_id": selected["snapshot_id"],
             "input_manifest_path": snapshot["manifest_path"],
@@ -177,8 +180,13 @@ def validate_wrapper_workflow(
             lint_record.get("source_revision") != revision_pin or
             lint_record.get("frontend") != frontend):
         raise ValueError("validated source lint receipt differs")
-    revision = fetcher(canonical, state / "repositories", selected_sha=revision_pin)
-    if revision.url != canonical or revision.sha != revision_pin:
+    branch = prior.get("branch")
+    if branch is not None and (not isinstance(branch, str) or not branch):
+        raise ValueError("config validation branch is malformed")
+    revision = fetcher(canonical, state / "repositories", selected_sha=revision_pin,
+                       **({"branch": branch} if branch else {}))
+    if (revision.url != canonical or revision.sha != revision_pin
+            or (branch is not None and revision.branch != branch)):
         raise ValueError("source revision differs from config validation")
     bundle = prepare_inputs(url=canonical, state_root=state,
                             wrapper_bundle=wrapper_bundle, source_revision=revision_pin)
@@ -190,6 +198,7 @@ def validate_wrapper_workflow(
     result_path = run_root / "receipt.json"
     base = {"schema_version": 1, "mode": "wrapper-validation",
             "repository": canonical, "source_revision": revision.sha,
+            "branch": revision.branch,
             "config_sha256": prior["config_sha256"], "frontend": frontend,
             "config_validation_receipt": str(receipt_path),
             "config_validation_sha256": hashlib.sha256(raw_receipt).hexdigest(),

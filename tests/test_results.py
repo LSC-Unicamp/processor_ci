@@ -182,6 +182,21 @@ class RunStoreTests(unittest.TestCase):
             self.assertEqual(result["reasons"], ["target_digest_mismatch"])
             self.assertEqual(result["cases"], [])
 
+    def test_distinct_admitted_profiles_are_not_comparable(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            store = RunStore(directory)
+            ids = []
+            for number, profile in enumerate(("a" * 64, "e" * 64), 1):
+                run_id = store.start_run(
+                    "core", "main", f"{number:040x}", "b" * 64,
+                    {"wrapper": "c" * 40}, profile_id=profile,
+                    target_digest="d" * 64, package_digests={"addi": "f" * 64})
+                store.finish_run(run_id, "passed")
+                ids.append(run_id)
+            compared = store.compare_runs(*ids)
+            self.assertEqual(compared["status"], "non_equivalent")
+            self.assertEqual(compared["reasons"], ["profile_id_mismatch"])
+
     def test_completed_run_cannot_be_rewritten(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             store = RunStore(directory)

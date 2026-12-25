@@ -109,6 +109,29 @@ class CoreRegistry:
 
         return self._change(transform)
 
+    def admit_profile(self, core_key: str, profile: dict) -> dict:
+        """Append one immutable validated profile without changing legacy config selection."""
+        profile_id = profile.get("profile_id")
+        if (not isinstance(profile_id, str) or len(profile_id) != 64
+                or any(ch not in "0123456789abcdef" for ch in profile_id)):
+            raise RegistryError("invalid profile ID")
+
+        def transform(data: dict) -> dict:
+            entry = data["cores"].get(core_key)
+            if entry is None:
+                raise RegistryError("profile core is not tracked")
+            profiles = entry.setdefault("profiles", {})
+            existing = profiles.get(profile_id)
+            if existing is not None:
+                if {key: value for key, value in existing.items() if key != "version"} != profile:
+                    raise RegistryError("admitted profile identity differs")
+                return existing
+            admitted = {**profile, "version": len(profiles) + 1}
+            profiles[profile_id] = admitted
+            return admitted
+
+        return self._change(transform)
+
     def mark_tested(self, core_key: str, sha: str, *, qualified: bool) -> dict:
         """Record completion without letting an older parallel job rewind state."""
         def transform(data: dict) -> dict:
