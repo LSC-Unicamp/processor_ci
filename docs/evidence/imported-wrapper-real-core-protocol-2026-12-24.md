@@ -46,6 +46,12 @@ separate from a successful end-to-end URL workflow qualification. The
 archive's `potato/bundle.json` still says `validated: false`; this narrower
 new result does not rewrite its historical status.
 
+On 2026-12-25 the unchanged program segments moved to
+`components/wrapper/core/workloads/rv32i_load_store_completion.json`. Its new
+SHA-256 is `65ecf5fb57ed09f6ac45b8036e454445cac70fbcd46fc9318deea76e43fb4168`
+because the assembly path in the package changed. The original receipt above
+retains the bytes and path used for that run.
+
 An additional compile-only audit analyzed and elaborated ORCA's selected
 VHDL source set with its imported Wrapper, and Verilator analyzed both Grande
 Risco selected configs with their wrappers. ORCA's imported Wrapper exposes

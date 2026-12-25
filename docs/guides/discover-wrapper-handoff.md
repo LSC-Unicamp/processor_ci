@@ -46,8 +46,12 @@ report. The deterministic sequence is:
 `compile-wrapper` → `validate-wrapper`.
 
 The selected source revision, config hash, candidate hash, profile, compile
-lineage and validation suite are checked at the handoff. An ambiguous or
-unsupported adapter is reported as unsupported. A compiled candidate is
+lineage and validation suite are checked at the handoff. Wrapper chooses an
+adapter fixture from the admitted adapter, bus profile and frontend. Its
+processor workload runs only when a checked execution target can load and
+observe the common fetch, load, store and completion intent. The receipt names
+both workloads. An ambiguous or unsupported adapter is reported as unsupported.
+A compiled candidate is
 `compiled_only`. A passing narrow fixture can be `behavior_only`; it does not
 advance the URL workflow. ProcessorCI accepts `qualified` only when the
 Wrapper receipt says `qualification_status: fully_qualified`, the required

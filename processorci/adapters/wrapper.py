@@ -330,6 +330,17 @@ def run_wrapper_workflow(
             and validated.get("status") == "behavior_pass"
             and validated.get("qualification") == "fully-qualified"
             and not missing_suite):
+        bus_workload = validated.get("protocol_workload", validated.get("verdict"))
+        core_workload = validated.get("selected_core_workload")
+        selected_adapter_id = selected["adapter"]["adapter_id"]
+        if (not isinstance(bus_workload, dict) or bus_workload.get("status") != "pass"
+                or bus_workload.get("adapter_id") != selected_adapter_id
+                or bus_workload.get("workload_id") !=
+                f"adapter/{selected_adapter_id}/transaction-v1"
+                or not isinstance(core_workload, dict) or core_workload.get("status") != "pass"
+                or core_workload.get("workload_id") != "rv32i-load-store-completion-v1"
+                or not isinstance(core_workload.get("target_id"), str)):
+            return finish("failed", "Wrapper workload receipts are incomplete or differ from selected adapter")
         scope = validated.get("qualification_scope")
         if (not isinstance(scope, dict) or
                 scope.get("config_sha256") != config_sha256 or
@@ -337,7 +348,9 @@ def run_wrapper_workflow(
                 scope.get("source_sha256") != selected_source_sha256 or
                 scope.get("candidate_sha256") != candidate_sha256 or
                 scope.get("imported_bundle_sha256") != imported_bundle_sha256 or
-                scope.get("profile") != profile):
+                scope.get("profile") != profile or
+                scope.get("processor_workload_id") != core_workload["workload_id"] or
+                scope.get("processor_target_id") != core_workload["target_id"]):
             return finish("failed", "Wrapper qualification scope differs from selected job")
         qualification = "fully_qualified"
         return finish("qualified", "required Wrapper suite passed for the exact candidate")

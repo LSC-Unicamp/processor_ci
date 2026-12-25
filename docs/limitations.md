@@ -24,7 +24,8 @@
   request protocol replay with helper HDL. That replay alone remains
   `incomplete`: the selected core must also pass an admitted executable
   workload. The exact pinned PicoRV32 and VexRiscv jobs have both workload
-  classes; other imported profiles retain `selected_core_execution_behavior`
+  classes; PicoRV32 also runs the common RV32I package's ordered bus-event
+  oracle. Other imported profiles retain `selected_core_execution_behavior`
   in `missing_suite`. Other imported profiles remain unsupported without a
   matching reusable protocol suite. Focused
   Tests selection labels the selected subset and does not establish complete

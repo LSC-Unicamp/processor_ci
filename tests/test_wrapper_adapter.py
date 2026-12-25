@@ -48,6 +48,7 @@ if a.operation=="inspect-project":
  row["source_hashes"]=[["source.sv",hashlib.sha256((pathlib.Path(a.source_root)/"source.sv").read_bytes()).hexdigest()]]
 if a.operation=="detect-bus": row["profile"]="axi4lite-master32-single"
 if a.operation=="list-adapters": row["adapters"]=[{"adapter_id":"axi4lite-single-sv-v1"}]
+if a.operation=="select-adapter": row["adapter"]={"adapter_id":"axi4lite-single-sv-v1"}
 if a.operation=="render-wrapper":
  path=pathlib.Path(a.state_dir)/"artifacts/candidate.sv"
  path.parent.mkdir()
@@ -65,10 +66,12 @@ if a.operation=="validate-wrapper":
  row["candidate_sha256"]=hashlib.sha256((pathlib.Path(a.state_dir)/"artifacts/candidate.sv").read_bytes()).hexdigest()
  row["source_sha256"]=os.environ["FAKE_SOURCE_SHA256"]
  row["profile"]="axi4lite-master32-single"
+ row["protocol_workload"]={"status":"pass","adapter_id":"axi4lite-single-sv-v1","workload_id":"adapter/axi4lite-single-sv-v1/transaction-v1"} if mode in ("full","protocol") else None
+ row["selected_core_workload"]={"status":"pass","workload_id":"rv32i-load-store-completion-v1","target_id":"checked-target-v1"} if mode=="full" else {"status":"unavailable"}
  row["required_suite"]=["selected_source_and_binding_integrity", "generated_candidate_compilation", "candidate_route_protocol_behavior", "selected_core_execution_behavior"]
  row["completed_suite"]=row["required_suite"] if mode=="full" else row["required_suite"][:3] if mode=="protocol" else row["required_suite"][:2]
  row["missing_suite"]=[] if mode=="full" else row["required_suite"][3:] if mode=="protocol" else row["required_suite"][2:]
- row["qualification_scope"]={"config_sha256":os.environ["FAKE_CONFIG_SHA256"],"source_revision":os.environ["FAKE_SOURCE_REVISION"],"source_sha256":row["source_sha256"],"candidate_sha256":row["candidate_sha256"],"profile":row["profile"]} if mode=="full" else None
+ row["qualification_scope"]={"config_sha256":os.environ["FAKE_CONFIG_SHA256"],"source_revision":os.environ["FAKE_SOURCE_REVISION"],"source_sha256":row["source_sha256"],"candidate_sha256":row["candidate_sha256"],"profile":row["profile"],"processor_workload_id":"rv32i-load-store-completion-v1","processor_target_id":"checked-target-v1"} if mode=="full" else None
  row["reason"]="no fixed oracle" if status=="unsupported" else None
 print(json.dumps(row))
 ''')
@@ -85,7 +88,7 @@ print(json.dumps(row))
             expected_source_revision=revision, expected_config_sha256=config_hash,
             command=[sys.executable, str(fake)],
         )
-        assert (result.status, result.qualification) == (expected_status, expected_qualification)
+        assert (result.status, result.qualification) == (expected_status, expected_qualification), result.reason
         assert len(result.steps) == 9
         assert result.candidate_artifact and result.candidate_sha256
         assert all(Path(step.json_path).is_file() and Path(step.stdout_path).is_file()

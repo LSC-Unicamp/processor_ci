@@ -44,7 +44,7 @@ SV_PINS = {
         "9d2f042794f21067c5c7e31cdf00993ccdc87bb40342b226ef00d900ef66f698",
     ),
 }
-PROGRAM_SHA = "aac3831c11ff687cc973fa5e922e56a25def014d213f209366c9bacbce7692ab"
+PROGRAM_SHA = "65ecf5fb57ed09f6ac45b8036e454445cac70fbcd46fc9318deea76e43fb4168"
 
 
 def _run(argv, cwd, *, timeout=60):
@@ -55,7 +55,7 @@ def _run(argv, cwd, *, timeout=60):
 
 
 def _program_image(path):
-    package = ROOT / "components/wrapper/tests/fixtures/wrapper_directed_load_store.json"
+    package = ROOT / "components/wrapper/core/workloads/rv32i_load_store_completion.json"
     assert hashlib.sha256(package.read_bytes()).hexdigest() == PROGRAM_SHA
     document = json.loads(package.read_text())
     assert document["isa"] == "rv32i" and document["entry"] == 0
