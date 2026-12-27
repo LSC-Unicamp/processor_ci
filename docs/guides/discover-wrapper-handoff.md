@@ -59,6 +59,26 @@ suite is complete, and `qualification_scope` matches this exact source,
 config, candidate and profile. The source-specific directed harness is not a
 general proof of all bus traffic or processor instructions.
 
+## Standard Wrapper validation procedure
+
+For each exact source, config, wrapper bundle and bus profile, enumerate the
+applicable Wrapper workloads before running them. Run source-plus-wrapper
+compilation, the selected adapter transaction workload, and the common
+processor load/store workload when a checked execution target exists. Retain
+one verdict per workload: `pass`, `fail`, or `unsupported`, with the first
+blocking step and raw receipt. A synthetic fixture tied to a different core
+or memory topology is `not applicable`; it is not an attempted pass or fail.
+
+The public `validate-wrapper` receipt names its required, completed and
+missing suite items and identifies the adapter and processor workloads.
+ProcessorCI accepts full qualification only when all required items passed
+for the exact candidate. A compiler success, signature, partial event prefix,
+historical validation label, or unsupported workload never fills a missing
+item. A preflight failure before HDL execution is recorded separately from a
+wrapper behavioral failure. For an archived bundle outside public admission,
+direct pinned harnesses may supply diagnostic results, but their results must
+remain separate from a public qualification receipt.
+
 ## Ownership and further reading
 
 Discover owns source selection and frontend evidence. Wrapper owns interface

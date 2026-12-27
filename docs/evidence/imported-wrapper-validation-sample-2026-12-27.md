@@ -6,22 +6,44 @@ labels, or the frozen qualification gates. The sample was selected because its
 real-core source, wrapper bytes, and directed fixtures are pinned and locally
 available; it is not a random sample of the 202 imported configs.
 
-| Config | Legacy catalog label | Current checked result | Current scope |
-| --- | --- | --- | --- |
-| `leaf` | validated (signature test) | pass | Selected real-core compilation, delayed-ACK masked-write/read replay, and exact RV32I load/store program oracle |
-| `potato` | unvalidated (no legacy validation record) | pass | Same three checks on its selected VHDL core and wrapper |
-| `Grande-Risco-5_complete` | validated | pass | Selected real-core lint, full-word Wishbone write/read replay, ordered program bus-event prefix and one completion write; program runner remains signature-only |
-| `Grande-Risco-5_max` | validated (signature simulation) | pass | Same bounded full-word checks as the complete variant |
+## Applicable workload inventory
 
-The current command was `python -m pytest -q -rs
+The current Wrapper selection catalog has one `transaction-v1` adapter
+workload for a checked Wishbone route and one common
+`rv32i-load-store-completion-v1` processor workload. Source compilation is a
+separate prerequisite. The five `synthetic_*` directed workload IDs use their
+own synthetic bus-master HDL, so they are not programs that can be loaded onto
+these four cores. A second-memory workload is inapplicable because all four
+selected configs have `two_memory: false`.
+
+| Config | Legacy catalog label | Selected real-core HDL acceptance | Wishbone transaction replay | RV32I load/store completion | Public imported-bundle suite |
+| --- | --- | --- | --- | --- | --- |
+| `leaf` | validated (signature test) | pass: GHDL analysis and elaboration | pass: masked write/read, held request, delayed ACK | pass: exact selected-core program and ACK oracle | unsupported before compilation |
+| `potato` | unvalidated (no legacy validation record) | pass: GHDL analysis and elaboration | pass: masked write/read, held request, delayed ACK | pass: exact selected-core program and ACK oracle | unsupported before compilation |
+| `Grande-Risco-5_complete` | validated | pass: Verilator lint | pass: full-word write/read, held request, delayed ACK | unsupported as a full verdict; ordered event prefix and completion observed | unsupported before compilation |
+| `Grande-Risco-5_max` | validated (signature simulation) | pass: Verilator lint | pass: full-word write/read, held request, delayed ACK | unsupported as a full verdict; ordered event prefix and completion observed | unsupported before compilation |
+
+The first current command was `python -m pytest -q -rs
 tests/test_imported_real_core_wishbone.py` from the ProcessorCI repository. It
-passed **4/4 cases in 27.58 s**. The test checks the exact archived config and
-wrapper SHA-256 values and the selected real-core checkout HEAD before HDL
-execution. Two cases have an exact directed program verdict; the two Grande
-Risco cases have a bus replay pass and narrower program evidence. Among these
-four, three have a legacy validated label and one has an unvalidated label.
+passed **4/4 cases in 27.58 s**. On a second run, each parameterized case was
+invoked separately and passed: leaf 0.62 s, potato 0.55 s, Grande Risco
+complete 13.90 s, and Grande Risco max 13.76 s. The test checks the exact
+archived config and wrapper SHA-256 values and the selected real-core checkout
+HEAD before HDL execution. Two cases have an exact directed program verdict;
+the two Grande Risco cases have a bus replay pass and narrower program
+evidence. Among these four, three have a legacy validated label and one has
+an unvalidated label.
 “Unvalidated” does not mean the legacy method observed a failure. This sample
 contains **no failing original wrapper**.
+
+The public path was separately attempted for each archived HDL bundle using
+its neutral draft and exact selected checkout. All four returned `unsupported`
+at `inspect-interface`, after `inspect-project` and before compilation, with
+`port observer does not consume selected includes, distinct generated sources,
+generators or these frontend options`. These are workflow support limits, not
+RTL test failures. None has a current `fully_qualified` public receipt. The
+passing direct replays do not become admitted `adapter/.../transaction-v1`
+receipts just because they exercise comparable transactions.
 
 To test diagnostic sensitivity without changing an original wrapper, a private
 copy of potato's VHDL wrapper in
@@ -46,4 +68,5 @@ The result demonstrates that the current checks can confirm two exact
 load/store outcomes, observe narrower bus behavior on two more wrappers, and
 reject one disconnected-ACK mutant. It does not establish that all legacy
 validated wrappers work, that all unvalidated wrappers fail, or that these
-workloads cover every transaction and reset profile.
+workloads cover every transaction and reset profile. The routine validation
+rule is stated in [the handoff guide](../guides/discover-wrapper-handoff.md).
