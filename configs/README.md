@@ -40,3 +40,8 @@ upstream revision, but do not reconstruct historical
 patches, run source preparation, validate HDL, or qualify a wrapper. Review
 those gaps and obtain a Discover validation receipt before using a draft as an
 operational core configuration.
+
+The [Discover audit](../docs/evidence/neutral-config-discover-2026-12-27/README.md)
+checks all 202 drafts against the locked RV-Bench checkouts, runs direct lint
+where supported, and lists missing sources, preparation work, and old options
+not represented in the drafts.

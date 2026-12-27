@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "meaning": "Temporary option-only probes; not changes to committed neutral drafts",
+  "entries": [
+    {
+      "config_key": "Baby-Risco-5",
+      "draft_sha256": "dfd360f9fd6a81bbe4fe551c3d252a304a26fa3f73168570be63be5277512cb3",
+      "probe_sha256": "19f6ab66ef6c871d472047c35c891c30e06e6245f8dbd77d64342c380a9d8981",
+      "options": {
+        "flags": [
+          "-Wno-PROCASSWIRE"
+        ]
+      },
+      "status": "validated",
+      "return_code": 0,
+      "receipt_sha256": "a0b0574f4ab0d9053f7ac87b980fe52d1fa0829e44ba6ae91cf6cc5a68c226b5"
+    },
+    {
+      "config_key": "KianV",
+      "draft_sha256": "39701462b19ff9c6f7d63c925e17080f49569c23a9e82d828905e2dd48fc8131",
+      "probe_sha256": "4a4a2cc605a2a893a4416d7a2fa70579a02dce981e4a2eb728a59b291f7fa24c",
+      "options": {
+        "defines": [
+          "NUM_ENTRIES_ITLB=64",
+          "NUM_ENTRIES_DTLB=64"
+        ]
+      },
+      "status": "validated",
+      "return_code": 0,
+      "receipt_sha256": "eb66db684e94575060288b28531696f15ef66a66dd479b91b63a4720441ad5b1"
+    },
+    {
+      "config_key": "drim-s",
+      "draft_sha256": "544d240abda38ff3bb6ea61d81ad24c2e972cc2430f811119c5b12f81584329e",
+      "probe_sha256": "50ed994bd4cae4031d57a25efe0a20bc8bba099dcbd677b40d2998daa5fd1fbc",
+      "options": {
+        "flags": [
+          "-Wno-WIDTHCONCAT",
+          "-Wno-ASSIGNIN"
+        ]
+      },
+      "status": "validated",
+      "return_code": 0,
+      "receipt_sha256": "280b0481223d1ea0bb814b1b13d80023e40539520f2e881f1fe63e66fac8eabc"
+    },
+    {
+      "config_key": "airisc_core_complex",
+      "draft_sha256": "5c665ea2d83856e7525cf03d1524f3939d19ef62c0772019c8c92dbb5ead5d5d",
+      "probe_sha256": "1708d58e5c9f963a7d08058c9fa84ba36c06d931430509a223684a23d62670b0",
+      "options": {
+        "flags": [
+          "-Wno-TIMESCALEMOD",
+          "-Wno-IMPLICIT"
+        ],
+        "defines": [
+          "ISA_EXT_F"
+        ]
+      },
+      "status": "validated",
+      "return_code": 0,
+      "receipt_sha256": "83e5bff9618903cb0cb09b1b9206eb8b389e75779fb2fd226bbea466dda403d1"
+    }
+  ]
+}
