@@ -3,10 +3,12 @@
 import hashlib
 import json
 import tarfile
+from dataclasses import replace
 
 import pytest
 
 from processorci.adapters.tests import DirectedCase, PublishedPackage, TestSelection as Selection
+from processorci.custom_workloads import snapshot_custom_workload, select_custom_workload
 from processorci.test_execution import archive_selected_assets, preflight_tests
 
 
@@ -78,6 +80,51 @@ def test_package_requires_exact_verified_target_facts(tmp_path):
     programmable = preflight_tests(selection=selected, component_root=tmp_path,
                                    target_facts=target)
     assert programmable.cases[0].status == "runnable"
+
+
+def test_custom_package_snapshot_uses_pinned_bytes_and_target_facts(tmp_path):
+    package = {
+        "schema_version": 1, "test_source": "basic", "test_id": "user-addi",
+        "isa": "rv32i", "entry": 0,
+        "segments": [{"address": 0, "file_size": 16, "memory_size": 16,
+                      "hex": "13000000" + "00" * 12}],
+        "oracle": {"type": "selfcheck_tohost", "address": 8,
+                   "pass_value": 1, "failure_rule": "odd value greater than 1"},
+        "completion": {"type": "tohost_write", "max_cycles": 100},
+    }
+    submitted = tmp_path / "submitted.json"
+    submitted.write_text(json.dumps(package))
+    submitted_bytes = submitted.read_bytes()
+    state = tmp_path / "state"
+    custom = snapshot_custom_workload(submitted, state)
+    selected = _selected(tmp_path)
+    with pytest.raises(ValueError, match="outside the selected core ISA"):
+        select_custom_workload(replace(selected, march="rv64i"), custom)
+    chosen = select_custom_workload(selected, custom)
+    assert chosen.scope == "custom" and chosen.selected_ids == ("custom/user-addi",)
+    relative = chosen.selection.published_packages[0].manifest_path
+    external = {relative: custom.path}
+    target = _target()
+    target["facts"]["reset_pc"]["value"] = 0
+    target["facts"]["memory_map"]["value"] = [{"start": 0, "end": 16}]
+    target["facts"]["image_loading"]["value"] = "sparse_load_segments"
+    target["facts"]["completion_observer"]["value"] = {
+        "type": "tohost_write", "address": 8, "pass_value": 1}
+    preflight = preflight_tests(selection=chosen.selection, component_root=tmp_path,
+                                target_facts=target, external_assets=external)
+    assert preflight.cases[0].status == "runnable"
+    archive = tmp_path / "selected.tar"
+    archive_selected_assets(preflight=preflight, component_root=tmp_path,
+                            output_path=archive, external_assets=external)
+    with tarfile.open(archive) as retained:
+        assert retained.getnames() == [relative]
+        assert retained.extractfile(relative).read() == custom.path.read_bytes()
+    submitted.write_text("{}")
+    assert custom.path.read_bytes() == submitted_bytes
+    custom.path.write_text("{}")
+    with pytest.raises(ValueError, match="Tests asset changed"):
+        preflight_tests(selection=chosen.selection, component_root=tmp_path,
+                        target_facts=target, external_assets=external)
 
 
 def test_package_drift_does_not_reuse_preflight(tmp_path):

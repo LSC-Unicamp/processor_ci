@@ -59,7 +59,8 @@ def _processorci_revision() -> str:
 
 def _execute_profile(state: Path, core_key: str, profile_id: str, *,
                      family: str | None = None, extension: str | None = None,
-                     case_id: str | None = None) -> dict:
+                     case_id: str | None = None,
+                     workload_package: Path | None = None) -> dict:
     root = Path(__file__).resolve().parents[1]
     entry = CoreRegistry(state / "registry.json").get(core_key)
     if entry is None:
@@ -72,7 +73,8 @@ def _execute_profile(state: Path, core_key: str, profile_id: str, *,
         entry["url"], state_root=state, repository_root=root,
         branch=entry["branch"], source_sha=profile["source_revision"],
         allow_locked_initial=True, pins=pins, admitted_profile=profile,
-        test_family=family, test_extension=extension, test_case_id=case_id)
+        test_family=family, test_extension=extension, test_case_id=case_id,
+        custom_workload_path=workload_package)
 
 
 def parser() -> argparse.ArgumentParser:
@@ -96,6 +98,8 @@ def parser() -> argparse.ArgumentParser:
                                            "act4", "riscv_dv"))
     add.add_argument("--extension", help="select cases for one extension of the admitted ISA")
     add.add_argument("--case-id", help="select one exact committed Tests case")
+    add.add_argument("--workload-package", type=Path,
+                     help="run one complete user sparse-package manifest")
     validate_inputs = commands.add_parser(
         "validate-inputs", help="snapshot and structurally check a supplied config or wrapper bundle")
     validate_inputs.add_argument("url", help="HTTPS GitHub repository root URL")
@@ -129,6 +133,7 @@ def parser() -> argparse.ArgumentParser:
                                                   "act4", "riscv_dv"))
     run_profile.add_argument("--extension")
     run_profile.add_argument("--case-id")
+    run_profile.add_argument("--workload-package", type=Path)
     run_core = commands.add_parser("run", help="rerun one tracked core and selected profile")
     run_core.add_argument("core_key")
     choice = run_core.add_mutually_exclusive_group()
@@ -141,6 +146,7 @@ def parser() -> argparse.ArgumentParser:
                                              "act4", "riscv_dv"))
     run_core.add_argument("--extension")
     run_core.add_argument("--case-id")
+    run_core.add_argument("--workload-package", type=Path)
     profile_execute = commands.add_parser("profile-execute", help=argparse.SUPPRESS)
     profile_execute.add_argument("core_key")
     profile_execute.add_argument("profile_id")
@@ -293,6 +299,7 @@ def main(argv: list[str] | None = None) -> int:
                 discover_timeout=args.discover_timeout,
                 test_family=args.family, test_extension=args.extension,
                 test_case_id=args.case_id,
+                custom_workload_path=args.workload_package,
                 **({"submitted_config_path": Path(selected_input["config_path"]),
                     "submitted_config_sha256": selected_input["config_sha256"]}
                    if selected_input and selected_input["config_path"] else {}),
@@ -336,7 +343,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "run-profile":
             output = _execute_profile(
                 state, args.core_key, args.profile_id,
-                family=args.family, extension=args.extension, case_id=args.case_id)
+                family=args.family, extension=args.extension, case_id=args.case_id,
+                workload_package=args.workload_package)
             code = 0 if output["status"] == "passed" else 2
         elif args.command == "run":
             root = Path(__file__).resolve().parents[1]
@@ -351,7 +359,8 @@ def main(argv: list[str] | None = None) -> int:
                     raise ValueError("admitted profiles have an exact source revision")
                 output = _execute_profile(
                     state, args.core_key, profile_id,
-                    family=args.family, extension=args.extension, case_id=args.case_id)
+                    family=args.family, extension=args.extension, case_id=args.case_id,
+                    workload_package=args.workload_package)
             else:
                 if not entry.get("config"):
                     raise ValueError("core has no legacy config; select an admitted profile")
@@ -362,7 +371,8 @@ def main(argv: list[str] | None = None) -> int:
                     branch=entry["branch"], source_sha=args.source_revision,
                     allow_locked_initial=bool(args.source_revision),
                     test_family=args.family, test_extension=args.extension,
-                    test_case_id=args.case_id)
+                    test_case_id=args.case_id,
+                    custom_workload_path=args.workload_package)
             code = 0 if output["status"] == "passed" else 2
         elif args.command == "profile-execute":
             if not os.environ.get("PROCESSORCI_JOB_ID"):

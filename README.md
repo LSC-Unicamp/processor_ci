@@ -74,6 +74,7 @@ python -m processorci.cli --state-root STATE profiles owner/core
 python -m processorci.cli --state-root STATE run-profile owner/core PROFILE_ID
 python -m processorci.cli --state-root STATE run owner/core --profile-id PROFILE_ID --extension M
 python -m processorci.cli --state-root STATE run owner/core --legacy --case-id RV32I/basic/CASE
+python -m processorci.cli --state-root STATE run owner/core --profile-id PROFILE_ID --workload-package workload.json
 python -m processorci.cli --state-root STATE profile-run --core owner/core --plan
 python -m processorci.cli --state-root STATE profile-run --all --mode parallel --max-jobs 2
 python -m processorci.cli --state-root STATE profile-status PLAN_OR_BATCH_ID
@@ -106,6 +107,15 @@ requires fresh validation and admission.
 `run` selects one tracked core. When both a legacy config and admitted versions
 exist, choose `--legacy` or `--profile-id ID` explicitly. Its Tests filters
 select a focused run and retain a separate receipt.
+`--workload-package FILE` on `add`, `run`, or `run-profile` selects one user
+Tests sparse-package manifest instead of the default Tests inventory. The
+package must contain its LOAD bytes, ISA, entry, bounded tohost completion,
+and oracle. ProcessorCI snapshots and rehashes the manifest, checks it against
+the selected ISA and verified execution-target facts, and retains a separate
+custom case receipt. A target without a compatible package executor reports
+`target:no_selected_executor`; package preflight alone is not an RTL pass.
+See the [custom workload contract](docs/custom-workload-packages.md) for the
+manifest fields and limits.
 `profile-run` freezes one job per admitted version and can execute one core's
 versions or all admitted profiles serially or in parallel. `--plan-id ID`
 replays a saved exact selection; each profile keeps a separate run receipt

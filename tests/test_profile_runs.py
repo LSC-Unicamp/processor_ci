@@ -74,4 +74,5 @@ def test_tracked_run_requires_explicit_selection_when_legacy_and_admitted_coexis
     assert cli.main(["--state-root", str(state), "run", "example/cpu",
                      "--profile-id", "b" * 64, "--case-id", "one"]) == 0
     assert selected[-1] == ("profile", (state, "example/cpu", "b" * 64),
-                            {"family": None, "extension": None, "case_id": "one"})
+                            {"family": None, "extension": None, "case_id": "one",
+                             "workload_package": None})

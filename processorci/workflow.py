@@ -21,6 +21,7 @@ from processorci.adapters.perf_execution import execute_perf_job
 from processorci.adapters.tests import select_tests
 from processorci.adapters.wrapper import WrapperHandoff, run_wrapper_workflow
 from processorci.contracts import contract_api, infrastructure_contracts
+from processorci.custom_workloads import snapshot_custom_workload, select_custom_workload
 from processorci.generator_profiles import select_generator_profile
 from processorci.host_perf import discover_host_perf_targets
 from processorci.input_intake import verify_input_snapshot
@@ -353,6 +354,7 @@ def onboard(
     test_family: str | None = None,
     test_extension: str | None = None,
     test_case_id: str | None = None,
+    custom_workload_path: Path | None = None,
     admitted_profile: dict | None = None,
 ) -> dict[str, Any]:
     """Run the finite URL-only slice and report every unqualified stage.
@@ -363,6 +365,11 @@ def onboard(
     """
     state = Path(state_root).resolve()
     state.mkdir(parents=True, exist_ok=True)
+    if custom_workload_path is not None and any(value is not None for value in (
+            test_family, test_extension, test_case_id)):
+        raise ValueError("custom workload cannot be combined with Tests inventory filters")
+    custom_workload = (snapshot_custom_workload(custom_workload_path, state)
+                       if custom_workload_path is not None else None)
     selected_repository, _ = canonical_repository_url(url, allow_local=allow_local)
     if admitted_profile is not None:
         if (submitted_config_path is not None or submitted_input_manifest_path is not None
@@ -479,6 +486,8 @@ def onboard(
         selected_pins,
         profile_id=admitted_profile["profile_id"] if admitted_profile else None,
     )
+    if custom_workload is not None:
+        store.record_artifact(run_id, "custom_workload", custom_workload.path)
     if assigned_work:
         work_root = work_parent / run_id
     else:
@@ -778,12 +787,15 @@ def onboard(
                     expected_component_revision=selected_pins["tests"],
                 )
                 try:
-                    test_choice = filter_test_selection(
-                        selection, family=test_family, extension=test_extension,
-                        case_id=test_case_id)
+                    test_choice = (select_custom_workload(selection, custom_workload)
+                                   if custom_workload is not None else
+                                   filter_test_selection(
+                                       selection, family=test_family, extension=test_extension,
+                                       case_id=test_case_id))
                 except ValueError as exc:
                     if not any(value is not None for value in
-                               (test_family, test_extension, test_case_id)):
+                               (test_family, test_extension, test_case_id,
+                                custom_workload)):
                         raise
                     reason = f"Tests selection blocked: {exc}"
                     store.record_stage(run_id, "tests_selection", "blocked",
@@ -794,6 +806,9 @@ def onboard(
                     registry.mark_tested(revision.core_key, revision.sha, qualified=False)
                     return final
                 selection = test_choice.selection
+                external_assets = (
+                    {selection.published_packages[0].manifest_path: custom_workload.path}
+                    if custom_workload is not None else None)
                 store.record_stage(run_id, "tests_selection", "passed",
                                    details=test_choice.as_dict())
                 controller_root = Path(repository_root) / "components" / "controller"
@@ -912,6 +927,7 @@ def onboard(
                     selection=selection,
                     component_root=Path(repository_root) / "components" / "tests",
                     target_facts=target_facts,
+                    external_assets=external_assets,
                 )
                 store.bind_packages(run_id, _case_package_digests(preflight))
                 selected_assets = work_root / "tests" / "selected-assets.tar"
@@ -919,6 +935,7 @@ def onboard(
                     preflight=preflight,
                     component_root=Path(repository_root) / "components" / "tests",
                     output_path=selected_assets,
+                    external_assets=external_assets,
                 )
                 selected_assets_id = store.record_artifact(run_id, "tests", selected_assets)
                 case_outcomes = []

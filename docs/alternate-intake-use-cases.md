@@ -1,9 +1,9 @@
 # Additional ProcessorCI entry paths — design review
 
-Date: 2026-12-24; updated 2026-12-27 for admitted profile runs. Named catalog selection, parallel batch planning, supplied
+Date: 2026-12-24; updated 2026-12-27 for custom workload intake. Named catalog selection, parallel batch planning, supplied
 input snapshots, exact-match neutral config admission, imported HDL bundles,
-Wrapper qualification, versioned receipt admission, and focused Tests
-selection are implemented. The other paths remain proposals. This does not
+Wrapper qualification, versioned receipt admission, focused Tests selection,
+and custom sparse-package intake are implemented. The other paths remain proposals. This does not
 amend the frozen I0–I5 checks.
 
 ## Implemented catalog slice
@@ -117,10 +117,12 @@ The commands below have execution paths:
 ```text
 processorci add URL [--branch BRANCH] [--top TOP]
                     [--config FILE] [--wrapper-bundle DIR]
+                    [--workload-package FILE]
 processorci configs list [--catalog CATALOG] [--core URL_OR_CORE_KEY]
 processorci configs show CATALOG:KEY
 processorci run CORE_KEY [--profile-id ID | --legacy] [--source-revision SHA]
                          [--family FAMILY] [--extension EXT] [--case-id ID]
+                         [--workload-package FILE]
 processorci catalog-run --config-ref CATALOG:KEY [--plan]
 processorci run-queue --mode parallel --max-jobs N
 processorci profiles CORE_KEY
@@ -128,14 +130,14 @@ processorci validate-inputs URL --config FILE [--wrapper-bundle DIR]
 processorci validate-config [URL] --config FILE
 processorci validate-wrapper --config-validation RECEIPT --wrapper-bundle DIR
 processorci admit-profile --wrapper-validation RECEIPT
-processorci run-profile CORE_KEY PROFILE_ID
+processorci run-profile CORE_KEY PROFILE_ID [--workload-package FILE]
 processorci profile-run (--core CORE_KEY | --all | --plan-id ID)
                          [--plan] [--mode serial|parallel] [--max-jobs N]
 processorci profile-status PLAN_OR_BATCH_ID
 ```
 
 Catalog references on `add`, catalog wrapper imports, a separate `enqueue`
-interface, custom workload packages, and moving-commit revalidation for
+interface, general custom-package DUT execution, and moving-commit revalidation for
 receipt-backed profiles remain proposals. Existing `catalog-run` and
 `profile-run` provide the current named batch paths.
 
@@ -149,6 +151,10 @@ an explicit profile selection when legacy and admitted versions coexist.
 `profile-run` batches exact admitted versions, while `reconcile` continues to
 schedule the legacy single-config selection. Focused Tests filters retain
 partial coverage in their run receipts.
+`--workload-package FILE` selects one user sparse-package manifest, copied into
+content addressed state and checked against the selected ISA and target facts.
+The current reviewed RTL executors do not accept arbitrary package images;
+an unmatched custom package remains blocked with its exact preflight reasons.
 
 `configs list --core` resolves by canonical repository identity and shows all
 matching names. A unique match may be selected automatically; multiple matches
@@ -158,7 +164,7 @@ keys in that sealed catalog selection, not all GitHub repositories or RV-Bench
 tool jobs. `--plan` reports the exact jobs without launching work.
 `catalog-status` and `profile-status` retain failed and blocked entries.
 `--all-profiles` is explicit because one core may have several config variants
-and tops. Custom workload package import and profile-aware moving-commit
+and tops. General custom-package execution and profile-aware moving-commit
 revalidation remain planned use cases.
 
 The selectors must be unambiguous: `--case-id` names an exact committed case,

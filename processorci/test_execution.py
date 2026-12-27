@@ -18,6 +18,7 @@ import io
 from typing import Any, Mapping
 
 from processorci.adapters.tests import TestSelection
+from processorci.input_intake import _read_regular
 
 
 def _digest(value: Any) -> str:
@@ -100,6 +101,21 @@ def _asset(root: Path, relative_name: str, expected_sha256: str) -> bytes:
     return data
 
 
+def _selected_asset(root: Path, relative_name: str, expected_sha256: str,
+                    external_assets: Mapping[str, Path] | None) -> bytes:
+    if not external_assets or relative_name not in external_assets:
+        return _asset(root, relative_name, expected_sha256)
+    relative = Path(relative_name)
+    path = Path(external_assets[relative_name])
+    if (relative.is_absolute() or not relative.parts or ".." in relative.parts
+            or relative.as_posix() != relative_name or not path.is_absolute()):
+        raise ValueError(f"external Tests asset is unsafe: {relative_name}")
+    data = _read_regular(path, 16 * 1024 * 1024)
+    if hashlib.sha256(data).hexdigest() != expected_sha256:
+        raise ValueError(f"Tests asset changed: {relative_name}")
+    return data
+
+
 def _current_revision(root: Path) -> str:
     process = subprocess.run(
         ("git", "-C", str(root), "rev-parse", "--verify", "HEAD"),
@@ -138,7 +154,8 @@ class TestPreflight:
 
 
 def archive_selected_assets(*, preflight: TestPreflight, component_root: Path,
-                            output_path: Path) -> str:
+                            output_path: Path,
+                            external_assets: Mapping[str, Path] | None = None) -> str:
     """Retain the exact bytes preflight considered, including blocked cases.
 
     The archive uses stable paths and metadata so its digest identifies a
@@ -153,7 +170,8 @@ def archive_selected_assets(*, preflight: TestPreflight, component_root: Path,
             previous = selected.setdefault(name, digest)
             if previous != digest:
                 raise ValueError(f"Tests asset has conflicting pins: {name}")
-    payloads = {name: _asset(root, name, selected[name]) for name in sorted(selected)}
+    payloads = {name: _selected_asset(root, name, selected[name], external_assets)
+                for name in sorted(selected)}
     output = Path(output_path)
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("xb") as stream, tarfile.open(fileobj=stream, mode="w") as archive:
@@ -168,6 +186,7 @@ def archive_selected_assets(*, preflight: TestPreflight, component_root: Path,
 
 def preflight_tests(
     *, selection: TestSelection, component_root: Path, target_facts: Any,
+    external_assets: Mapping[str, Path] | None = None,
 ) -> TestPreflight:
     """List every selected case with a runnable or precise blocked decision.
 
@@ -254,7 +273,8 @@ def preflight_tests(
         ))
 
     for package in selection.published_packages:
-        data = _asset(root, package.manifest_path, package.manifest_sha256)
+        data = _selected_asset(root, package.manifest_path, package.manifest_sha256,
+                               external_assets)
         manifest = json.loads(data)
         if not isinstance(manifest, dict) or not isinstance(manifest.get("segments"), list):
             raise ValueError(f"Tests package is malformed: {package.case_id}")
