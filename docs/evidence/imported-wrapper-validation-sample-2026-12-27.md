@@ -72,6 +72,14 @@ it as a scalar without a typed binding would be unsound. The detector and
 record-port limits require separate source-backed changes before any of these
 bundles can earn a public qualification receipt.
 
+Focused post-change checks passed: 29 port, option, and workload-coverage
+tests with 21 subtests; the separate Verilator language/header candidate
+compile test passed, as did ProcessorCI's Wrapper adapter test. An earlier
+broad workflow-test invocation had nine failures: one assertion encoded the
+former unsupported-include boundary and was updated, while eight HDL cases
+were stopped by their resource preflight as available memory fell below the
+test threshold. That broad invocation was not used as a qualification result.
+
 To test diagnostic sensitivity without changing an original wrapper, a private
 copy of potato's VHDL wrapper in
 `/tmp/processorci-potato-ack-mutation-20261227` tied the processor's Wishbone
