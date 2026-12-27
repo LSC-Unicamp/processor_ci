@@ -1,6 +1,6 @@
 # Additional ProcessorCI entry paths — design review
 
-Date: 2026-12-24; updated 2026-12-25 for submitted config validation. Named catalog selection, parallel batch planning, supplied
+Date: 2026-12-24; updated 2026-12-27 for admitted profile runs. Named catalog selection, parallel batch planning, supplied
 input snapshots, exact-match neutral config admission, imported HDL bundles,
 Wrapper qualification, versioned receipt admission, and focused Tests
 selection are implemented. The other paths remain proposals. This does not
@@ -95,9 +95,9 @@ qualification.
 | URL and wrapper only | Discover produces and validates a config; bind the supplied wrapper to that exact config and source | Same qualification and downstream gates |
 | A config or wrapper from the versioned RV-Bench catalog | Resolve by catalog ID and hash; migrate a flat config to the neutral schema where supported; qualify against the current core checkout | Historical `validated` labels are provenance, never a current pass |
 | One named catalog configuration | Select its exact catalog key and display the matched core repository, top, config digest and qualification state before execution | Validate and run that one profile; retain its named identity in every receipt |
-| One core with several catalog configurations or admitted profiles | Resolve by canonical repository identity and list every matching config or admitted version | Require an exact choice for a single run, or explicitly queue catalog variants |
+| One core with several catalog configurations or admitted profiles | Resolve by canonical repository identity and list every matching config or admitted version | Require an exact choice for a single run, or use `profile-run --core` or `catalog-run --all-profiles` for a batch |
 | Every config in a selected catalog | Freeze the catalog selection, selected source revisions, tool pins and per-config input identities in one batch plan | Queue one independent ProcessorCI workflow per config; keep unsupported and failed entries visible |
-| The selected catalog in parallel | Use the same immutable batch plan with a bounded parallel executor | Isolate each workspace and retain one receipt per config plus an aggregate batch summary |
+| The selected catalog or admitted profiles in parallel | Use immutable batch plans with bounded parallel executors | Isolate each workspace and retain one receipt per selected profile plus an aggregate batch summary |
 | Existing core, one ISA extension or named case | Reuse the selected source/config/wrapper profile; record the requested Tests subset and its case digests | Run the selected cases only; report partial coverage, without changing default scheduled runs |
 | Existing core, custom program | Import a versioned Tests package with program, ISA requirement, loading and result oracle | Preflight against a checked execution target; run or report a precise block |
 | New upstream commit | Legacy `reconcile` revalidates its selected config; receipt-backed profiles remain pinned to their exact source commits | Admit a new profile version after fresh config and Wrapper validation; keep older receipts intact |
@@ -110,58 +110,56 @@ assumption, not checked ISA evidence. Conflicting or absent evidence must
 remain visible. A test failure can then be diagnosed without automatically
 changing the admitted ISA.
 
-## Target CLI
+## Current CLI and pending intake options
 
-The commands above implement a subset of this target interface. Remaining
-options below still need their validation and execution paths:
+The commands below have execution paths:
 
 ```text
 processorci add URL [--branch BRANCH] [--top TOP]
-                    [--config FILE | --config-ref CATALOG:KEY]
-                    [--wrapper-bundle DIR | --wrapper-ref CATALOG:KEY]
+                    [--config FILE] [--wrapper-bundle DIR]
 processorci configs list [--catalog CATALOG] [--core URL_OR_CORE_KEY]
 processorci configs show CATALOG:KEY
-processorci run CORE_KEY [--config-version ID] [--source-revision SHA]
+processorci run CORE_KEY [--profile-id ID | --legacy] [--source-revision SHA]
                          [--family FAMILY] [--extension EXT] [--case-id ID]
-                         [--stages tests,fpga,asic]
-processorci run --config-ref CATALOG:KEY [--plan]
-processorci run CORE_KEY --workload-package FILE [--stages tests]
-processorci enqueue --config-ref CATALOG:KEY [--plan]
-processorci enqueue --core URL_OR_CORE_KEY --all-profiles [--plan]
-processorci enqueue --all --catalog CATALOG [--plan]
+processorci catalog-run --config-ref CATALOG:KEY [--plan]
 processorci run-queue --mode parallel --max-jobs N
-processorci batch-status BATCH_ID
 processorci profiles CORE_KEY
 processorci validate-inputs URL --config FILE [--wrapper-bundle DIR]
 processorci validate-config [URL] --config FILE
 processorci validate-wrapper --config-validation RECEIPT --wrapper-bundle DIR
 processorci admit-profile --wrapper-validation RECEIPT
-processorci profiles CORE_KEY
 processorci run-profile CORE_KEY PROFILE_ID
+processorci profile-run (--core CORE_KEY | --all | --plan-id ID)
+                         [--plan] [--mode serial|parallel] [--max-jobs N]
+processorci profile-status PLAN_OR_BATCH_ID
 ```
+
+Catalog references on `add`, catalog wrapper imports, a separate `enqueue`
+interface, custom workload packages, and moving-commit revalidation for
+receipt-backed profiles remain proposals. Existing `catalog-run` and
+`profile-run` provide the current named batch paths.
 
 `validate-inputs` is a dry admission check with receipts. `validate-config`
 runs frontend lint; `validate-wrapper` qualifies a supplied bundle against a
 passing config-validation receipt. Both run without registration.
 `admit-profile` registers their reviewed pair, and `run-profile` selects an
 exact version for a fresh Wrapper replay and downstream workflow. `add`
-registers a core/profile and starts its first run; `run`
-reuses one admitted profile for an ad hoc or selected workload. `reconcile`
-continues to schedule the full default run for every active profile. Explicit
-`--stages` does not turn a selected-test run into full pipeline coverage.
+registers a core and starts its first run; `run` reruns one tracked core with
+an explicit profile selection when legacy and admitted versions coexist.
+`profile-run` batches exact admitted versions, while `reconcile` continues to
+schedule the legacy single-config selection. Focused Tests filters retain
+partial coverage in their run receipts.
 
 `configs list --core` resolves by canonical repository identity and shows all
 matching names. A unique match may be selected automatically; multiple matches
-require an exact key or explicit `--all-profiles`. `run --config-ref`
-selects one exact catalog entry and performs the same admission checks as
-`add --config-ref`. `enqueue --all --catalog` means all configuration keys in
-that sealed catalog selection, not all GitHub repositories or all RV-Bench
-tool jobs. `--plan` reports the selected count, identities, available inputs,
-known unsupported migrations, resource needs and expected stages without
-launching work. `run-queue` retains its existing serial/parallel modes and
-resource budgets; `batch-status` aggregates the batch without hiding failed
-or blocked config receipts. `--all-profiles` is explicit because one core may
-have several config variants and tops.
+require an exact key or explicit `--all-profiles`. `catalog-run --config-ref`
+selects one exact catalog entry. `catalog-run --all` means all configuration
+keys in that sealed catalog selection, not all GitHub repositories or RV-Bench
+tool jobs. `--plan` reports the exact jobs without launching work.
+`catalog-status` and `profile-status` retain failed and blocked entries.
+`--all-profiles` is explicit because one core may have several config variants
+and tops. Custom workload package import and profile-aware moving-commit
+revalidation remain planned use cases.
 
 The selectors must be unambiguous: `--case-id` names an exact committed case,
 `--extension` filters by a package's declared ISA requirement, and `--family`

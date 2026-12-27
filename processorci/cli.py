@@ -18,6 +18,8 @@ from processorci.config_validation import (validate_config_workflow,
                                            validate_wrapper_workflow)
 from processorci.input_intake import prepare_inputs
 from processorci.profile_admission import admit_profile, load_admitted_profile
+from processorci.profile_runs import (build_profile_plan, select_profiles,
+                                      summarize_profile_sweep)
 from processorci.target_proposals import TargetProposals
 from processorci.registry import CoreRegistry
 from processorci.queued_workflow import (recover_interrupted_queue,
@@ -53,6 +55,24 @@ def _processorci_revision() -> str:
     if changed.returncode:
         raise ValueError("ProcessorCI source has uncommitted changes")
     return revision
+
+
+def _execute_profile(state: Path, core_key: str, profile_id: str, *,
+                     family: str | None = None, extension: str | None = None,
+                     case_id: str | None = None) -> dict:
+    root = Path(__file__).resolve().parents[1]
+    entry = CoreRegistry(state / "registry.json").get(core_key)
+    if entry is None:
+        raise ValueError("core is not tracked")
+    pins = component_pins(root)
+    profile = load_admitted_profile(
+        core_key=core_key, profile_id=profile_id,
+        state_root=state, repository_root=root, pins=pins)
+    return onboard(
+        entry["url"], state_root=state, repository_root=root,
+        branch=entry["branch"], source_sha=profile["source_revision"],
+        allow_locked_initial=True, pins=pins, admitted_profile=profile,
+        test_family=family, test_extension=extension, test_case_id=case_id)
 
 
 def parser() -> argparse.ArgumentParser:
@@ -109,6 +129,35 @@ def parser() -> argparse.ArgumentParser:
                                                   "act4", "riscv_dv"))
     run_profile.add_argument("--extension")
     run_profile.add_argument("--case-id")
+    run_core = commands.add_parser("run", help="rerun one tracked core and selected profile")
+    run_core.add_argument("core_key")
+    choice = run_core.add_mutually_exclusive_group()
+    choice.add_argument("--profile-id", help="exact admitted profile ID")
+    choice.add_argument("--legacy", action="store_true",
+                        help="use the legacy single-config selection")
+    run_core.add_argument("--source-revision",
+                          help="observed exact revision for a legacy run")
+    run_core.add_argument("--family", choices=("directed_basic", "directed_advanced",
+                                             "act4", "riscv_dv"))
+    run_core.add_argument("--extension")
+    run_core.add_argument("--case-id")
+    profile_execute = commands.add_parser("profile-execute", help=argparse.SUPPRESS)
+    profile_execute.add_argument("core_key")
+    profile_execute.add_argument("profile_id")
+    profile_run = commands.add_parser(
+        "profile-run", help="plan or run admitted profile versions serially or in parallel")
+    profile_selection = profile_run.add_mutually_exclusive_group(required=True)
+    profile_selection.add_argument("--core", help="run every admitted version of one core")
+    profile_selection.add_argument("--all", action="store_true",
+                                   help="run every admitted profile")
+    profile_selection.add_argument("--plan-id", help="run a saved exact profile plan")
+    profile_run.add_argument("--plan", action="store_true")
+    profile_run.add_argument("--mode", choices=("serial", "parallel"), default="parallel")
+    profile_run.add_argument("--max-jobs", type=_positive, default=2)
+    profile_run.add_argument("--memory-budget-gib", type=_positive, default=48)
+    profile_run.add_argument("--scratch-budget-gib", type=_positive, default=24)
+    profile_status = commands.add_parser("profile-status", help="read one admitted profile batch")
+    profile_status.add_argument("batch_id")
     configs = commands.add_parser("configs", help="inspect exact versioned configuration names")
     config_commands = configs.add_subparsers(dest="config_command", required=True)
     config_list = config_commands.add_parser("list", help="list catalog configurations")
@@ -285,21 +334,113 @@ def main(argv: list[str] | None = None) -> int:
                                          key=lambda row: row["version"])}
             code = 0
         elif args.command == "run-profile":
+            output = _execute_profile(
+                state, args.core_key, args.profile_id,
+                family=args.family, extension=args.extension, case_id=args.case_id)
+            code = 0 if output["status"] == "passed" else 2
+        elif args.command == "run":
             root = Path(__file__).resolve().parents[1]
             entry = CoreRegistry(state / "registry.json").get(args.core_key)
             if entry is None:
                 raise ValueError("core is not tracked")
-            pins = component_pins(root)
-            profile = load_admitted_profile(
-                core_key=args.core_key, profile_id=args.profile_id,
-                state_root=state, repository_root=root, pins=pins)
-            output = onboard(
-                entry["url"], state_root=state, repository_root=root,
-                branch=entry["branch"], source_sha=profile["source_revision"],
-                allow_locked_initial=True, pins=pins, admitted_profile=profile,
-                test_family=args.family, test_extension=args.extension,
-                test_case_id=args.case_id)
+            profiles = entry.get("profiles", {})
+            if args.profile_id is not None or (not args.legacy and len(profiles) == 1
+                                               and entry.get("config") is None):
+                profile_id = args.profile_id or next(iter(profiles))
+                if args.source_revision is not None:
+                    raise ValueError("admitted profiles have an exact source revision")
+                output = _execute_profile(
+                    state, args.core_key, profile_id,
+                    family=args.family, extension=args.extension, case_id=args.case_id)
+            else:
+                if not entry.get("config"):
+                    raise ValueError("core has no legacy config; select an admitted profile")
+                if not args.legacy and profiles:
+                    raise ValueError("core has legacy and admitted profiles; select --legacy or --profile-id")
+                output = onboard(
+                    entry["url"], state_root=state, repository_root=root,
+                    branch=entry["branch"], source_sha=args.source_revision,
+                    allow_locked_initial=bool(args.source_revision),
+                    test_family=args.family, test_extension=args.extension,
+                    test_case_id=args.case_id)
             code = 0 if output["status"] == "passed" else 2
+        elif args.command == "profile-execute":
+            if not os.environ.get("PROCESSORCI_JOB_ID"):
+                raise ValueError("profile-execute requires a scheduler job")
+            _processorci_revision()
+            output = _execute_profile(state, args.core_key, args.profile_id)
+            # A durable run receipt is a completed scheduler job even when its
+            # qualification status is blocked or failed.
+            code = 0
+        elif args.command == "profile-run":
+            root = Path(__file__).resolve().parents[1]
+            revision = _processorci_revision()
+            pins = component_pins(root)
+            if args.plan_id:
+                if not re.fullmatch(r"[0-9a-f]{64}", args.plan_id):
+                    raise ValueError("invalid profile plan ID")
+                plan = Plan.from_dict(read_json(
+                    state / "profile-plans" / f"{args.plan_id}.json"))
+                selected = []
+                for job in plan.jobs:
+                    if (job.stage != "admitted_profile" or len(job.argv) < 3
+                            or job.argv[-3] != "profile-execute"):
+                        raise ValueError("saved plan is not an admitted profile plan")
+                    key, profile_id = job.argv[-2:]
+                    selected.append((key, load_admitted_profile(
+                        core_key=key, profile_id=profile_id, state_root=state,
+                        repository_root=root, pins=pins)))
+                expected = build_profile_plan(
+                    selected, state_root=state, component_pins=pins,
+                    processorci_revision=revision)
+                if expected.as_dict() != plan.as_dict() or plan.plan_id != args.plan_id:
+                    raise ValueError("saved profile plan differs from selected runtime")
+            else:
+                selected = select_profiles(
+                    state_root=state, repository_root=root,
+                    component_pins=pins, core_key=args.core)
+                plan = build_profile_plan(
+                    selected, state_root=state, component_pins=pins,
+                    processorci_revision=revision)
+            plan_path = state / "profile-plans" / f"{plan.plan_id}.json"
+            if plan_path.exists():
+                if Plan.from_dict(read_json(plan_path)).as_dict() != plan.as_dict():
+                    raise ValueError("stored profile plan differs from selected inputs")
+            else:
+                atomic_json(plan_path, plan.as_dict())
+            if args.plan:
+                output = {"status": "planned", "profile_count": len(plan.jobs),
+                          "plan": plan.as_dict(), "plan_path": str(plan_path)}
+                code = 0
+            else:
+                scheduler_root = state / "profile-scheduler"
+                sweep = run_plan(
+                    plan, scheduler_root, mode=args.mode, max_jobs=args.max_jobs,
+                    memory_budget_bytes=args.memory_budget_gib * 1024 ** 3,
+                    scratch_budget_bytes=args.scratch_budget_gib * 1024 ** 3)
+                output = summarize_profile_sweep(sweep, plan, scheduler_root)
+                target = state / "profile-batches" / f"{sweep.sweep_id}.json"
+                output["summary_path"] = str(target)
+                atomic_json(target, output)
+                code = 0 if output["status"] == "passed" else 2
+        elif args.command == "profile-status":
+            if re.fullmatch(r"[0-9a-f]{32}", args.batch_id):
+                output = read_json(state / "profile-batches" / f"{args.batch_id}.json")
+            elif re.fullmatch(r"[0-9a-f]{64}", args.batch_id):
+                Plan.from_dict(read_json(
+                    state / "profile-plans" / f"{args.batch_id}.json"))
+                sweeps_root = state / "profile-scheduler" / "sweeps"
+                matches = [read_json(path) for path in sweeps_root.glob("*.json")]
+                matches = [row for row in matches if row.get("plan_id") == args.batch_id]
+                if not matches:
+                    output = {"status": "planned", "plan_id": args.batch_id}
+                else:
+                    current = max(matches, key=lambda row: row["started_at_ns"])
+                    completed = state / "profile-batches" / f"{current['sweep_id']}.json"
+                    output = read_json(completed) if completed.exists() else current
+            else:
+                raise ValueError("invalid profile batch or plan ID")
+            code = 0
         elif args.command == "configs":
             root = Path(__file__).resolve().parents[1]
             if args.config_command == "show":

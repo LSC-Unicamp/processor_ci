@@ -72,6 +72,11 @@ python -m processorci.cli --state-root STATE validate-wrapper --config-validatio
 python -m processorci.cli --state-root STATE admit-profile --wrapper-validation STATE/validation-runs/WRAPPER_RUN_ID/receipt.json
 python -m processorci.cli --state-root STATE profiles owner/core
 python -m processorci.cli --state-root STATE run-profile owner/core PROFILE_ID
+python -m processorci.cli --state-root STATE run owner/core --profile-id PROFILE_ID --extension M
+python -m processorci.cli --state-root STATE run owner/core --legacy --case-id RV32I/basic/CASE
+python -m processorci.cli --state-root STATE profile-run --core owner/core --plan
+python -m processorci.cli --state-root STATE profile-run --all --mode parallel --max-jobs 2
+python -m processorci.cli --state-root STATE profile-status PLAN_OR_BATCH_ID
 python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.git --config core.json
 python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.git --wrapper-bundle wrapper-files/
 python -m processorci.cli --state-root STATE add https://github.com/OWNER/CORE.git --extension M
@@ -98,6 +103,13 @@ without replacing the legacy `add` selection. `run-profile` selects one exact
 version, replays Wrapper qualification for its pinned source and bundle, then
 proceeds to Tests and Perf when that replay qualifies. A new upstream commit
 requires fresh validation and admission.
+`run` selects one tracked core. When both a legacy config and admitted versions
+exist, choose `--legacy` or `--profile-id ID` explicitly. Its Tests filters
+select a focused run and retain a separate receipt.
+`profile-run` freezes one job per admitted version and can execute one core's
+versions or all admitted profiles serially or in parallel. `--plan-id ID`
+replays a saved exact selection; each profile keeps a separate run receipt
+and batch status. It does not migrate a profile to a new source commit.
 A supplied wrapper bundle is currently a snapshot for
 review and an input to Wrapper's HDL bundle import. Qualification requires
 the imported wrapper and every helper source to compile and pass an applicable

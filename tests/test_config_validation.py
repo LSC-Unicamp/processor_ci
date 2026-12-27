@@ -11,6 +11,7 @@ from processorci.config_validation import (validate_config_workflow,
                                            validate_wrapper_workflow)
 from processorci.contracts import infrastructure_contracts
 from processorci.profile_admission import admit_profile, load_admitted_profile
+from processorci.profile_runs import select_profiles
 from processorci.registry import CoreRegistry
 from processorci.repository import RepositoryRevision
 from processorci.workflow import onboard
@@ -162,6 +163,10 @@ def test_submitted_config_and_wrapper_validations_are_separate(tmp_path: Path):
         fetcher=fetcher, pins=options["pins"])
     assert second_admitted["version"] == 2
     assert second_admitted["profile_id"] != admitted["profile_id"]
+    assert len(select_profiles(
+        state_root=options["state_root"],
+        repository_root=options["repository_root"],
+        component_pins=options["pins"], core_key="example/cpu")) == 2
     assert load_admitted_profile(
         core_key="example/cpu", profile_id=admitted["profile_id"],
         state_root=options["state_root"], repository_root=options["repository_root"],
