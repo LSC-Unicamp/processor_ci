@@ -113,9 +113,10 @@ package must contain its LOAD bytes, ISA, entry, bounded tohost completion,
 and oracle. ProcessorCI snapshots and rehashes the manifest, checks it against
 the selected ISA and verified execution-target facts, and retains a separate
 custom case receipt. A target without a compatible package executor reports
-`target:no_selected_executor`. The reviewed PicoRV32 serial profile uses
-Controller/Communication commands to load and execute a compatible package;
-package preflight alone is not an RTL pass.
+`target:no_selected_executor`. The pinned PicoRV32 unified-memory and
+VexRiscv dual-memory profiles use the same Controller/Communication serial
+commands to load and execute compatible packages; package preflight alone is
+not an RTL pass.
 See the [custom workload contract](docs/custom-workload-packages.md) for the
 manifest fields and limits.
 `profile-run` freezes one job per admitted version and can execute one core's

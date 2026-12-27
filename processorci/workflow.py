@@ -44,8 +44,9 @@ from processorci.rtl_target import (
     vex_basic_applicability, vex_basic_fact_claims,
 )
 from processorci.serial_workload_target import (
-    materialize_pico_serial_harness, package_word_writes, pico_serial_fact_claims,
-    run_pico_serial_workload,
+    materialize_pico_serial_harness, materialize_vex_serial_harness,
+    package_word_writes, pico_serial_fact_claims, vex_serial_fact_claims,
+    run_pico_serial_workload, run_vex_serial_workload, select_serial_profile,
 )
 from processorci.stage_configs import publish_perf_stage_config
 from processorci.test_profiles import select_test_isa_profile
@@ -829,12 +830,16 @@ def onboard(
                                   and isa_profile is not None
                                   and isa_profile.provenance == "source_backed_assumption"
                                   and case.case_id == PICO_TEST_CASE_ID), None)
+                serial_selection = (select_serial_profile(
+                    repository_url=revision.url, source_revision=revision.sha,
+                    handoff=wrapper_result, isa_profile=isa_profile,
+                ) if custom_workload is not None else None)
+                serial_kind = serial_selection[0] if serial_selection else None
                 serial_package_error = None
-                if (custom_workload is not None
-                        and revision.url == "https://github.com/yosyshq/picorv32.git"
-                        and revision.sha == PICO_CORE_REVISION):
+                if serial_selection is not None:
                     try:
-                        package_word_writes(custom_workload.document)
+                        package_word_writes(custom_workload.document,
+                                            profile=serial_selection[1])
                     except ValueError as exc:
                         serial_package_error = str(exc)
                 direct_files = None
@@ -920,13 +925,7 @@ def onboard(
                     for name in ("tb.sv", "processor_ci_defines.vh", "program.hex",
                                  "wrapper.sv", "target_profile.json"):
                         store.record_artifact(run_id, "target_facts", harness_root / name)
-                elif (custom_workload is not None
-                      and serial_package_error is None
-                      and revision.url == "https://github.com/yosyshq/picorv32.git"
-                      and revision.sha == PICO_CORE_REVISION
-                      and wrapper_result.candidate_sha256 == PICO_WRAPPER_CANDIDATE_SHA256
-                      and isa_profile is not None
-                      and isa_profile.provenance == "source_backed_assumption"):
+                elif serial_kind == "pico" and serial_package_error is None:
                     harness_root = work_root / "tests" / "pico-serial-harness"
                     materialize_pico_serial_harness(
                         output_root=harness_root, handoff=wrapper_result,
@@ -957,6 +956,42 @@ def onboard(
                     )
                     for name in ("tb.sv", "processor_ci_defines.vh", "wrapper.sv",
                                  "package.json", "target_profile.json"):
+                        store.record_artifact(run_id, "target_facts", harness_root / name)
+                elif serial_kind == "vex" and serial_package_error is None:
+                    wrapper_root = Path(repository_root) / "components" / "wrapper"
+                    endpoint_path = wrapper_root / "internal/vexriscv_wb_word30_endpoint.sv"
+                    _checked_component_digest(
+                        wrapper_root, "internal/vexriscv_wb_word30_endpoint.sv")
+                    harness_root = work_root / "tests" / "vex-serial-harness"
+                    materialize_vex_serial_harness(
+                        output_root=harness_root, handoff=wrapper_result,
+                        document=custom_workload.document,
+                        package_path=custom_workload.path,
+                        package_sha256=custom_workload.sha256,
+                        endpoint_path=endpoint_path,
+                    )
+                    claims = vex_serial_fact_claims(
+                        harness_root=harness_root, document=custom_workload.document,
+                        communication_serial_sha256=_checked_component_digest(
+                            communication_root, "core/serial.py"),
+                    )
+                    target_facts = build_target_fact_receipt(
+                        wrapper_handoff=wrapper_result,
+                        controller_root=controller_root,
+                        communication_root=communication_root,
+                        claims=claims,
+                        expected_controller_revision=selected_pins["controller"],
+                        expected_communication_revision=selected_pins["communication"],
+                        source_root=revision.checkout, source_paths=("VexRiscv.v",),
+                        **({"discover_report_path": report,
+                            "discover_report_sha256": hashlib.sha256(report.read_bytes()).hexdigest()}
+                           if admitted_profile is None else {}),
+                        evidence_root=harness_root,
+                        evidence_paths=("tb.sv", "processor_ci_defines.vh", "wrapper.sv",
+                                        "endpoint.sv", "package.json", "target_profile.json"),
+                    )
+                    for name in ("tb.sv", "processor_ci_defines.vh", "wrapper.sv",
+                                 "endpoint.sv", "package.json", "target_profile.json"):
                         store.record_artifact(run_id, "target_facts", harness_root / name)
                 else:
                     target_facts = build_target_fact_receipt(
@@ -1045,19 +1080,26 @@ def onboard(
                                 outcome["reasons"] = [f"target:{exc}"]
                         elif (custom_workload is not None
                               and selected_case.case_id == custom_workload.case_id
-                              and revision.url == "https://github.com/yosyshq/picorv32.git"):
-                            case_root = work_root / "tests" / "pico-serial-run"
+                              and serial_kind in {"pico", "vex"}):
+                            case_root = work_root / "tests" / f"{serial_kind}-serial-run"
                             try:
-                                executed = run_pico_serial_workload(
-                                    handoff=wrapper_result,
-                                    document=custom_workload.document,
-                                    package_path=custom_workload.path,
-                                    package_sha256=custom_workload.sha256,
-                                    source_root=revision.checkout,
-                                    controller_root=controller_root,
-                                    communication_root=communication_root,
-                                    output_root=case_root,
-                                )
+                                parameters = {
+                                    "handoff": wrapper_result,
+                                    "document": custom_workload.document,
+                                    "package_path": custom_workload.path,
+                                    "package_sha256": custom_workload.sha256,
+                                    "source_root": revision.checkout,
+                                    "controller_root": controller_root,
+                                    "communication_root": communication_root,
+                                    "output_root": case_root,
+                                }
+                                if serial_kind == "vex":
+                                    parameters["endpoint_path"] = (
+                                        Path(repository_root) / "components" / "wrapper"
+                                        / "internal/vexriscv_wb_word30_endpoint.sv")
+                                    executed = run_vex_serial_workload(**parameters)
+                                else:
+                                    executed = run_pico_serial_workload(**parameters)
                                 outcome["status"] = executed["status"]
                                 outcome["execution"] = executed
                                 (case_root / "result.json").write_text(

@@ -50,9 +50,11 @@
   receipts; it does not automatically revalidate them for new upstream commits.
 - `--workload-package` snapshots and preflights a user sparse package against
   the selected ISA and checked target facts. The Controller/Communication
-  serial executor currently has one reviewed PicoRV32 profile with 4096-byte
-  unified RAM. Other target profiles remain blocked until their reset PC,
-  memory map, wrapper and transport are checked. Preflight is never an RTL pass.
+  serial executor has pinned PicoRV32 unified-memory and VexRiscv dual-memory
+  profiles, each with 4096-byte banks and a 256-write load limit. The exact
+  selected core and qualified Wrapper bytes must match the reviewed pins.
+  Other target profiles remain blocked until their reset PC, memory map,
+  wrapper and transport are checked. Preflight is never an RTL pass.
 - Inspector's checked ISA handoff is deferred. The admitted ISA profile drives
   test selection, and unverified cases remain blocked.
 - The execution-target proposal probe covers one pinned VexRiscv direct-memory
