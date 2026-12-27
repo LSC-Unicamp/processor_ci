@@ -17,6 +17,16 @@
   "elaboration": {
     "top": "FemtoRV32"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "license": "BSD-3-Clause",
   "notes": "Smallest of the graduated FemtoRV family (Bruno Levy, learn-fpga monorepo -- FemtoRV/RTL/PROCESSOR/ subdirectory). Single self-contained file, module FemtoRV32. Shares the `FemtoRV` clone folder with femtorv_electron/femtorv_gracilis/femtorv_petitbateau, each a different file in the same directory -- same one-repo-many-configs pattern as VexRiscv.",
   "isa": {

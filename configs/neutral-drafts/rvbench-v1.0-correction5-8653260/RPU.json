@@ -25,6 +25,15 @@
   "elaboration": {
     "top": "core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "ghdl": [
+          "--std=08"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"

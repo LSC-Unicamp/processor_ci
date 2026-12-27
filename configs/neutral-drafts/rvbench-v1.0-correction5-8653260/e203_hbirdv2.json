@@ -63,8 +63,44 @@
   "elaboration": {
     "top": "e203_core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "--timing"
+        ]
+      }
+    },
+    "asic": {
+      "flags": {
+        "slang": [
+          "--ignore-timing"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "9f3e34f337f5d0a1236a285871ffa2032491617a",
+        "source_config_sha256": "55a3b21c194f564c5de871922783e0b1128e2bd052d91c9c09be4401ece67cdc",
+        "source_path": "overlay/_repos/e203_hbirdv2/patches/e203_hbirdv2.patch",
+        "diff_sha256": "8bbb0449c4221ef1f6c55346f652d8eb6cf06924603320680c0496fb29461fe1",
+        "diff": "diff --git a/rtl/e203/core/e203_ifu_ifetch.v b/rtl/e203/core/e203_ifu_ifetch.v\nindex 42f91dc..b630be8 100644\n--- a/rtl/e203/core/e203_ifu_ifetch.v\n+++ b/rtl/e203/core/e203_ifu_ifetch.v\n@@ -510,7 +510,7 @@ module e203_ifu_ifetch(\n  assign inspect_pc = pc_r;\n \n \n-  assign ifu_req_pc    = pc_nxt;\n+  assign ifu_req_pc    = (reset_flag_r | ifu_reset_req) ? pc_rtvec : pc_nxt;\n \n      // The out_flag will be set if there is a new request handshaked\n   wire out_flag_set = ifu_req_hsked;\n@@ -551,4 +551,3 @@ CHECK_IFU_REQ_VALID_NO_X:\n `endif//}\n \n endmodule\n-\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

@@ -33,6 +33,16 @@
   "elaboration": {
     "top": "super_riscv"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "notes": "Auto-generated config - review required (2026-09-24); Dependency discovery applied before validation FIXED 2026-09-26: language_version 1800-2017 -- the sources are SystemVerilog (packages, typedef struct packed, .*). The add-core default (2005) worked during discovery only because +1364-2005ext+ with an empty extension matches no suffix, leaving .sv files on their SV default; validate_core's --language 1364-2005 has no such escape (it overrides the suffix), so the same file set failed there. Same class as the vhdl-2008-language-version-value strategy. FIXED 2026-09-26: top_module super_riscv (module in rtl/super_riscv.sv) -- the add-core top guess fell back to the core name with a hyphen (module super-riscv does not exist).",
   "isa": {
     "claim": "rv32i",

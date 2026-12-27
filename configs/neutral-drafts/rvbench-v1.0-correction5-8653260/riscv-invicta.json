@@ -26,8 +26,37 @@
   "elaboration": {
     "top": "datapath"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-Wno-BLKANDNBLK"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "c978f2ec416b7ecce07af461dd7a2cd311aec9f4",
+        "source_config_sha256": "f711295bafa75a4f4a4705bb901206d267a68de74639c1bedad474f842edc989",
+        "source_path": "overlay/_repos/riscv-invicta/patches/riscv-invicta.patch",
+        "diff_sha256": "2991037cf2d9f06c8665da4dd04a6aefe5bf3354031638ca14430579c6118ad7",
+        "diff": "diff --git a/hardware/src/alu_dec.v b/hardware/src/alu_dec.v\nindex c6d067f..e9e88f3 100644\n--- a/hardware/src/alu_dec.v\n+++ b/hardware/src/alu_dec.v\n@@ -36,16 +36,16 @@ module alu_dec (\n );\n \n \twire [6:0] opcode = inst[6:0];\n-\twire [9:7] funct3 = inst[9:7];\n-\twire [4:0] shamt = inst[14:10];\n+\twire [2:0] funct3 = inst[14:12];\n+\twire [4:0] shamt = inst[24:20];\n \n-\twire [11:0] imm12 = inst[21:10];\n+\twire [11:0] imm12 = inst[31:20];\n \twire [31:0] s_ext_imm = imm12[11] ? {20'hFFFFF, imm12} : {20'b0, imm12};\n \twire [31:0] z_ext_imm = {20'b0, imm12};\n-\twire [19:0] lui_imm = inst[26:7];\n+\twire [19:0] lui_imm = inst[31:12];\n \n-\twire [4:0] imm12hi = inst[31:27];\n-\twire [6:0] imm12lo = inst[16:10];\n+\twire [6:0] imm12hi = inst[31:25];\n+\twire [4:0] imm12lo = inst[11:7];\n \twire [11:0] split_imm12 = {imm12hi, imm12lo};\n \n \treg [3:0] compute_sel;\n@@ -69,12 +69,12 @@ module alu_dec (\n \t\t\t\tendcase\n \n \t\t\t`OPCODE_STORE:\n-\t\t\t\top2 = split_imm12;\n+\t\t\t\top2 = split_imm12[11] ? {20'hFFFFF, split_imm12} : {20'b0, split_imm12};\n \t\t\t`OPCODE_LOAD:\n \t\t\t\top2 = imm12;\n \t\t\t`OPCODE_OP:\n \t\t\t\t/* subtraction */\n-\t\t\t\top2 = (funct3 == `F3_ADD && inst[16]) ? -rs2 : rs2;\n+\t\t\t\top2 = (funct3 == `F3_ADD && inst[30]) ? -rs2 : rs2;\n \t\t\tdefault:\n \t\t\t\top2 = rs2;\n \t\tendcase\n@@ -86,7 +86,7 @@ module alu_dec (\n \t\t\t`F3_SLT:  compute_sel = `ALU_SLT;\n \t\t\t`F3_SLTU: compute_sel = `ALU_SLTU;\n \t\t\t`F3_XOR:  compute_sel = `ALU_XOR;\n-\t\t\t`F3_SR:   compute_sel = inst[16] ? `ALU_SRA : `ALU_SRL;\n+\t\t\t`F3_SR:   compute_sel = inst[30] ? `ALU_SRA : `ALU_SRL;\n \t\t\t`F3_OR:   compute_sel = `ALU_OR;\n \t\t\t`F3_AND:  compute_sel = `ALU_AND;\n \t\t\tdefault:  compute_sel = `ALU_NONE;\n@@ -95,8 +95,8 @@ module alu_dec (\n \t\t/* alu_sel */\n \t\tcase (opcode)\n \t\t\t`OPCODE_OP:\n-\t\t\t\t/* inst[10] indicates the multiplication/division operations */\n-\t\t\t\tif (inst[10] == 1'b1) begin\n+\t\t\t\t/* funct7[0] indicates the multiplication/division operations. */\n+\t\t\t\tif (inst[25] == 1'b1) begin\n \t\t\t\t\tcase (funct3)\n \t\t\t\t\t\t`F3_MUL:  alu_sel = `ALU_MUL;\n \t\t\t\t\t\t`F3_DIV:  alu_sel = `ALU_DIV;\ndiff --git a/hardware/src/branch_jump.v b/hardware/src/branch_jump.v\nindex 24d9117..f0f4632 100644\n--- a/hardware/src/branch_jump.v\n+++ b/hardware/src/branch_jump.v\n@@ -39,15 +39,15 @@ module branch_jump (\n );\n \n \twire [6:0] opcode = inst[6:0];\n-\twire [2:0] funct3 = inst[9:7];\n-\twire [11:0] split_imm = {inst[31:27], inst[16:10]};\n+\twire [2:0] funct3 = inst[14:12];\n+\twire [11:0] split_imm = {inst[31], inst[7], inst[30:25], inst[11:8]};\n \twire [31:0] sext_split_imm = split_imm[11] ? {20'hFFFFF, split_imm} : {20'h0, split_imm};\n \n \tassign jump = (opcode == `OPCODE_J ||\n \t               opcode == `OPCODE_JAL ||\n \t               opcode == `OPCODE_JALR);\n \n-\twire [31:0] j_offset = inst[31] ? {6'h3F, inst[31:7], 1'b0} : {6'h0, inst[31:7], 1'b0};\n+\twire [31:0] j_offset = {{12{inst[31]}}, inst[19:12], inst[20], inst[30:21], 1'b0};\n \n \tassign jump_target = (opcode == `OPCODE_J || opcode == `OPCODE_JAL) ? j_offset + pc : rd1;\n \ndiff --git a/hardware/src/data_memory.v b/hardware/src/data_memory.v\nindex 93ca729..d614767 100644\n--- a/hardware/src/data_memory.v\n+++ b/hardware/src/data_memory.v\n@@ -39,7 +39,7 @@ module data_memory (\n \toutput reg [31:0] output_data\n );\n \n-\twire [2:0] funct3 = inst[9:7];\n+\twire [2:0] funct3 = inst[14:12];\n \twire [6:0] opcode = inst[6:0];\n \n \tassign memory_addr = {addr[31:2], 2'b0};\ndiff --git a/hardware/src/datapath.v b/hardware/src/datapath.v\nindex b89a643..0d1be36 100644\n--- a/hardware/src/datapath.v\n+++ b/hardware/src/datapath.v\n@@ -76,7 +76,7 @@ module datapath (\n \t\telse if (branch_taken)\n \t\t\tfetch_pc = branch_target;\n \t\telse\n-\t\t\tfetch_pc = pc + 4;\n+\t\t\tfetch_pc = pc;\n \tend\n \n \tassign fetch_addr = fetch_pc;\n@@ -86,8 +86,12 @@ module datapath (\n \t\t/* PC */\n \t\tif (reset)\n \t\t\tpc <= `PC_START;\n-\t\telse\n+\t\telse if (stall)\n+\t\t\tpc <= pc;\n+\t\telse if (interrupt || jump_taken || branch_taken)\n \t\t\tpc <= fetch_pc;\n+\t\telse\n+\t\t\tpc <= pc + 4;\n \tend\n \n \talways @ (posedge clk) begin\ndiff --git a/hardware/src/decode.v b/hardware/src/decode.v\nindex 0d1ec0f..6175d3b 100644\n--- a/hardware/src/decode.v\n+++ b/hardware/src/decode.v\n@@ -43,9 +43,9 @@ module decode (\n \toutput reg [1:0] pcr_cmd\n );\n \twire [6:0] opcode = inst[6:0];\n-\tassign rs1 = inst[26:22];\n-\tassign rs2 = inst[21:17];\n-\tassign wd = (opcode == `OPCODE_JAL) ? 5'd1 : inst[31:27];\n+\tassign rs1 = inst[19:15];\n+\tassign rs2 = inst[24:20];\n+\tassign wd = (opcode == `OPCODE_JAL) ? 5'd1 : inst[11:7];\n \t\n \tassign rf_wr_en = (opcode == `OPCODE_OP ||\n \t                   opcode == `OPCODE_OP_IMM ||\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

@@ -169,6 +169,16 @@
   "elaboration": {
     "top": "top_drac"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "license": "Apache-2.0",
   "notes": "BSC Barcelona (bsc-loca/sargantana), 7-stage OoO RV64G. Assembled `files` directly from the repo's own filelist.f, expanding its `-F rtl/mmu/filelist.f` sub-include inline (this project's schema has no -F equivalent). Submodules (rtl/csr, rtl/common_cells, rtl/mmu, the cvfpu FPU under rtl/datapath/rtl/exe_stage/rtl/fpu) required -- add-core's clone path initializes them correctly. top_module=top_drac (rtl/top_drac.sv, the repo's own internal name for the core, 'drac' predating the Sargantana chip name).",
   "isa": {

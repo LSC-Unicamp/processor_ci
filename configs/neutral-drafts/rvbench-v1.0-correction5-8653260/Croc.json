@@ -377,6 +377,44 @@
   "elaboration": {
     "top": "croc_soc"
   },
+  "tool_options": {
+    "simulation": {
+      "defines": [
+        "VERILATOR=1",
+        "COMMON_CELLS_ASSERTS_OFF=1",
+        "TARGET_SYNTHESIS"
+      ],
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-DVERILATOR=1",
+          "-DCOMMON_CELLS_ASSERTS_OFF=1"
+        ]
+      }
+    },
+    "asic": {
+      "defines": [
+        "VERILATOR=1",
+        "COMMON_CELLS_ASSERTS_OFF=1",
+        "TARGET_SYNTHESIS"
+      ]
+    },
+    "fpga_metrics": {
+      "defines": [
+        "VERILATOR=1",
+        "COMMON_CELLS_ASSERTS_OFF=1",
+        "TARGET_SYNTHESIS"
+      ]
+    },
+    "fpga_hardware": {
+      "defines": [
+        "VERILATOR=1",
+        "COMMON_CELLS_ASSERTS_OFF=1",
+        "TARGET_SYNTHESIS"
+      ]
+    }
+  },
   "license": "SHL-0.51",
   "notes": "pulp-platform/croc (ETH Zurich), a minimal RISC-V SoC built around cve2 (a low-power Ibex fork/variant, openhwgroup/cve2 -- a different core from the plain lowRISC/ibex already in the corpus, so this is genuine diversity, not a duplicate). Bender-managed (bender-resolves-dependency-graph strategy); `bender checkout` (9 dependencies) resolved cleanly with the committed Bender.lock, no version conflict. Used `bender script flist-plus -t rtl -t synthesis -D VERILATOR=1 -D COMMON_CELLS_ASSERTS_OFF=1` -- 168 files. top_module=croc_soc (rtl/croc_soc.sv), NOT tb_croc_soc as first tried: the repo's own verilator/run_verilator.sh recipe verilates tb_croc_soc (its own testbench-plus-SoC top, built with an extra `-t verilator` bender target), which pulls in a JTAG VIP behavioral model (rtl/test/croc_vip.sv, riscv-dbg/tb/jtag_test_simple.sv) containing mid-procedure `@(posedge ...)` event-control statements -- valid simulation-only Verilog, but RV-Bench's validate always passes Verilator `--no-timing` unconditionally (src/rv_bench/core/validation.py, not configurable per-core), so that VIP fails with %Error-NOTIMING. Dropping the `-t verilator` bender target removes the testbench/VIP files entirely and leaves croc_soc.sv as the real top-level SoC -- the synthesizable design, not its own testbench -- which is the more appropriate target for `validate`/synthesis tools anyway (the VIP is meaningful only for `ntv`-style trace verification, not RTL elaboration checking). Full `verilator --lint-only` elaboration confirmed clean (206 modules, 0 errors, only ordinary UNOPTFLAT arbiter-tree warnings already covered by RV-Bench's default -Wno-UNOPTFLAT) in a scratch clone before finalizing this config; the first version of this config (top_module=tb_croc_soc) was written and queued for validate before this NOTIMING failure was discovered, and corrected here rather than left as a second, confusing entry.",
   "isa": {
@@ -385,7 +423,12 @@
   },
   "preparation": {
     "generator": {
-      "command": "bender checkout"
+      "command": "bender checkout",
+      "command_sha256": "59d668fd782d55353feeccf6c8ed77a53f4380f651c43b2764e525cfa3b9c0f5",
+      "timeout_seconds": 900,
+      "base_revision": "b301ef4439ab9b55322d2ac31d672fdcc67bc0c6",
+      "source_config_sha256": "e7cd5ec6f012ea6c2b6df403a043a64be6c3168fc763819f8df1f6191b41ef1c",
+      "review_status": "source_pinned_pending_replay"
     }
   }
 }

@@ -37,6 +37,16 @@
   "elaboration": {
     "top": "cve2_core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2023"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32ic",
     "status": "declared"

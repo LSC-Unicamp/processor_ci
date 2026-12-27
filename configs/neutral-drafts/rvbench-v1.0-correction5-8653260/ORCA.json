@@ -36,6 +36,17 @@
   "elaboration": {
     "top": "orca"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "ghdl": [
+          "--std=08",
+          "-frelaxed",
+          "-Wno-hide"
+        ]
+      }
+    }
+  },
   "license": "BSD-3-Clause",
   "notes": "Auto-generated config - review required (2026-09-14); Dependency discovery applied before validation",
   "isa": {

@@ -47,6 +47,25 @@
   "elaboration": {
     "top": "riscv_cpu"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    },
+    "wrapper_validation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-DPIPELINED_WISHBONE"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"

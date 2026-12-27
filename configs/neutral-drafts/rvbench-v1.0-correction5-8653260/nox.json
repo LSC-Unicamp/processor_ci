@@ -32,6 +32,31 @@
   "elaboration": {
     "top": "nox"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-DTARGET_IF_AXI"
+        ]
+      }
+    },
+    "fpga_metrics": {
+      "flags": {
+        "slang": [
+          "--ignore-assertions"
+        ]
+      }
+    },
+    "fpga_hardware": {
+      "flags": {
+        "slang": [
+          "--ignore-assertions"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"

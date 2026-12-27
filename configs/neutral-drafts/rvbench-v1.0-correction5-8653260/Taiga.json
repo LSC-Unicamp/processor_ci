@@ -85,8 +85,49 @@
   "elaboration": {
     "top": "taiga"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-Wno-IMPLICITSTATIC",
+          "--no-assert"
+        ]
+      }
+    },
+    "wrapper_validation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-Wno-IMPLICITSTATIC",
+          "--no-assert",
+          "-DPIPELINED_WISHBONE"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "f267becc82245b4d100b8ae752def5b5a9bf1dcf",
+        "source_config_sha256": "11e3fe2f9ead24906516cb90e9cec7c9efa18be6bfc4a921e6141ca6b192a027",
+        "source_path": "overlay/_repos/Taiga/patches/Taiga.patch",
+        "diff_sha256": "4283d5adfa3189bc279ef96263f4592704e2fd2b5ef59f9c16e064d2ceacd6bc",
+        "diff": "diff --git a/core/decode_and_issue.sv b/core/decode_and_issue.sv\nindex afdf621..36e3e9d 100755\n--- a/core/decode_and_issue.sv\n+++ b/core/decode_and_issue.sv\n@@ -511,7 +511,7 @@ module decode_and_issue\n     assign gc_inputs.pc_p4 = constant_alu;\n     assign gc_inputs.is_ifence = is_ifence_r;\n     assign gc_inputs.is_mret = is_mret_r;\n-    assign gc_inputs.is_mret = is_sret_r;\n+    assign gc_inputs.is_sret = is_sret_r;\n \n     ////////////////////////////////////////////////////\n     //CSR unit inputs\ndiff --git a/core/lfsr.sv b/core/lfsr.sv\nindex 8c2bfcc..ce4a8d7 100644\n--- a/core/lfsr.sv\n+++ b/core/lfsr.sv\n@@ -94,7 +94,10 @@ module lfsr\n     endgenerate\n \n     initial value = 0;\n-    always_ff @ (posedge clk) begin\n+    // Some configurations intentionally use the declaration-time seed rather\n+    // than reset. This is still a single clocked process, but not always_ff\n+    // because the initialization is a second procedural assignment.\n+    always @ (posedge clk) begin\n         if (NEEDS_RESET & rst)\n             value <= '0;\n         else if (en)\ndiff --git a/core/load_store_unit.sv b/core/load_store_unit.sv\nindex 20c1fd0..3437ae1 100755\n--- a/core/load_store_unit.sv\n+++ b/core/load_store_unit.sv\n@@ -226,9 +226,10 @@ endgenerate\n     //Unit tracking\n     assign current_unit = sub_unit_address_match;\n \n-    initial last_unit = BRAM_ID;\n     always_ff @ (posedge clk) begin\n-        if (load_attributes.push)\n+        if (rst)\n+            last_unit <= BRAM_ID;\n+        else if (load_attributes.push)\n             last_unit <= sub_unit_address_match;\n     end\n \ndiff --git a/core/renamer.sv b/core/renamer.sv\nindex fc3d6d9..9af3945 100644\n--- a/core/renamer.sv\n+++ b/core/renamer.sv\n@@ -63,7 +63,6 @@ module renamer\n     assign rollback = gc.fetch_flush & issue.stage_valid & issue.uses_rd & |issue.rd_addr;\n \n     //counter for indexing through memories for post-reset clearing/initialization\n-    initial clear_index = 0;\n     always_ff @ (posedge clk) begin\n         if (rst)\n             clear_index <= 0;\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

@@ -14,6 +14,16 @@
   "elaboration": {
     "top": "minimax"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "license": "BSD-3-Clause",
   "notes": "Compressed-first, microcoded RISC-V CPU: executes RVC natively and handles full RV32I via microcode. Single self-contained file.",
   "isa": {

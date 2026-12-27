@@ -449,10 +449,38 @@
   "elaboration": {
     "top": "noelvcpu"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "ghdl": [
+          "--std=93c",
+          "-Wno-hide"
+        ]
+      }
+    }
+  },
   "license": "GPL-3.0",
   "notes": "NOEL-V (Gaisler RISC-V, space-grade) inside the GRLIB distribution; annngineer/grlib is an UNOFFICIAL mirror (no dedicated NOEL-V repo exists -- recorded 2026-09-29). Same grlib-framework-core pattern as ReonV, unblocked by the identical manual-extraction recipe + the multi-library GHDL cwd fix (see ReonV notes). top_module=noelvcpu (lib/gaisler/noelv/subsys): cpucorenv + L1 caches + MMU + trace/debug interfaces = the CPU the noelv-* designs hang on an AHB bus; NOT noelvsys (multi-core cluster + clint -- subsystem, failed analysis and out of scope anyway) and NOT cpucorenv alone (needs external cache/regfile wiring). Closure = GRLIB's OWN dependency-ordered list lib/gaisler/noelv/vhdlsyn.txt PLUS the libraries it references: grlib/{stdlib,amba,sparc,modgen,riscv}, techmap/{gencomp,alltech,inferred}, gaisler/{arith,misc,uart}. vhdlsyn.txt does NOT cover subsys/ -- noelvcpu lives there. Two GRLIB traps found: (1) unit-name COLLISION -- entity grlib.cpu_disas exists in BOTH lib/grlib/sparc and lib/grlib/riscv; analyzing both into library grlib in find-order lets SPARC obsolete the RISC-V one iunv needs (ports disasg/ivalid vanish); sparc/cpu_disas.vhd is EXCLUDED. (2) xconfig *.in.vhd templates are not standalone units -- excluded. Excluded-but-unneeded (same broken trio as ReonV, NOT in this closure): techmap/inferred/{mul,fifo}_inferred.vhd (-fsynopsys + absent gen_mult_pipe), gaisler/misc/grtachom.vhd. Elaboration exit 0, 23 -Wbinding warnings = GRLIB-normal unbound techmap cells (rams/mults bind per tech at design time). ISA read off source: NV_XLEN=64 is COMMITTED (pkg/noelv_cfg.vhd:31); local NOEL-V.patch supplies standalone defaults for noelvcpu generics; cfg=0 selects HPP = cfg_c(0) HPP: ext_m=1, ext_a=1, fpulen=64 (F+D), mode_s/u=1, ext_c=0 even though the inline comment says 'Should be enabled' -- hence rv64imafd, not gc. xconfig's own fresh-design default is TIN (cfg=5, RV32IM) -- a different integer would be a per-design decision via generics. GPL-3.0 per the mirror's LICENSE file (unit headers say GPL-2.0+; ok under D11, no RTL redistribution). Wrapper signature validation passes with receipt-verified GHDL 6.0.0; the wrapper adapts AHB records to the diagnostic memory bus.",
   "isa": {
     "claim": "rv64imafd",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "46010c63148aa63d45051a8ed76abc0ff2af3e90",
+        "source_config_sha256": "69221156a25d9e99ed9a0dde77d561cee344f16330918a991348203854f503b8",
+        "source_path": "overlay/_repos/NOEL-V/patches/NOEL-V.patch",
+        "diff_sha256": "d092466b8cb4860b3f928affe98f8cd344ddeab9fa52b902cdd9282b33b098e1",
+        "diff": "diff --git a/lib/gaisler/noelv/subsys/noelvcpu.vhd b/lib/gaisler/noelv/subsys/noelvcpu.vhd\n--- a/lib/gaisler/noelv/subsys/noelvcpu.vhd\n+++ b/lib/gaisler/noelv/subsys/noelvcpu.vhd\n@@ -36,20 +36,20 @@\n \n entity noelvcpu is\n   generic (\n-    hindex   : integer;\n-    fabtech  : integer;\n-    memtech  : integer;\n-    mularch  : integer;\n-    cached   : integer;\n-    wbmask   : integer;\n-    busw     : integer;\n-    cmemconf : integer;\n-    rfconf   : integer;\n-    fpuconf  : integer;\n-    disas    : integer;\n-    pbaddr   : integer;\n-    cfg      : integer;\n-    scantest : integer\n+    hindex   : integer := 0;\n+    fabtech  : integer := 0;\n+    memtech  : integer := 0;\n+    mularch  : integer := 0;\n+    cached   : integer := 0;\n+    wbmask   : integer := 0;\n+    busw     : integer := 64;\n+    cmemconf : integer := 0;\n+    rfconf   : integer := 0;\n+    fpuconf  : integer := 0;\n+    disas    : integer := 0;\n+    pbaddr   : integer := 16#90000#;\n+    cfg      : integer := 0;\n+    scantest : integer := 0\n     );\n   port (\n     clk   : in  std_ulogic;\ndiff --git a/lib/gaisler/noelv/core/cctrlnv.vhd b/lib/gaisler/noelv/core/cctrlnv.vhd\n--- a/lib/gaisler/noelv/core/cctrlnv.vhd\n+++ b/lib/gaisler/noelv/core/cctrlnv.vhd\n@@ -1075,2 +1075,2 @@\n-                       dsuaddr : std_logic_vector;    context    : std_logic_vector;\n+                       dsuaddr : std_logic_vector;    tlb_context : std_logic_vector;\n                        su      : std_logic;           w          : std_logic;\n@@ -1110,2 +1110,2 @@\n-      if (tlb(n).valid = '1' and tlb(n).ctx = context and\n+      if (tlb(n).valid = '1' and tlb(n).ctx = tlb_context and\n           match) or\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

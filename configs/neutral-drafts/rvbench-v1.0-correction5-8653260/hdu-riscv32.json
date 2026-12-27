@@ -27,9 +27,37 @@
   "elaboration": {
     "top": "top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1364-2005"
+        ]
+      }
+    }
+  },
   "notes": "Repo is a course in lab-1..lab-10 increments; lab-10/code is the final single-cycle CPU (top). top_test.v is the testbench. The earlier labs duplicate modules with the same names, so only lab-10 is listed. Reviewed 2026-09-30, replacing auto-generated config that mixed modules from five different labs. The simulation-only patch exposes the lab-10 instruction and data RAM signals to the wrapper. The instruction address is moved back one word because the core advances PC when it samples the instruction register.",
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "999128bd4b0d63f5a99bb850a0ee442e47d48ba8",
+        "source_config_sha256": "92ee29db96eb43204f93f1ff37c637dd65574bce6fe60a0aa5a4ac11e85606b5",
+        "source_path": "overlay/_repos/hdu-riscv32/patches/hdu-riscv32.patch",
+        "diff_sha256": "2b3de3146ac3596e6e544037268a47c88fc1081328d955b652e438831e25f45c",
+        "diff": "diff --git a/lab-10/code/ram_models.v b/lab-10/code/ram_models.v\nnew file mode 100644\nindex 0000000..733e65e\n--- /dev/null\n+++ b/lab-10/code/ram_models.v\n@@ -0,0 +1,42 @@\n+// Behavioral stand-ins for the two Xilinx Block Memory Generator instances\n+// the labs expect to be produced by the Vivado IP wizard (RAM_B for the\n+// program memory in decoder_top.v and memory.v, RAM_Data for the data\n+// memory in top.v). Neither IP's Verilog is committed to the repository,\n+// so the design cannot elaborate without them. Ports match the instances\n+// exactly: 64x32, single clock port, write enable, read-through.\n+\n+module RAM_B (\n+  input         clka,\n+  input         wea,\n+  input  [ 5:0] addra,\n+  input  [31:0] dina,\n+  output [31:0] douta\n+);\n+\n+  reg [31:0] mem [0:63];\n+\n+  always @(posedge clka) begin\n+    if (wea) mem[addra] <= dina;\n+  end\n+\n+  assign douta = mem[addra];\n+\n+endmodule\n+\n+module RAM_Data (\n+  input         clka,\n+  input         wea,\n+  input  [ 5:0] addra,\n+  input  [31:0] dina,\n+  output [31:0] douta\n+);\n+\n+  reg [31:0] mem [0:63];\n+\n+  always @(posedge clka) begin\n+    if (wea) mem[addra] <= dina;\n+  end\n+\n+  assign douta = mem[addra];\n+\n+endmodule\ndiff --git a/lab-10/code/decoder_top.v b/lab-10/code/decoder_top.v\n--- a/lab-10/code/decoder_top.v\n+++ b/lab-10/code/decoder_top.v\n@@ -37,6 +37,10 @@\n     output [31:0] PC,\n     output [31:0] inst,\n     output [31:0] pc0\n+`ifdef SIMULATION\n+    ,output [31:0] sim_instr_addr,\n+    input [31:0] sim_instr_data\n+`endif\n //    output [31:0] debug\n     );\n     \n@@ -87,6 +91,10 @@\n         .addr(addr)\n     );\n     \n+`ifdef SIMULATION\n+   assign sim_instr_addr = {24'b0, addr, 2'b00} - 32'd4;\n+   assign inst_Code = sim_instr_data;\n+`else\n    RAM_B memory (\n       .clka(clk_im),    // input wire clka\n       .wea(0),      // input wire [0 : 0] wea\n@@ -94,6 +102,7 @@\n       .dina(0),    // input wire [31 : 0] dina\n       .douta(inst_Code)  // output wire [31 : 0] douta\n     );\n+`endif\n     \n     IR ir(\n         .IR_Write(IR_Write),\ndiff --git a/lab-10/code/top.v b/lab-10/code/top.v\n--- a/lab-10/code/top.v\n+++ b/lab-10/code/top.v\n@@ -33,6 +33,14 @@\n     output [31:0] debug,\n     output [4:0] Next_ST,\n     output [31:0] pc0\n+`ifdef SIMULATION\n+    ,output [31:0] sim_instr_addr,\n+    input [31:0] sim_instr_data,\n+    output [31:0] sim_data_addr,\n+    input [31:0] sim_data_read,\n+    output [31:0] sim_data_write,\n+    output sim_data_we\n+`endif\n     );\n     \n     wire PC_Write;\n@@ -65,6 +73,10 @@\n         .PC(PC),\n         .inst(inst),\n         .pc0(pc0)\n+`ifdef SIMULATION\n+        ,.sim_instr_addr(sim_instr_addr),\n+        .sim_instr_data(sim_instr_data)\n+`endif\n     );\n     \n     wire [3:0] ALU_OP;\n@@ -164,6 +176,12 @@\n     wire [31:0] M_R_Data;\n     assign M_W_Data = B;\n     \n+`ifdef SIMULATION\n+    assign sim_data_addr = F;\n+    assign sim_data_write = M_W_Data;\n+    assign sim_data_we = Mem_Write;\n+    assign M_R_Data = sim_data_read;\n+`else\n     RAM_Data RAM_Data_1 (\n       .clka(clk),    // input wire clka\n       .wea(Mem_Write),      // input wire [0 : 0] wea\n@@ -171,6 +189,7 @@\n       .dina(M_W_Data),    // input wire [31 : 0] dina\n       .douta(M_R_Data)  // output wire [31 : 0] douta\n     );\n+`endif\n     \n     wire [31:0] MDR_out;\n     \n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

@@ -133,6 +133,16 @@
   "elaboration": {
     "top": "el2_veer_wrapper"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "license": "Apache-2.0",
   "notes": "File list from design/flist (the repo's own build filelist), $RV_ROOT and -v stripped. The pre_script selects the generator's AHB-Lite build, matching the two-memory wrapper. The wrapper connects the required el2_mem_if exports and maps instruction fetch and LSU stores to separate test memories; its expected-signature simulation passes.",
   "isa": {
@@ -141,7 +151,12 @@
   },
   "preparation": {
     "generator": {
-      "command": "RV_ROOT=$(pwd) BUILD_PATH=config perl configs/veer.config -set=build_ahb_lite=1 -unset=assert_on"
+      "command": "RV_ROOT=$(pwd) BUILD_PATH=config perl configs/veer.config -set=build_ahb_lite=1 -unset=assert_on",
+      "command_sha256": "027f148629ac8165cfb5a21dbec5b526514a650045a69b16dd68c0da18fe7ab4",
+      "timeout_seconds": 900,
+      "base_revision": "aefefae20b77fa61ba306bff36a72f42ae4cc028",
+      "source_config_sha256": "b3ae6dd5c1ff57efa31d02a8407e03823dff38c478ce1095ecd0e340fafe2018",
+      "review_status": "source_pinned_pending_replay"
     }
   }
 }

@@ -49,6 +49,77 @@
   "elaboration": {
     "top": "mkCore"
   },
+  "tool_options": {
+    "simulation": {
+      "defines": [
+        "RV32",
+        "ISA_I",
+        "ISA_M",
+        "ISA_A",
+        "ISA_C",
+        "ISA_PRIV_M",
+        "ISA_PRIV_U",
+        "SHIFT_BARREL",
+        "MULT_SYNTH",
+        "Near_Mem_Caches",
+        "FABRIC64",
+        "WATCH_TOHOST"
+      ],
+      "flags": {
+        "verilator": [
+          "--no-timing"
+        ]
+      }
+    },
+    "asic": {
+      "defines": [
+        "RV32",
+        "ISA_I",
+        "ISA_M",
+        "ISA_A",
+        "ISA_C",
+        "ISA_PRIV_M",
+        "ISA_PRIV_U",
+        "SHIFT_BARREL",
+        "MULT_SYNTH",
+        "Near_Mem_Caches",
+        "FABRIC64",
+        "WATCH_TOHOST"
+      ]
+    },
+    "fpga_metrics": {
+      "defines": [
+        "RV32",
+        "ISA_I",
+        "ISA_M",
+        "ISA_A",
+        "ISA_C",
+        "ISA_PRIV_M",
+        "ISA_PRIV_U",
+        "SHIFT_BARREL",
+        "MULT_SYNTH",
+        "Near_Mem_Caches",
+        "FABRIC64",
+        "WATCH_TOHOST"
+      ]
+    },
+    "fpga_hardware": {
+      "defines": [
+        "RV32",
+        "ISA_I",
+        "ISA_M",
+        "ISA_A",
+        "ISA_C",
+        "ISA_PRIV_M",
+        "ISA_PRIV_U",
+        "SHIFT_BARREL",
+        "MULT_SYNTH",
+        "Near_Mem_Caches",
+        "FABRIC64",
+        "WATCH_TOHOST"
+      ]
+    }
+  },
   "description": "Intermediate Flute configuration - RV32IMACU with write-through L1 caches, no floating point",
   "notes": "Standard configuration with ACIMU extensions and write-through L1 caches. Verified working with fresh Flute repository.",
   "isa": {
@@ -57,7 +128,12 @@
   },
   "preparation": {
     "generator": {
-      "command": "find src_Core src_Testbench -type f -name '*.bo' -delete && find src_Core src_Testbench -type f -name '*.ba' -delete && mkdir -p .processor_ci_bsc/flute_intermediate && bsc -verilog -g mkCore -u -bdir .processor_ci_bsc/flute_intermediate -aggressive-conditions -D RV32 -D ISA_I -D ISA_M -D ISA_A -D ISA_C -D ISA_PRIV_M -D ISA_PRIV_U -D SHIFT_BARREL -D MULT_SYNTH -D Near_Mem_Caches -D FABRIC64 -D WATCH_TOHOST -p %/Libraries:src_Core/BSV_Additional_Libs:src_Core/Cache_Config:src_Core/Core:src_Core/CPU:src_Core/Debug_Module:src_Core/ISA:src_Core/Near_Mem_IO:src_Core/Near_Mem_VM_WT_L1:src_Core/PLIC:src_Core/RegFiles:src_Testbench/Fabrics/AXI4:src_Testbench/SoC src_Core/Core/Core.bsv"
+      "command": "find src_Core src_Testbench -type f -name '*.bo' -delete && find src_Core src_Testbench -type f -name '*.ba' -delete && mkdir -p .processor_ci_bsc/flute_intermediate && bsc -verilog -g mkCore -u -bdir .processor_ci_bsc/flute_intermediate -aggressive-conditions -D RV32 -D ISA_I -D ISA_M -D ISA_A -D ISA_C -D ISA_PRIV_M -D ISA_PRIV_U -D SHIFT_BARREL -D MULT_SYNTH -D Near_Mem_Caches -D FABRIC64 -D WATCH_TOHOST -p %/Libraries:src_Core/BSV_Additional_Libs:src_Core/Cache_Config:src_Core/Core:src_Core/CPU:src_Core/Debug_Module:src_Core/ISA:src_Core/Near_Mem_IO:src_Core/Near_Mem_VM_WT_L1:src_Core/PLIC:src_Core/RegFiles:src_Testbench/Fabrics/AXI4:src_Testbench/SoC src_Core/Core/Core.bsv",
+      "command_sha256": "469c5177b6ee4ced731157e39f007983b463a5e5c3391adad7742327f1c4fcfc",
+      "timeout_seconds": 900,
+      "base_revision": "9b2b056527429e509c719c417a588b3ea594949b",
+      "source_config_sha256": "bb413a2d8c2088dfedc6394edf6feb29ae9591a8a85223012af715ee055d00fd",
+      "review_status": "source_pinned_pending_replay"
     }
   }
 }

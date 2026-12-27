@@ -170,8 +170,55 @@
   "elaboration": {
     "top": "core_top"
   },
+  "tool_options": {
+    "simulation": {
+      "defines": [
+        "PROCESSOR_CI"
+      ],
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2023",
+          "-DPROCESSOR_CI"
+        ]
+      }
+    },
+    "asic": {
+      "defines": [
+        "PROCESSOR_CI"
+      ]
+    },
+    "fpga_metrics": {
+      "defines": [
+        "PROCESSOR_CI"
+      ]
+    },
+    "fpga_hardware": {
+      "defines": [
+        "PROCESSOR_CI"
+      ]
+    }
+  },
   "isa": {
     "claim": "rv64i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "3d6dd9b3fe9f4952f033599b5c3379dafebfa09b",
+        "source_config_sha256": "c2f0da8bf0e2a1a11c130e73f266bd935367f4ecca0e6fe01d5c0306d100a9e8",
+        "source_path": "overlay/_repos/ysyx_riscv64_cpu/patches/ysyx_riscv64_cpu.patch",
+        "diff_sha256": "2fa209ceb7afdc7ad5d8ac69e52f596546440da480cd914ed0d127ba9884f8c8",
+        "diff": "diff --git a/npc/vsrc/core/core_top.sv b/npc/vsrc/core/core_top.sv\nindex 840cb1c..a0c67a8 100644\n--- a/npc/vsrc/core/core_top.sv\n+++ b/npc/vsrc/core/core_top.sv\n@@ -49,7 +49,9 @@ module core_top(\n   logic                   s_a0zero ;\n   logic                   s_lsu_device, s_wbu_device;\n   logic [`INS_WIDTH-1:0]  s_idu_ins, s_exu_ins, s_lsu_ins, s_wbu_ins;\n+`ifndef PROCESSOR_CI\n   logic [`CPU_WIDTH-1:0]  s_regs [`REG_COUNT-1:0];\n+`endif\n   logic [`CPU_WIDTH-1:0]  s_mcause;\n   logic                   s_lsu_lsclint, s_wbu_lsclint;\n \n@@ -385,8 +387,11 @@ module core_top(\n     .o_idu_rs2    (idu_rs2      ),\n     .o_idex_nop   (idex_nop     ),\n     .o_ifid_stall (ifid_stall   ),\n-    .s_a0zero     (s_a0zero     ),\n+    .s_a0zero     (s_a0zero     )\n+`ifndef PROCESSOR_CI\n+    ,\n     .s_regs       (s_regs       )\n+`endif\n   );\n \n   csrfile u_csrfile(\n@@ -439,6 +444,7 @@ module core_top(\n   );\n \n   // 3.sim:  ////////////////////////////////////////////////////////\n+`ifndef PROCESSOR_CI\n   // 3.1 update rst state, wb stage pc, skip, commit, finish to sim.\n   import \"DPI-C\" function void check_rst(input bit rst_flag);\n   import \"DPI-C\" function void get_diff_skip(input bit skip);\n@@ -463,5 +469,6 @@ module core_top(\n           s_regs[16], s_regs[17], s_regs[18], s_regs[19], s_regs[20], s_regs[21], s_regs[22], s_regs[23], s_regs[24], s_regs[25], s_regs[26], s_regs[27], s_regs[28], s_regs[29], s_regs[30], s_regs[31],\n           mstatus, mtvec, mepc, s_mcause);\n   end\n+`endif\n \n endmodule\ndiff --git a/npc/vsrc/core/exu/exu.sv b/npc/vsrc/core/exu/exu.sv\nindex 2e80d27..2958f84 100644\n--- a/npc/vsrc/core/exu/exu.sv\n+++ b/npc/vsrc/core/exu/exu.sv\n@@ -195,24 +195,29 @@ module exu (\n   wire [63:0]   sra_result  = sra_intern[63:0];\n   wire [63:0]   slt_result  = {63'b0, sub_result[63]};\n   wire [64:0]   sltu_intern = {1'b0,src1} - {1'b0,src2};\n-  wire [63:0]   sltu_result = {63'b0 , sltu_intern[64]};     \n+  wire [63:0]   sltu_result = {63'b0 , sltu_intern[64]};\n+  wire [31:0]   addw_result = src1[31:0] + src2[31:0];\n+  wire [31:0]   subw_result = src1[31:0] - src2[31:0];\n+  wire [31:0]   sllw_result = src1[31:0] << src2[4:0];\n+  wire [31:0]   srlw_result = src1[31:0] >> src2[4:0];\n+  wire [31:0]   sraw_result = $signed(src1[31:0]) >>> src2[4:0];\n \n   always @(*) begin\n     alu_int = 1'b1;\n     case (idu_exopt_r)\n       `EXU_ADD:   int_res = add_result;\n       `EXU_SUB:   int_res = sub_result;\n-      `EXU_ADDW:  begin int_res[31:0] = src1[31:0] + src2[31:0];               int_res[63:32] = {32{int_res[31]}};  end\n-      `EXU_SUBW:  begin int_res[31:0] = src1[31:0] - src2[31:0];               int_res[63:32] = {32{int_res[31]}};  end\n+      `EXU_ADDW:  int_res = {{32{addw_result[31]}}, addw_result};\n+      `EXU_SUBW:  int_res = {{32{subw_result[31]}}, subw_result};\n       `EXU_AND:   int_res = src1 & src2;\n       `EXU_OR:    int_res = src1 | src2;\n       `EXU_XOR:   int_res = src1 ^ src2;\n       `EXU_SLL:   int_res = src1 << src2[5:0];\n       `EXU_SRL:   int_res = src1 >> src2[5:0];\n       `EXU_SRA:   int_res = sra_result;\n-      `EXU_SLLW:  begin int_res[31:0] = src1[31:0] << src2[4:0];               int_res[63:32] = {32{int_res[31]}};  end\n-      `EXU_SRLW:  begin int_res[31:0] = src1[31:0] >> src2[4:0];               int_res[63:32] = {32{int_res[31]}};  end\n-      `EXU_SRAW:  begin int_res = {{32{src1[31]}}, src1[31:0]} >> src2[4:0];   int_res[63:32] = {32{int_res[31]}};  end\n+      `EXU_SLLW:  int_res = {{32{sllw_result[31]}}, sllw_result};\n+      `EXU_SRLW:  int_res = {{32{srlw_result[31]}}, srlw_result};\n+      `EXU_SRAW:  int_res = {{32{sraw_result[31]}}, sraw_result};\n       `EXU_SLT:   int_res = slt_result;\n       `EXU_SLTU:  int_res = sltu_result;\n       default:    begin int_res = `CPU_WIDTH'b0; alu_int = 1'b0; end\ndiff --git a/npc/vsrc/core/regfile/bypass.sv b/npc/vsrc/core/regfile/bypass.sv\nindex 93cb7c6..f006ec2 100644\n--- a/npc/vsrc/core/regfile/bypass.sv\n+++ b/npc/vsrc/core/regfile/bypass.sv\n@@ -30,8 +30,11 @@ module bypass (\n   output                           o_ifid_stall  ,\n \n   // 2. for sim,difftest.:\n-  output logic                     s_a0zero      ,  //use for sim, good trap or bad trap.\n+  output logic                     s_a0zero        //use for sim, good trap or bad trap.\n+`ifndef PROCESSOR_CI\n+  ,\n   output        [`CPU_WIDTH-1:0]   s_regs [`REG_COUNT-1:0]    // use for difftest.\n+`endif\n );\n \n   // 1. from exu/lsu/wbu to generate rs1/rs2 for idu: /////////////////////////////////////////////////////\n@@ -48,8 +51,11 @@ module bypass (\n     .i_raddr2 (i_idu_rs2id  ),\n     .o_rdata1 (regfile_rs1  ),\n     .o_rdata2 (regfile_rs2  ),\n-    .s_a0zero (s_a0zero     ),\n+    .s_a0zero (s_a0zero     )\n+`ifndef PROCESSOR_CI\n+    ,\n     .s_regs   (s_regs       )\n+`endif\n   );\n \n   always @(*) begin // 存在优先级!!\ndiff --git a/npc/vsrc/core/regfile/regfile.sv b/npc/vsrc/core/regfile/regfile.sv\nindex 20d172a..8b771fd 100644\n--- a/npc/vsrc/core/regfile/regfile.sv\n+++ b/npc/vsrc/core/regfile/regfile.sv\n@@ -13,10 +13,13 @@ module regfile (\n   input        [`REG_ADDRW-1:0] i_raddr2,\n   output logic [`CPU_WIDTH-1:0] o_rdata1,\n   output logic [`CPU_WIDTH-1:0] o_rdata2,\n-  output logic                  s_a0zero,  //use for sim, good trap or bad trap.\n+  output logic                  s_a0zero  //use for sim, good trap or bad trap.\n \n   // difftest sim signals:\n+`ifndef PROCESSOR_CI\n+  ,\n   output       [`CPU_WIDTH-1:0] s_regs [`REG_COUNT-1:0]\n+`endif\n );\n \n   logic [`CPU_WIDTH-1:0] rf [`REG_COUNT-1:0];\n@@ -43,9 +46,11 @@ module regfile (\n   assign o_rdata1 = rf[i_raddr1];\n   assign o_rdata2 = rf[i_raddr2];\n \n+`ifndef PROCESSOR_CI\n   for (genvar i = 0; i < `REG_COUNT; i = i + 1) begin\n     assign s_regs[i] = rf[i];\n   end\n+`endif\n \n   assign s_a0zero = ~|rf[10]; // if x[10]/a0 is zero, o_a0zero == 1\n \ndiff --git a/npc/vsrc/core/wbu/wbu.sv b/npc/vsrc/core/wbu/wbu.sv\nindex 053b4ff..eef94e6 100644\n--- a/npc/vsrc/core/wbu/wbu.sv\n+++ b/npc/vsrc/core/wbu/wbu.sv\n@@ -95,7 +95,7 @@ module wbu (\n   \t.i_clk      (i_clk        ), \n     .i_rst_n    (i_rst_n      ), \n     .i_wen      (i_flush | o_pre_ready      ), \n-    .i_din      (i_flush ? 1'0: i_pre_valid ), \n+    .i_din      (i_flush ? 1'b0 : i_pre_valid),\n     .o_dout     (o_post_valid )\n   );\n \n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

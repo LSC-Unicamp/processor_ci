@@ -63,8 +63,36 @@
   "elaboration": {
     "top": "frv_core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "22ffff3eed40f169f2918643ce20830f25dd54c7",
+        "source_config_sha256": "8157bc550b09bb14ad020e831c661ed9d85dbd88eb609e38edabb37cdc8ca92a",
+        "source_path": "overlay/_repos/vanilla-riscv/patches/vanilla-riscv.patch",
+        "diff_sha256": "09e404d53a211fc8d2e301221b69a1b827dbf72263073f4c8d809d50efabd8e5",
+        "diff": "diff --git a/rtl/core/frv_gprs.v b/rtl/core/frv_gprs.v\nindex 627acda..8963175 100644\n--- a/rtl/core/frv_gprs.v\n+++ b/rtl/core/frv_gprs.v\n@@ -24,14 +24,17 @@ input  wire [31:0]  rd_data   // Destination register write data\n // Use an FPGA BRAM style register file.\n parameter BRAM_REGFILE = 0;\n \n+// Keep the BRAM banks at module scope so simulation/debug tooling can expose\n+// the architectural state even when the implementation is selected by a\n+// generate block.\n+reg [31:0] gpr1 [31:0];\n+reg [31:0] gpr2 [31:0];\n+\n generate begin if(BRAM_REGFILE) begin\n \n     //\n     // BRAM inference friendly register file implementation.\n \n-    reg [31:0] gpr1 [31:0];\n-    reg [31:0] gpr2 [31:0];\n-\n     wire [31:0] z_rs1 = {32{rs1_addr != 0}};\n     wire [31:0] z_rs2 = {32{rs2_addr != 0}};\n \n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

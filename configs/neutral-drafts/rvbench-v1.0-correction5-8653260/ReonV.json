@@ -453,10 +453,38 @@
   "elaboration": {
     "top": "leon3x"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "ghdl": [
+          "--std=93c",
+          "-Wno-hide"
+        ]
+      }
+    }
+  },
   "license": "GPL-3.0",
   "notes": "ReonV (lcbcFoo/ReonV): LEON3 fork whose IU was rewritten as a 7-stage RV32I pipeline (iu3.vhd) -- the core lives under its original GRLIB names, so extraction = GRLIB's library structure, not a flat filelist. top_module=leon3x (lib/gaisler/leon3v3): proc3(IU+MMU caches) + regfile_3p_l3 + cachemem + tracebuf = the CPU boundary GRLIB designs hang off an AHB bus; NOT the designs/leon3-* SoCs (peripherals, memctl). Closure: 98 files across the grlib/gaisler/techmap GHDL libraries (config carries per-file 'library'; order is a valid sequential dependency order, packages first -- the file list order MATTERS for this core). lib/grlib/sparc + lib/gaisler/srmmu are needed transitively (grlib.sparc_disas, gaisler.mmuconfig). Excluded: *_tb.vhd, *.in.vhd (xconfig instantiation templates, not standalone units), lib/techmap/inferred/{mul,fifo}_inferred.vhd (need -fsynopsys and an absent gen_mult_pipe; NOT in the leon3x closure -- elaboration verified without them). The -Wbinding warnings (techmult, syncram*, regfile_3p, leon3_net, FPU nets) are GRLIB-normal: memory/multiplier cells bind to a techmap library at design/synthesis time (xconfig), and the FPU/DSU leaves are not instantiated at the default generics; GHDL elaborates clean (exit 0) with them as declaration-only components -- they become real cells in the per-tech flows, exactly as upstream intends. GPL (GRLIB, ok under D11 -- no RTL redistribution). RV32I per README.md:2. Wrapper signature validation passes with receipt-verified GHDL 6.0.0; the wrapper adapts AHB records to the diagnostic memory bus.",
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "c529828eae1b134a5f8d462a8c73644e5e63eaef",
+        "source_config_sha256": "360cedb5391f93b418086d41ade62db78dbb0016c1d00044a32178a10ab13652",
+        "source_path": "overlay/_repos/ReonV/patches/ReonV.patch",
+        "diff_sha256": "8019271c00bf52dff7787e6c8d715ea51faabfb77dc44df8293c6d69d4e07467",
+        "diff": "diff --git a/lib/gaisler/leon3v3/iu3.vhd b/lib/gaisler/leon3v3/iu3.vhd\n--- a/lib/gaisler/leon3v3/iu3.vhd\n+++ b/lib/gaisler/leon3v3/iu3.vhd\n@@ -2032,7 +2032,12 @@\n \n     annul_current := (annul_current or (ldlock and not inhibit_current) or annul_all or de_rexbubble);\n     annul_current := annul_current and not de_rexillinst;\n-    ctrl_annul := r.d.annul or annul_all or annul_current or inhibit_current;\n+    if (r.d.annul = '1') or (annul_all = '1') or\n+       (annul_current = '1') or (inhibit_current = '1') then\n+      ctrl_annul := '1';\n+    else\n+      ctrl_annul := '0';\n+    end if;\n     pv := pv and not ((r.d.inull and not hold_pc) or annul_all or de_rexmaskpv);\n     jmpl_inst := (de_jmpl or branch) and not annul_current and not inhibit_current;\n     annul_next := (r.d.inull and not hold_pc) or annul_next or annul_all;\n@@ -3172,6 +3177,7 @@\n     v.x.nerror := rp.error; xc_dflushl := '0';\n     xc_mmucacheclr := '0';\n     xc_inull := '0';\n+    ra_bpannul := '0';\n \n     -- Gets trap address of evec (NOT COMPLETY IMPLEMENTED)\n     xc_trap_address := r.w.s.evec(31 downto 2);\n@@ -3751,7 +3757,11 @@\n     rfi.raddr1 <= de_raddr1; rfi.raddr2 <= de_raddr2;\n     rfi.ren1 <= de_ren1;\n     rfi.ren2 <= de_ren2;\n-    ici.inull <= de_inull or xc_inull;\n+    if (de_inull = '1') or (xc_inull = '1') then\n+      ici.inull <= '1';\n+    else\n+      ici.inull <= '0';\n+    end if;\n     ici.flush <= me_iflush;\n     v.d.divrdy := divo.nready;\n     ici.fline <= r.x.ctrl.pc(31 downto 3);\ndiff --git a/lib/grlib/stdlib/config.vhd b/lib/grlib/stdlib/config.vhd\n--- a/lib/grlib/stdlib/config.vhd\n+++ b/lib/grlib/stdlib/config.vhd\n@@ -68,7 +68,7 @@\n   grlib_debug_mask => 0,\n   grlib_techmap_strict_ram => 0,\n   grlib_techmap_testin_extra => 0,\n-  grlib_sync_reset_enable_all => 0,\n+  grlib_sync_reset_enable_all => 1,\n   grlib_async_reset_enable => 0,\n   grlib_amba_inc_nirq => 0,\n   grlib_little_endian => 0,\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

@@ -31,8 +31,38 @@
   "elaboration": {
     "top": "leaf"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "ghdl": [
+          "--std=08",
+          "-fsynopsys",
+          "-frelaxed",
+          "--latches"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "6ecd2ee4e26aa7f1dcc3e02b8e260bfb67033da9",
+        "source_config_sha256": "5c787fade766524a436e6283c2a368e2248688ec3061c23b643c61dffe26b995",
+        "source_path": "overlay/_repos/leaf/patches/leaf.patch",
+        "diff_sha256": "57bb3b476e02d23b8f23568735f8802fb3f113b2708ccb7f39338d0efd8cd96b",
+        "diff": "diff --git a/cpu/rtl/wb_ctrl.vhdl b/cpu/rtl/wb_ctrl.vhdl\nindex b0677fc..f270ced 100644\n--- a/cpu/rtl/wb_ctrl.vhdl\n+++ b/cpu/rtl/wb_ctrl.vhdl\n@@ -97,7 +97,7 @@ begin\n     adr_o <= dmrw_addr when (curr_state = READ_DATA or curr_state = WRITE_DATA) else imrd_addr;\n     dat_o <= dmwr_data;\n \n-    clk   <= clk_i when curr_state = START or curr_state = EXECUTE;\n+    clk   <= clk_i when curr_state = START or curr_state = EXECUTE else '0';\n     reset <= '1' when curr_state = START else '0';\n \n     wr_imrd_data: process(clk_i)\n@@ -118,4 +118,4 @@ begin\n         end if;\n     end process wr_dmrd_data;\n \n-end architecture wb_ctrl_arch;\n\\ No newline at end of file\n+end architecture wb_ctrl_arch;\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

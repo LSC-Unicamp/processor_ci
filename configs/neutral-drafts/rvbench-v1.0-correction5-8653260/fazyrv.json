@@ -36,10 +36,29 @@
   "elaboration": {
     "top": "fazyrv_top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "license": "MIT",
   "notes": "Auto-generated config - review required (2026-09-14); Dependency discovery applied before validation",
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "submodules": [
+      {
+        "path": "embench-iot",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      }
+    ]
   }
 }

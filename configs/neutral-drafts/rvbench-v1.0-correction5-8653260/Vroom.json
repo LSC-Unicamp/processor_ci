@@ -124,6 +124,28 @@
   "elaboration": {
     "top": "chip"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "+define+SIMV",
+          "+define+SIMD",
+          "+define+VSYNTH",
+          "+define+VSYNTH2",
+          "+define+NALU3",
+          "+define+COMBINED_BRANCH",
+          "+define+TRACE_CACHE",
+          "+define+B",
+          "+define+K",
+          "+define+INSTRUCTION_FUSION",
+          "-Wno-NOTREDOP",
+          "--timing"
+        ]
+      }
+    }
+  },
   "notes": "Config assembled from the repo's own rv/Makefile svv target (strategy auto-discovery-wrong-top-use-repo-filelist: add-core discovery converged on the vendored UART and a nonexistent top 'cpu'). top_module=chip is the SoC top that instantiates cpu. One config variant, per repo-provides-build-filelist-including-config-variant: MXREG rfile_21_1_9_1_8_32_4.sv (NALU3 combined regfile) with the svv target's defines (SIMV SIMD VSYNTH VSYNTH2 NALU3 COMBINED_BRANCH TRACE_CACHE B K INSTRUCTION_FUSION), omitting N64 because integer-only 64-entry CPU builds never instantiate an ALU scheduler. language_version 1800-2017: the .si files are SystemVerilog interfaces, which the auto-discovery attempt (Verilog-2005 mode) could not parse in lstypes.si. pre_script builds the repo's own C generators (cvtbin, rfile, mk*) and runs them to produce dtbrom.sv (device-tree ROM via system dtc), the MXREG .sv and every .inc referenced by the compiled sources (superset across ifdef branches, 152 make targets); it runs in the private copy, never the clone. march rv64imac (B + K; N64 controls commit queue size, not ISA width). Patch config/comments/Vroom.patch: adds the empty port parentheses '()' to the two no-port TRACE_BUNDLE interface instantiations in rv/cpu.sv (Verilator 5.x requires '()' on an interface instantiation; valid IEEE 1800-2023 SystemVerilog either way, semantic no-op) -- intended as an upstream PR against MoonbaseOtago/vroom.",
   "isa": {
     "claim": "rv64imac",
@@ -131,7 +153,28 @@
   },
   "preparation": {
     "generator": {
-      "command": "make -C rv XDTC=dtc cvtbin dtbrom.sv rfile_21_1_9_1_8_32_4.sv alu_ctrl_core_4_1_32_2_1_0_1_0.inc alu_ctrl_core_4_1_32_2_1_0_1_1.inc alu_ctrl_core_4_1_32_2_1_1_1_0.inc alu_ctrl_core_4_1_32_2_1_1_1_1.inc alu_ctrl_core_4_1_32_3_1_0_1_0.inc alu_ctrl_core_4_1_32_3_1_0_1_1.inc alu_ctrl_core_4_1_32_3_1_1_1_0.inc alu_ctrl_core_4_1_32_4_1_0_1_0.inc alu_ctrl_core_4_1_32_4_1_0_1_1.inc alu_ctrl_core_4_1_64_2_1_0_1_0.inc alu_ctrl_core_4_1_64_2_1_0_1_1.inc alu_ctrl_core_4_1_64_3_1_0_1_0.inc alu_ctrl_core_4_1_64_3_1_0_1_1.inc alu_ctrl_core_4_1_64_4_1_0_1_0.inc alu_ctrl_core_4_1_64_4_1_0_1_1.inc alu_ctrl_hdr_4_1_32_2_1_0_1_0.inc alu_ctrl_hdr_4_1_32_2_1_0_1_1.inc alu_ctrl_hdr_4_1_32_2_1_1_1_0.inc alu_ctrl_hdr_4_1_32_2_1_1_1_1.inc alu_ctrl_hdr_4_1_32_3_1_0_1_0.inc alu_ctrl_hdr_4_1_32_3_1_0_1_1.inc alu_ctrl_hdr_4_1_32_3_1_1_1_0.inc alu_ctrl_hdr_4_1_32_4_1_0_1_0.inc alu_ctrl_hdr_4_1_32_4_1_0_1_1.inc alu_ctrl_hdr_4_1_64_2_1_0_1_0.inc alu_ctrl_hdr_4_1_64_2_1_0_1_1.inc alu_ctrl_hdr_4_1_64_3_1_0_1_0.inc alu_ctrl_hdr_4_1_64_3_1_0_1_1.inc alu_ctrl_hdr_4_1_64_4_1_0_1_0.inc alu_ctrl_hdr_4_1_64_4_1_0_1_1.inc alu_ctrl_inst_4_1_32_2_1_0_1_0.inc alu_ctrl_inst_4_1_32_2_1_0_1_1.inc alu_ctrl_inst_4_1_32_2_1_1_1_0.inc alu_ctrl_inst_4_1_32_2_1_1_1_1.inc alu_ctrl_inst_4_1_32_3_1_0_1_0.inc alu_ctrl_inst_4_1_32_3_1_0_1_1.inc alu_ctrl_inst_4_1_32_3_1_1_1_0.inc alu_ctrl_inst_4_1_32_4_1_0_1_0.inc alu_ctrl_inst_4_1_32_4_1_0_1_1.inc alu_ctrl_inst_4_1_64_3_1_0_1_1.inc alu_ctrl_inst_4_1_64_4_1_0_1_1.inc mk11_16_2.inc mk11_16_3.inc mk11_32_2.inc mk11_32_3.inc mk11_64_2.inc mk11_64_3.inc mk12_16.inc mk12_32.inc mk12_64.inc mk13_16_2_2.inc mk13_16_4_4.inc mk13_32_2_2.inc mk13_32_4_4.inc mk13_64_2_2.inc mk13_64_4_4.inc mk13_8_2_2.inc mk14_4_2_2_1_0.inc mk14_4_2_2_1_1.inc mk14_6_4_4_1_0.inc mk14_6_4_4_1_1.inc mk15_10_1.inc mk15_10_2.inc mk15_11_1.inc mk15_11_2.inc mk15_12_1.inc mk15_12_2.inc mk15_14_1.inc mk15_14_2.inc mk15_15_1.inc mk15_15_2.inc mk15_16_1.inc mk15_16_2.inc mk15_17_1.inc mk16_16.inc mk16_32.inc mk16_64.inc mk16_8.inc mk17_1_4.inc mk17_1_5.inc mk17_1_6.inc mk19_64.inc mk20_32_16.inc mk20_32_8.inc mk20_64_16.inc mk20_64_32.inc mk20_64_8.inc mk21_32_4_2_2_16.inc mk21_32_4_2_2_32.inc mk21_32_6_4_4_16.inc mk21_32_6_4_4_32.inc mk21_64_4_2_2_16.inc mk21_64_4_2_2_32.inc mk21_64_4_2_2_64.inc mk21_64_6_4_4_16.inc mk21_64_6_4_4_32.inc mk21_64_6_4_4_64.inc mk2_16.inc mk22_128_8.inc mk22_16_8.inc mk22_32_8.inc mk22_48_8.inc mk22_64_8.inc mk22_96_8.inc mk23_8.inc mk2_4.inc mk2_8.inc mk3_16.inc mk3_4.inc mk3_8.inc mk4_16.inc mk4_32.inc mk4_64.inc mk5_16.inc mk5_4.inc mk5_8.inc mk6_64.inc mk7_16_4_32.inc mk7_16_4_64.inc mk7_16_8_32.inc mk7_16_8_64.inc mk7_4_4_32.inc mk7_4_4_64.inc mk7_4_8_32.inc mk7_4_8_64.inc mk7_8_4_32.inc mk7_8_4_64.inc mk7_8_8_32.inc mk7_8_8_64.inc mk8_16.inc mk8_4.inc mk8_8.inc mk9_16.inc mk9_4.inc mk9_8.inc mkinc16.inc mkinc4.inc mkinc8.inc rfile_15_3_6_2_8_32_2.inc rfile_15_3_7_2_8_32_1.inc rfile_19_1_8_1_8_32_2.inc rfile_19_3_8_2_8_32_2.inc rfile_20_1_9_1_4_32_7.inc rfile_20_1_9_1_4_64_7.inc rfile_20_1_9_1_8_32_7.inc rfile_20_1_9_1_8_64_7.inc rfile_21_1_9_1_8_32_4.inc rfile_22_1_10_1_8_32_7.inc rfile_22_1_10_1_8_64_7.inc rfile_23_1_10_1_8_32_4.inc rfile_24_1_11_1_8_32_7.inc rfile_24_1_11_1_8_64_7.inc"
-    }
+      "command": "make -C rv XDTC=dtc cvtbin dtbrom.sv rfile_21_1_9_1_8_32_4.sv alu_ctrl_core_4_1_32_2_1_0_1_0.inc alu_ctrl_core_4_1_32_2_1_0_1_1.inc alu_ctrl_core_4_1_32_2_1_1_1_0.inc alu_ctrl_core_4_1_32_2_1_1_1_1.inc alu_ctrl_core_4_1_32_3_1_0_1_0.inc alu_ctrl_core_4_1_32_3_1_0_1_1.inc alu_ctrl_core_4_1_32_3_1_1_1_0.inc alu_ctrl_core_4_1_32_4_1_0_1_0.inc alu_ctrl_core_4_1_32_4_1_0_1_1.inc alu_ctrl_core_4_1_64_2_1_0_1_0.inc alu_ctrl_core_4_1_64_2_1_0_1_1.inc alu_ctrl_core_4_1_64_3_1_0_1_0.inc alu_ctrl_core_4_1_64_3_1_0_1_1.inc alu_ctrl_core_4_1_64_4_1_0_1_0.inc alu_ctrl_core_4_1_64_4_1_0_1_1.inc alu_ctrl_hdr_4_1_32_2_1_0_1_0.inc alu_ctrl_hdr_4_1_32_2_1_0_1_1.inc alu_ctrl_hdr_4_1_32_2_1_1_1_0.inc alu_ctrl_hdr_4_1_32_2_1_1_1_1.inc alu_ctrl_hdr_4_1_32_3_1_0_1_0.inc alu_ctrl_hdr_4_1_32_3_1_0_1_1.inc alu_ctrl_hdr_4_1_32_3_1_1_1_0.inc alu_ctrl_hdr_4_1_32_4_1_0_1_0.inc alu_ctrl_hdr_4_1_32_4_1_0_1_1.inc alu_ctrl_hdr_4_1_64_2_1_0_1_0.inc alu_ctrl_hdr_4_1_64_2_1_0_1_1.inc alu_ctrl_hdr_4_1_64_3_1_0_1_0.inc alu_ctrl_hdr_4_1_64_3_1_0_1_1.inc alu_ctrl_hdr_4_1_64_4_1_0_1_0.inc alu_ctrl_hdr_4_1_64_4_1_0_1_1.inc alu_ctrl_inst_4_1_32_2_1_0_1_0.inc alu_ctrl_inst_4_1_32_2_1_0_1_1.inc alu_ctrl_inst_4_1_32_2_1_1_1_0.inc alu_ctrl_inst_4_1_32_2_1_1_1_1.inc alu_ctrl_inst_4_1_32_3_1_0_1_0.inc alu_ctrl_inst_4_1_32_3_1_0_1_1.inc alu_ctrl_inst_4_1_32_3_1_1_1_0.inc alu_ctrl_inst_4_1_32_4_1_0_1_0.inc alu_ctrl_inst_4_1_32_4_1_0_1_1.inc alu_ctrl_inst_4_1_64_3_1_0_1_1.inc alu_ctrl_inst_4_1_64_4_1_0_1_1.inc mk11_16_2.inc mk11_16_3.inc mk11_32_2.inc mk11_32_3.inc mk11_64_2.inc mk11_64_3.inc mk12_16.inc mk12_32.inc mk12_64.inc mk13_16_2_2.inc mk13_16_4_4.inc mk13_32_2_2.inc mk13_32_4_4.inc mk13_64_2_2.inc mk13_64_4_4.inc mk13_8_2_2.inc mk14_4_2_2_1_0.inc mk14_4_2_2_1_1.inc mk14_6_4_4_1_0.inc mk14_6_4_4_1_1.inc mk15_10_1.inc mk15_10_2.inc mk15_11_1.inc mk15_11_2.inc mk15_12_1.inc mk15_12_2.inc mk15_14_1.inc mk15_14_2.inc mk15_15_1.inc mk15_15_2.inc mk15_16_1.inc mk15_16_2.inc mk15_17_1.inc mk16_16.inc mk16_32.inc mk16_64.inc mk16_8.inc mk17_1_4.inc mk17_1_5.inc mk17_1_6.inc mk19_64.inc mk20_32_16.inc mk20_32_8.inc mk20_64_16.inc mk20_64_32.inc mk20_64_8.inc mk21_32_4_2_2_16.inc mk21_32_4_2_2_32.inc mk21_32_6_4_4_16.inc mk21_32_6_4_4_32.inc mk21_64_4_2_2_16.inc mk21_64_4_2_2_32.inc mk21_64_4_2_2_64.inc mk21_64_6_4_4_16.inc mk21_64_6_4_4_32.inc mk21_64_6_4_4_64.inc mk2_16.inc mk22_128_8.inc mk22_16_8.inc mk22_32_8.inc mk22_48_8.inc mk22_64_8.inc mk22_96_8.inc mk23_8.inc mk2_4.inc mk2_8.inc mk3_16.inc mk3_4.inc mk3_8.inc mk4_16.inc mk4_32.inc mk4_64.inc mk5_16.inc mk5_4.inc mk5_8.inc mk6_64.inc mk7_16_4_32.inc mk7_16_4_64.inc mk7_16_8_32.inc mk7_16_8_64.inc mk7_4_4_32.inc mk7_4_4_64.inc mk7_4_8_32.inc mk7_4_8_64.inc mk7_8_4_32.inc mk7_8_4_64.inc mk7_8_8_32.inc mk7_8_8_64.inc mk8_16.inc mk8_4.inc mk8_8.inc mk9_16.inc mk9_4.inc mk9_8.inc mkinc16.inc mkinc4.inc mkinc8.inc rfile_15_3_6_2_8_32_2.inc rfile_15_3_7_2_8_32_1.inc rfile_19_1_8_1_8_32_2.inc rfile_19_3_8_2_8_32_2.inc rfile_20_1_9_1_4_32_7.inc rfile_20_1_9_1_4_64_7.inc rfile_20_1_9_1_8_32_7.inc rfile_20_1_9_1_8_64_7.inc rfile_21_1_9_1_8_32_4.inc rfile_22_1_10_1_8_32_7.inc rfile_22_1_10_1_8_64_7.inc rfile_23_1_10_1_8_32_4.inc rfile_24_1_11_1_8_32_7.inc rfile_24_1_11_1_8_64_7.inc",
+      "command_sha256": "82a4629b5de766aad88ad52df70dd95a2e336b73959e6e5a6b282ed6f7d4fc08",
+      "timeout_seconds": 900,
+      "base_revision": "c938b542d300342496ebe47275d4aa10bd90f646",
+      "source_config_sha256": "3e04bba67a9bd8ac473b04963db17262755543b246c62668576b1be19b8b6d0f",
+      "review_status": "source_pinned_pending_replay"
+    },
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "c938b542d300342496ebe47275d4aa10bd90f646",
+        "source_config_sha256": "3e04bba67a9bd8ac473b04963db17262755543b246c62668576b1be19b8b6d0f",
+        "source_path": "overlay/_repos/Vroom/patches/Vroom.patch",
+        "diff_sha256": "205ad6a850b61657b743f9f977baa8ed8ed8b4ec4db0d905267f68b9e67b2043",
+        "diff": "--- a/rv/cpu.sv\n+++ b/rv/cpu.sv\n@@ -1751,8 +1751,8 @@\n \t\t\tassign commit_br_miss_history[H] = branch_token_trace_history_commit[commit_br_addr[0][H]][H];\n \t\t\tassign commit_br_miss_predicted[H] = branch_token_trace_predicted_commit[commit_br_addr[0][H]][H];\n \n-\t\t\tTRACE_BUNDLE #(.UNIT_SIZE(UNIT_SIZE), .NRETIRE(NDEC*2), .VA_SZ(VA_SZ), .CNTRL_SIZE(CNTRL_SIZE), .LNCOMMIT(LNCOMMIT))trace_in;\n-\t\t\tTRACE_BUNDLE #(.UNIT_SIZE(UNIT_SIZE), .NRETIRE(NDEC*2), .VA_SZ(VA_SZ), .CNTRL_SIZE(CNTRL_SIZE), .LNCOMMIT(LNCOMMIT))trace_out;\n+\t\t\tTRACE_BUNDLE #(.UNIT_SIZE(UNIT_SIZE), .NRETIRE(NDEC*2), .VA_SZ(VA_SZ), .CNTRL_SIZE(CNTRL_SIZE), .LNCOMMIT(LNCOMMIT))trace_in();\n+\t\t\tTRACE_BUNDLE #(.UNIT_SIZE(UNIT_SIZE), .NRETIRE(NDEC*2), .VA_SZ(VA_SZ), .CNTRL_SIZE(CNTRL_SIZE), .LNCOMMIT(LNCOMMIT))trace_out();\n \n \t\t\twire [NDEC*2-1:0]will_trap;\n \t\t\twire [NDEC*2-1:0]trace_hit_mask;\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

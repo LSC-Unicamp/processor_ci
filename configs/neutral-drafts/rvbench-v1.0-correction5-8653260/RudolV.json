@@ -20,6 +20,16 @@
   "elaboration": {
     "top": "Pipeline"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1364-2005"
+        ]
+      }
+    }
+  },
   "license": "ISC",
   "notes": "Auto-generated config - review required (2026-09-14); Dependency discovery applied before validation",
   "isa": {

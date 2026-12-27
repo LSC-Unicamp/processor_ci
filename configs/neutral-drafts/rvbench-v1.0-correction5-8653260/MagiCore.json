@@ -20,6 +20,16 @@
   "elaboration": {
     "top": "CorpusMagiCore"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1364-2005"
+        ]
+      }
+    }
+  },
   "notes": "SpinalHDL 1.6.4 OoO core via the repo's CI route (build.sbt + sbt, java8-era code; the build.sc/mill pin to 1.6.0 is stale -- CI uses sbt). RiscvProcessor is an Area, not a Component (MagiSoC wires it onto an AXI crossbar + bootrom + PLIC + uart), so config/comments/MagiCore.patch adds CorpusMagiCore.scala: a minimal Component shell re-exposing the processor's own iBus/dBus AXI masters + interrupt lines and a GenCorpusMagi main (repo's own Gen_* pattern) -- cores, not SoCs; the committed validation/magisoc_rv64ima/Top.v is the SoC and stays unused. Config matches the shipped MagiSoC_T1 (rv32, amo, no C -- compressed RV32 explicitly rejected by RiscvProcessor.scala:22). is_simulable=false (AXI masters). Verified: generate + verilator lint clean modulo width warnings (upstream's own cocotb flow passes -Wno-WIDTH too). Reviewed 2026-09-30, replacing the add-core auto-generated stub.",
   "isa": {
     "claim": "rv32ima",
@@ -27,7 +37,28 @@
   },
   "preparation": {
     "generator": {
-      "command": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -batch \"runMain magicore.isa.riscv.GenCorpusMagi\""
-    }
+      "command": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -batch \"runMain magicore.isa.riscv.GenCorpusMagi\"",
+      "command_sha256": "6974ee2cfe4d96272af7b82eaba178573a7e6cb31a1fb3e8cda37e6bb0847a7b",
+      "timeout_seconds": 3600,
+      "base_revision": "1d519f8ed98c86234b53add4a36bfdad29214977",
+      "source_config_sha256": "46855501ad0975ae4725fe58acaca2b06ddbf0c8368cf082ed3803fbe88ecda3",
+      "review_status": "source_pinned_pending_replay"
+    },
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "1d519f8ed98c86234b53add4a36bfdad29214977",
+        "source_config_sha256": "46855501ad0975ae4725fe58acaca2b06ddbf0c8368cf082ed3803fbe88ecda3",
+        "source_path": "overlay/_repos/MagiCore/patches/MagiCore.patch",
+        "diff_sha256": "7b941a5f878a87fcd9452da893bdfd3b2ff543085f1aa74cd26aeafeca6c52c0",
+        "diff": "diff --git a/src/main/scala/magicore/isa/riscv/CorpusMagiCore.scala b/src/main/scala/magicore/isa/riscv/CorpusMagiCore.scala\nnew file mode 100644\nindex 0000000..0ec87ec\n--- /dev/null\n+++ b/src/main/scala/magicore/isa/riscv/CorpusMagiCore.scala\n@@ -0,0 +1,30 @@\n+package magicore.isa.riscv\n+\n+import spinal.core._\n+import spinal.lib._\n+import spinal.lib.bus.amba4.axi._\n+import magicore.control._\n+\n+// RV-Bench corpus entry point: the processor proper. RiscvProcessor is an Area\n+// (built by MagiSoC around an AXI crossbar/bootrom/PLIC), so this minimal\n+// Component shell re-exposes its iBus/dBus/interrupt as the core's own ports\n+// without the SoC scaffolding. Config matches the repo's shipped MagiSoC_T1\n+// (rv32, amo) -- cores, not SoCs.\n+case class CorpusMagiCore(rv64: Boolean = false, amo: Boolean = true) extends Component {\n+  val proc = RiscvProcessor(resetPc = 0x00010000, rv64 = rv64, amo = amo, compressed = false)\n+  val io = new Bundle {\n+    val iBus      = master(Axi4ReadOnly(proc.io.iBus.config))\n+    val dBus      = master(Axi4(proc.io.dBus.config))\n+    val interrupt = in(cloneOf(RvInterruptLines()))\n+  }\n+  io.iBus <> proc.io.iBus\n+  io.dBus <> proc.io.dBus\n+  proc.io.interrupt <> io.interrupt\n+}\n+\n+object GenCorpusMagi {\n+  def main(args: Array[String]): Unit = {\n+    SpinalConfig(targetDirectory = \"generated\", defaultConfigForClockDomains = ClockDomainConfig(resetKind = SYNC))\n+      .generateVerilog(Machine.build { new CorpusMagiCore() })\n+  }\n+}\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

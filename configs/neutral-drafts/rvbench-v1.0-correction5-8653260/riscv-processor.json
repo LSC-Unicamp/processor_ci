@@ -63,8 +63,36 @@
   "elaboration": {
     "top": "core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2023"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "1bce33736f11a235c5cf2428a9375c833bcb1bc4",
+        "source_config_sha256": "c185321ab85c4e50b22425c08ff73733bb90032a30d8570cdcacb038b91c9cb1",
+        "source_path": "overlay/_repos/mmxsrup_riscv-processor/patches/riscv-processor.patch",
+        "diff_sha256": "dd27947b0788c389faf4df03bd123d3ef7e5294eef847989c43b6c856f6725bb",
+        "diff": "diff --git a/modules/core/datapath.sv b/modules/core/datapath.sv\nindex 292f9f7..0b59bde 100644\n--- a/modules/core/datapath.sv\n+++ b/modules/core/datapath.sv\n@@ -28,7 +28,7 @@ module datapath\n \n \tinput logic dcache_ready,\n \tinput data_t dcache_rdata,\n-\tinput logic dcache_valid,\n+\toutput logic dcache_valid,\n \toutput addr_t dcache_addr,\n \toutput data_t dcache_wdata,\n \toutput byte_en_t dcache_byte_enable,\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

@@ -17,8 +17,36 @@
   "elaboration": {
     "top": "riscv"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "97ea98c56025b86e36ccf723ca482a275cf58b95",
+        "source_config_sha256": "df765dfd932658275e57832fd4af7f9c91af524d31e41ecb713dcd1f37e1155d",
+        "source_path": "overlay/_repos/RISCV_Verilog/patches/RISCV_Verilog.patch",
+        "diff_sha256": "a697bdd7bb1fb7b76bd585f168d2482a590621c2455c4abe51027352fcf2b0fd",
+        "diff": "diff --git a/single/ID/register.v b/single/ID/register.v\nindex 3ad5318..d5265b9 100644\n--- a/single/ID/register.v\n+++ b/single/ID/register.v\n@@ -13,7 +13,7 @@ module register (\n );\n \n   // 32 * 64bit\n-  reg signed [`REG_DATA_WIDTH - 1:0] Reg_data[0:`REG_SIZE];\n+  reg signed [`REG_DATA_WIDTH - 1:0] Reg_data[0:`REG_SIZE] /* verilator public */;\n \n   always @(posedge clk or posedge reset) begin\n     if (reset);\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

@@ -19,8 +19,36 @@
   "elaboration": {
     "top": "CPU"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "05c9dad274ac499b86c29b8e519eea5a18d31b71",
+        "source_config_sha256": "29ec4d6a21c4fe3d64d727dfdae50b131859b320f493e10a859a89c92d2006f8",
+        "source_path": "overlay/_repos/fedar-f1-rv64im/patches/fedar-f1-rv64im.patch",
+        "diff_sha256": "0282e21144ed45680daf2a921aa356a9f69d5337cf53ac26af25177f06dabfa2",
+        "diff": "diff --git a/src/CPU.v b/src/CPU.v\nindex 7f02b10..b88de08 100644\n--- a/src/CPU.v\n+++ b/src/CPU.v\n@@ -527,10 +527,16 @@ module CPU (\n         INSTRUCTION_WRITEBACK_5 <= INSTRUCTION_MEMORY_4;\n         RAM_READ_DATA_WRITEBACK_5 <= RAM_READ_DATA;\n \n-        //REG_WRITE_DATA_WRITEBACK_5 <= ALU_OUT_MEMORY_4;\n-        case (REG_WRITEBACK_SELECTION)\n-            1: REG_WRITE_DATA_WRITEBACK_5 <= ALU_OUT_MEMORY_4;\n-            2: REG_WRITE_DATA_WRITEBACK_5 <= PC_MEMORY_4 + 4;\n+        case (INSTRUCTION_MEMORY_4[6:0])\n+            OP_R_TYPE,\n+            OP_R_TYPE_64,\n+            OP_U_TYPE_LOAD,\n+            OP_U_TYPE_AUIPC,\n+            OP_I_TYPE_OTHER,\n+            OP_I_TYPE_64: REG_WRITE_DATA_WRITEBACK_5 <= ALU_OUT_MEMORY_4;\n+            OP_U_TYPE_JUMP,\n+            OP_I_TYPE_JUMP: REG_WRITE_DATA_WRITEBACK_5 <= PC_MEMORY_4 + 4;\n+            default: REG_WRITE_DATA_WRITEBACK_5 <= 0;\n         endcase\n     end\n \n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

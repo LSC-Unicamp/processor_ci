@@ -21,6 +21,34 @@
   "elaboration": {
     "top": "yarvi"
   },
+  "tool_options": {
+    "simulation": {
+      "defines": [
+        "QUIET"
+      ],
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    },
+    "asic": {
+      "defines": [
+        "QUIET"
+      ]
+    },
+    "fpga_metrics": {
+      "defines": [
+        "QUIET"
+      ]
+    },
+    "fpga_hardware": {
+      "defines": [
+        "QUIET"
+      ]
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"

@@ -13,9 +13,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
+import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -114,9 +116,9 @@ def _preflight(entry, cores_root: Path, draft_root: Path, migration_row: dict,
         blocks.append("selected_sources_unavailable")
     if missing_includes:
         blocks.append("include_dirs_unavailable")
-    if draft.get("preparation"):
+    if draft.get("preparation", {}).get("generator"):
         blocks.append("generator_preparation_requires_review")
-    if entry.patch_required or flat.get("patch"):
+    if draft.get("preparation", {}).get("reviewed_patches"):
         blocks.append("patch_preparation_requires_review")
     if frontend is None:
         blocks.append("frontend_unsupported")
@@ -125,7 +127,7 @@ def _preflight(entry, cores_root: Path, draft_root: Path, migration_row: dict,
     if frontend == "ghdl" and any(value != "work" for value in
                                   selected["vhdl_libraries"].values()):
         blocks.append("nonwork_vhdl_library_unsupported")
-    old_options = {key: flat[key] for key in sorted(_OLD_OPTIONS & set(flat))
+    old_options = {key: flat[key] for key in sorted(_OLD_OPTIONS & set(migration_row["unmapped_fields"]))
                    if flat[key] not in (None, [], {}, "")}
     return {
         "config_key": entry.config_key,
@@ -142,6 +144,7 @@ def _preflight(entry, cores_root: Path, draft_root: Path, migration_row: dict,
         "missing_normal_sources": missing_normal,
         "missing_selected_sources": missing_selected,
         "missing_include_dirs": missing_includes,
+        "submodule_exclusions_recorded": len(draft.get("preparation", {}).get("submodules", [])),
         "preflight_blocks": blocks,
         "unmigrated_legacy_options": old_options,
         "other_unmapped_legacy_fields": sorted(
@@ -184,6 +187,82 @@ def _lint(row: dict, draft_root: Path, output: Path, discover_root: Path,
     }
 
 
+def _replay_patch(row: dict, draft_root: Path, output: Path,
+                  discover_root: Path, contracts_root: Path, timeout: int) -> dict:
+    """Lint one sealed patch in a disposable, clean child of its locked HEAD."""
+    key = row["config_key"]
+    draft = json.loads((draft_root / f"{key}.json").read_bytes())
+    recipe = draft["preparation"]["reviewed_patches"][0]
+    patch = recipe["diff"].encode()
+    if (recipe["base_revision"] != row["source_revision"]
+            or hashlib.sha256(patch).hexdigest() != recipe["diff_sha256"]
+            or recipe.get("patch_subdir") is not None
+            or recipe.get("apply_options") != ["--binary", "--ignore-space-change"]):
+        raise ValueError(f"patch recipe is not the direct, sealed recipe for {key}")
+    source = Path(row["source_root"])
+    target = output / "patch-logs" / key
+    target.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(prefix="processorci-patch-") as temporary:
+        worktree = Path(temporary) / "source"
+        added = subprocess.run(
+            ["git", "-C", str(source), "worktree", "add", "--detach", "--quiet",
+             str(worktree), row["source_revision"]],
+            capture_output=True, timeout=180)
+        (target / "checkout.stderr.log").write_bytes(added.stderr)
+        if added.returncode:
+            return {"status": "preparation_failed", "step": "checkout",
+                    "return_code": added.returncode, "diagnostic": added.stderr.decode(errors="replace")[:700]}
+        try:
+            applied = subprocess.run(
+                ["git", "-C", str(worktree), "apply", "--index",
+                 *recipe["apply_options"], "-"],
+                input=patch, capture_output=True, timeout=60)
+            (target / "patch.stderr.log").write_bytes(applied.stderr)
+            if applied.returncode:
+                return {"status": "preparation_failed", "step": "patch",
+                        "return_code": applied.returncode,
+                        "diagnostic": applied.stderr.decode(errors="replace")[:700]}
+            environment = dict(os.environ, GIT_AUTHOR_DATE="2000-01-01T00:00:00+0000",
+                               GIT_COMMITTER_DATE="2000-01-01T00:00:00+0000")
+            committed = subprocess.run(
+                ["git", "-C", str(worktree), "-c", "user.name=ProcessorCI",
+                 "-c", "user.email=processorci@example.invalid", "commit", "--quiet",
+                 "-m", f"Apply sealed RV-Bench patch {recipe['diff_sha256']}"],
+                capture_output=True, timeout=60, env=environment)
+            (target / "commit.stderr.log").write_bytes(committed.stderr)
+            if committed.returncode:
+                return {"status": "preparation_failed", "step": "commit",
+                        "return_code": committed.returncode,
+                        "diagnostic": committed.stderr.decode(errors="replace")[:700]}
+            _, prepared_revision = _git(worktree, "rev-parse", "HEAD")
+            _, parent = _git(worktree, "rev-parse", "HEAD^")
+            _, dirty = _git(worktree, "status", "--porcelain", "--untracked-files=all")
+            if parent != row["source_revision"] or dirty:
+                raise ValueError(f"prepared patch tree differs from locked parent: {key}")
+            prepared = dict(draft)
+            prepared["source_revision"] = prepared_revision
+            prepared.pop("preparation")
+            config = Path(temporary) / "prepared.json"
+            config.write_text(json.dumps(prepared, indent=2) + "\n")
+            result = validate_submitted_config(
+                config_path=config, source_root=worktree,
+                output_root=target / "lint", component_root=discover_root,
+                frontend=row["frontend"], timeout_seconds=timeout,
+                extra_python_paths=(contracts_root,))
+            receipt = Path(result.receipt_path) if result.receipt_path else None
+            return {"status": result.status, "reason": result.reason,
+                    "return_code": result.return_code,
+                    "patch_sha256": recipe["diff_sha256"],
+                    "prepared_revision": prepared_revision,
+                    "prepared_config_sha256": hashlib.sha256(config.read_bytes()).hexdigest(),
+                    "receipt_sha256": _sha(receipt) if receipt and receipt.is_file() else None,
+                    "diagnostic": _diagnostic(target / "lint") if result.status != "validated" else None,
+                    "log_dir": f"patch-logs/{key}"}
+        finally:
+            subprocess.run(["git", "-C", str(source), "worktree", "remove",
+                            "--force", str(worktree)], capture_output=True, timeout=180)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", default=DEFAULT_CATALOG)
@@ -192,6 +271,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-jobs", type=int, default=2)
     parser.add_argument("--timeout", type=int, default=90)
     parser.add_argument("--preflight-only", action="store_true")
+    parser.add_argument("--replay-patch-only", action="store_true",
+                        help="also lint direct patch recipes in disposable clean worktrees")
     args = parser.parse_args(argv)
     if not 1 <= args.max_jobs <= 4 or not 1 <= args.timeout <= 900:
         parser.error("max-jobs must be 1..4 and timeout 1..900")
@@ -229,6 +310,18 @@ def main(argv: list[str] | None = None) -> int:
                     row["lint"] = {"status": "runner_error", "reason": str(exc)}
                 if index % 10 == 0 or index == len(eligible):
                     print(f"Discover lint: {index}/{len(eligible)} complete", flush=True)
+    patch_rows = [row for row in rows if row["preflight_blocks"] ==
+                  ["patch_preparation_requires_review"]]
+    if args.replay_patch_only and not args.preflight_only:
+        for index, row in enumerate(patch_rows, 1):
+            try:
+                row["prepared_patch_lint"] = _replay_patch(
+                    row, draft_root, output, ROOT / "components/discover",
+                    infrastructure_contracts().root, args.timeout)
+            except Exception as exc:
+                row["prepared_patch_lint"] = {"status": "runner_error", "reason": str(exc)}
+            if index % 10 == 0 or index == len(patch_rows):
+                print(f"Prepared patch lint: {index}/{len(patch_rows)} complete", flush=True)
     counts = {
         "selected": len(rows),
         "preflight_eligible": len(eligible),
@@ -237,23 +330,37 @@ def main(argv: list[str] | None = None) -> int:
         "discover_runner_error": sum(row["lint"]["status"] == "runner_error" for row in rows),
         "not_run": sum(row["lint"]["status"] == "not_run" for row in rows),
     }
+    if args.replay_patch_only:
+        counts.update({
+            "patch_only_eligible": len(patch_rows),
+            "patch_lint_validated": sum(row.get("prepared_patch_lint", {}).get("status") == "validated"
+                                        for row in patch_rows),
+            "patch_lint_failed": sum(row.get("prepared_patch_lint", {}).get("status") == "failed"
+                                     for row in patch_rows),
+            "patch_preparation_failed": sum(row.get("prepared_patch_lint", {}).get("status") == "preparation_failed"
+                                            for row in patch_rows),
+            "patch_runner_error": sum(row.get("prepared_patch_lint", {}).get("status") == "runner_error"
+                                      for row in patch_rows),
+        })
     report = {
         "schema_version": 1, "catalog": catalog.catalog_id,
         "catalog_sha256": catalog.manifest_sha256,
         "migration_report_sha256": _sha(migration_path),
         "discover_revision": _git(ROOT / "components/discover", "rev-parse", "HEAD")[1],
         "infrastructure_revision": _git(ROOT / "components/infrastructure", "rev-parse", "HEAD")[1],
-        "meaning": "Discover lint covers current neutral draft only; omitted legacy options and preparation remain unqualified",
+        "meaning": "Discover lint covers current neutral draft flags only; pending preparation and unmapped legacy options remain unqualified",
         "cores_root": str(cores_root), "counts": counts, "entries": rows,
     }
     (output / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     with (output / "summary.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream, lineterminator="\n")
-        writer.writerow(("config_key", "frontend", "lint_status", "preflight_blocks",
+        writer.writerow(("config_key", "frontend", "lint_status", "prepared_patch_lint_status",
+                         "preflight_blocks",
                          "missing_selected_sources", "missing_include_dirs",
                          "unmigrated_legacy_options", "diagnostic"))
         for row in rows:
             writer.writerow((row["config_key"], row["frontend"], row["lint"]["status"],
+                             row.get("prepared_patch_lint", {}).get("status", ""),
                              ";".join(row["preflight_blocks"]),
                              ";".join(row["missing_selected_sources"]),
                              ";".join(row["missing_include_dirs"]),

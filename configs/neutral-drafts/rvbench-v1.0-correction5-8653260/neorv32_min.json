@@ -37,6 +37,15 @@
   "elaboration": {
     "top": "neorv32_cpu"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "ghdl": [
+          "--std=08"
+        ]
+      }
+    }
+  },
   "description": "Minimal NEORV32 CPU configuration: rv32e (16 registers, Zicsr/Zifencei only) with the iterative shifter, no compressed, multiply, atomic, bit-manipulation, counter or user-mode extensions",
   "notes": "Named v1.3 design preset. Its chosen parameters must be applied and verified by RV-Bench before this configuration is used for measurements.",
   "isa": {

@@ -267,6 +267,23 @@
   "elaboration": {
     "top": "aq_top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1364-2005"
+        ]
+      }
+    },
+    "asic": {
+      "flags": {
+        "slang": [
+          "--single-unit"
+        ]
+      }
+    }
+  },
   "license": "Apache-2.0",
   "notes": "T-Head XuanTie C906, RV64GC, smaller sibling of C910 (openc910, already validated this session). Same recipe applied directly: smart_run/logical/filelists/ip.fl -> C906_RTL_FACTORY/gen_rtl/filelists/C906_asic_rtl.fl (247 files); top_module=aq_top (C906 uses an `aq_` naming convention instead of C910's `ct_`), confirmed via smart_run/logical/tb/tb.v's hierarchical path `CPU_TOP.x_aq_top_0.x_aq_core...`. Five header files (cpu_cfig.h, aq_idu_cfig.h, aq_dtu_cfig.h, aq_lsu_cfig.h, sysmap.h) kept in `files` at their original front-of-list position, per the global-define-header-must-compile-first-not-just-include-dir lesson from openc910.",
   "isa": {

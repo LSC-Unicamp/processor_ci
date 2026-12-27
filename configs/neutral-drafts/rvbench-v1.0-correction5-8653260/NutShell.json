@@ -149,6 +149,16 @@
   "elaboration": {
     "top": "NutCore"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "notes": "Generator config via Mill (authorized 2026-09-23): the repo's own `make verilog BOARD=pynq CORE=inorder` -- BOARD=non-sim selects the synthesizable FPGATOP (emitted top module 'Top', the NutShell SoC); firtool's filelist.f names the top file Top.sv but the Makefile renames it TopMain.sv after emission -- the files list maps Top.sv->TopMain.sv accordingly. CORE=inorder is the original in-order core. build.mill needs the difftest submodule at compile time (import difftest) -- the materialise copy carries its content from the clone; build.mill makes no git calls, so no synthetic-git step. Mill 0.12.17 + chisel 7.11.0, warm generation ~1min. march rv64imac (in-order NutShell has no FP). is_simulable=false (2026-09-25): the emitted top `Top` is the NutShell SoC (FPGATOP board target), not the bare core.",
   "isa": {
     "claim": "rv64imac",
@@ -156,7 +166,28 @@
   },
   "preparation": {
     "generator": {
-      "command": "make verilog BOARD=pynq CORE=inorder FIRTOOL=${RVB_FIRTOOL:-$RVBENCH_ROOT/toolchain/firtool-1.144.0/bin/firtool}"
-    }
+      "command": "make verilog BOARD=pynq CORE=inorder FIRTOOL=${RVB_FIRTOOL:-$RVBENCH_ROOT/toolchain/firtool-1.144.0/bin/firtool}",
+      "command_sha256": "77802680ce300bcaadd7b1c17f6d0278e757cb1aa668b827f617876c961bd746",
+      "timeout_seconds": 900,
+      "base_revision": "aa012afae711e2a496c13a17f49eaba380715a37",
+      "source_config_sha256": "41dd0eb7251618d57cbcebd952a1476eee1f0d055b88f02b56a91750060f33ed",
+      "review_status": "source_pinned_pending_replay"
+    },
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "aa012afae711e2a496c13a17f49eaba380715a37",
+        "source_config_sha256": "41dd0eb7251618d57cbcebd952a1476eee1f0d055b88f02b56a91750060f33ed",
+        "source_path": "overlay/_repos/NutShell/patches/NutShell.patch",
+        "diff_sha256": "a054946e518d2e6a96d306b81da784ce166f0a399ce70e2d320035f8ae581c84",
+        "diff": "diff --git a/Makefile b/Makefile\n--- a/Makefile\n+++ b/Makefile\n@@ -45,15 +45,8 @@\n \tmill -i generator.test.runMain top.$(TOP) $(MILL_ARGS_ALL) $(FPGA_ARGS)\n \t@mv $(SIM_TOP_V) $(TOP_V)\n \t@for file in $(RTL_DIR)/*.$(RTL_SUFFIX); do                               \\\n-\t\tsed -i -e 's/_\\(aw\\|ar\\|w\\|r\\|b\\)_\\(\\|bits_\\)/_\\1/g' \"$$file\";        \\\n+\t\tsed -i -e 's/_\\(aw\\|ar\\|w\\|r\\|b\\)_\\(\\|bits_\\)/_\\1/g' -e 's|$(CURDIR)/||g' \"$$file\"; \\\n \tdone\n-\t@git log -n 1 >> .__head__\n-\t@git diff >> .__diff__\n-\t@sed -i 's/^/\\/\\// ' .__head__\n-\t@sed -i 's/^/\\/\\//' .__diff__\n-\t@cat .__head__ .__diff__ $@ > .__out__\n-\t@mv .__out__ $@\n-\t@rm .__head__ .__diff__\n \n deploy: build/top.zip\n \n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

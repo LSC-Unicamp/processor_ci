@@ -35,6 +35,16 @@
   "elaboration": {
     "top": "Core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "license": "BSD-3-Clause",
   "notes": "ucb-bar/riscv-sodor, sodor-old branch. Sibling of sodor_1stage/2stage/3stage, same folder=Sodor, same graduated-family rationale and Chisel-version pin -- see sodor_1stage.json's notes for the full explanation, not repeated per file.",
   "isa": {
@@ -43,7 +53,12 @@
   },
   "preparation": {
     "generator": {
-      "command": "sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -Dchisel3Version=3.4.3 \"project rv32_5stage\" \"set Compile / run / fork := true\" \"run -td .\""
+      "command": "sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -Dchisel3Version=3.4.3 \"project rv32_5stage\" \"set Compile / run / fork := true\" \"run -td .\"",
+      "command_sha256": "e46d3224bba786f1c28d6571b4b8b9df03bf5c66e3f37e34780e1e60e2a363cb",
+      "timeout_seconds": 900,
+      "base_revision": "e5638c39e5750ea98527547fbc3f9d269c451f3a",
+      "source_config_sha256": "a1707a33a1b6dc0aa4e78055b2dc1144e17e849424630f3c1ed038d4d55b7116",
+      "review_status": "source_pinned_pending_replay"
     }
   }
 }

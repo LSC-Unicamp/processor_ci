@@ -35,6 +35,16 @@
   "elaboration": {
     "top": "CPUSingleCycle"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "notes": "Chisel 6.7.0 via mill (repo .mill-version 0.11.7). Generator route: config/comments/chiselv.patch adds chiselv/src/CorpusCpuEmit.scala, a corpus entry point elaborating CPUSingleCycle alone (the processor proper, instantiated by SOC.scala:50) instead of the board Toplevel (PLL + SoC peripherals) the repo's own main emits. The patch also maps low data-memory addresses to RAM for the corpus test; the normal high-address mapping remains. top_module=CPUSingleCycle; its separate instruction and data memory ports are connected by the two-memory wrapper. march rv32i per README and ALU/Constants (no M/C datapath). Reviewed 2026-09-30, replacing auto-generated config that listed only board PLL blackbox files with top 'chiselv' (no such module).",
   "isa": {
     "claim": "rv32i",
@@ -42,7 +52,28 @@
   },
   "preparation": {
     "generator": {
-      "command": "set -e; FIRTOOL=\"${RVB_FIRTOOL:-$RVBENCH_ROOT/toolchain/firtool-1.62.1/bin/firtool}\"; test -x \"$FIRTOOL\"; export PATH=\"$(dirname \"$FIRTOOL\"):$PATH\"; mill -i chiselv.runMain chiselv.CorpusCpuEmit --target-dir generated --split-verilog"
-    }
+      "command": "set -e; FIRTOOL=\"${RVB_FIRTOOL:-$RVBENCH_ROOT/toolchain/firtool-1.62.1/bin/firtool}\"; test -x \"$FIRTOOL\"; export PATH=\"$(dirname \"$FIRTOOL\"):$PATH\"; mill -i chiselv.runMain chiselv.CorpusCpuEmit --target-dir generated --split-verilog",
+      "command_sha256": "d6adac1a46571bd811cd37d1870deb39cd41ed89479649f01987a6feb56e528a",
+      "timeout_seconds": 3600,
+      "base_revision": "01305a20f80bd09281ffb7053d7c85d0725bdc96",
+      "source_config_sha256": "557d5212d9bf018731ac2d08f363c3cb71cc20d32377efcaef2a7daff23b8950",
+      "review_status": "source_pinned_pending_replay"
+    },
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "01305a20f80bd09281ffb7053d7c85d0725bdc96",
+        "source_config_sha256": "557d5212d9bf018731ac2d08f363c3cb71cc20d32377efcaef2a7daff23b8950",
+        "source_path": "overlay/_repos/chiselv/patches/chiselv.patch",
+        "diff_sha256": "bcd63f8199f5d1519922fb41b6ea02dcd8bbbd0c3ad152a448c60b09746c3f8e",
+        "diff": "diff --git a/chiselv/src/CPUSingleCycle.scala b/chiselv/src/CPUSingleCycle.scala\n--- a/chiselv/src/CPUSingleCycle.scala\n+++ b/chiselv/src/CPUSingleCycle.scala\n@@ -12,6 +12,7 @@\n     instructionMemorySize: Int = 1 * 1024,\n     dataMemorySize:        Int = 1 * 1024,\n     numGPIO:               Int = 8,\n+    simLowMemory:          Boolean = false,\n   ) extends Module {\n   val io = IO(new Bundle {\n     val GPIO0External = Analog(numGPIO.W) // GPIO external port\n@@ -47,7 +48,7 @@\n   decoder.io.op := 0.U\n \n   // Instantiate and initialize the Memory IO Manager\n-  val memoryIOManager = Module(new MemoryIOManager(bitWidth, dataMemorySize))\n+  val memoryIOManager = Module(new MemoryIOManager(bitWidth, dataMemorySize, simLowMemory))\n   memoryIOManager.io.MemoryIOPort.readRequest  := false.B\n   memoryIOManager.io.MemoryIOPort.writeRequest := false.B\n   memoryIOManager.io.MemoryIOPort.readAddr     := 0.U\ndiff --git a/chiselv/src/MemoryIOManager.scala b/chiselv/src/MemoryIOManager.scala\n--- a/chiselv/src/MemoryIOManager.scala\n+++ b/chiselv/src/MemoryIOManager.scala\n@@ -40,7 +40,7 @@\n   val dataSize     = Input(UInt(2.W))\n }\n \n-class MemoryIOManager(bitWidth: Int = 32, sizeBytes: Long = 1024) extends Module {\n+class MemoryIOManager(bitWidth: Int = 32, sizeBytes: Long = 1024, simLowMemory: Boolean = false) extends Module {\n   val io = IO(new Bundle {\n     val MemoryIOPort = new MMIOPort(bitWidth, scala.math.pow(2, bitWidth).toLong)\n     val GPIO0Port    = Flipped(new GPIOPort(bitWidth))\n@@ -174,7 +174,11 @@\n   }\n \n   /* --- Data Memory --- */\n-  when(readAddress(31, 28) === 0x8.U || writeAddress(31, 28) === 0x8.U) {\n+  val lowMemoryRequest = if (simLowMemory) {\n+    (io.MemoryIOPort.readRequest && readAddress(31, 28) === 0.U) ||\n+      (io.MemoryIOPort.writeRequest && writeAddress(31, 28) === 0.U)\n+  } else false.B\n+  when(readAddress(31, 28) === 0x8.U || writeAddress(31, 28) === 0x8.U || lowMemoryRequest) {\n     // Stall core for 1 cycle\n     stallLatency               := 1.U\n     stallEnable                := true.B\ndiff --git a/chiselv/src/CorpusCpuEmit.scala b/chiselv/src/CorpusCpuEmit.scala\nnew file mode 100644\n--- /dev/null\n+++ b/chiselv/src/CorpusCpuEmit.scala\n@@ -0,0 +1,20 @@\n+package chiselv\n+\n+import circt.stage.ChiselStage\n+\n+// RV-Bench corpus entry point: elaborate the processor proper (CPUSingleCycle)\n+// by itself, the way SOC.scala:50 instantiates it, instead of the board-level\n+// Toplevel that chiselv.Toplevel emits (PLL wrapper + SoC peripherals).\n+object CorpusCpuEmit {\n+  def main(args: Array[String]): Unit =\n+    ChiselStage.emitSystemVerilogFile(\n+      new CPUSingleCycle(50000000, 0x00000000L, simLowMemory = true),\n+      args,\n+      Array(\n+        \"--strip-debug-info\",\n+        \"--disable-all-randomization\",\n+        \"--lower-memories\",\n+        \"--lowering-options=disallowLocalVariables,disallowPackedArrays\",\n+      ),\n+    )\n+}\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

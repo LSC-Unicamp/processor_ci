@@ -65,6 +65,18 @@
   "elaboration": {
     "top": "processor_top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-Wno-WIDTHCONCAT",
+          "-Wno-ASSIGNIN"
+        ]
+      }
+    }
+  },
   "notes": "Config assembled from the repo's own ModelSim flow (sim/compile.do + sim/files_rtl.f, strategy repo-provides-build-filelist-including-config-variant): 50 rtl/*.sv in flist order, top processor_top. language 1800-2017 (the add-core auto-config guessed Verilog-2005 and died on `for (int ...)` -- DRIM-S is SystemVerilog). +define+MODEL_TECH reproduces the repo's compile defines (some files include structs.sv only under it). The sim testbench (sim/tb.sv, files_sim.f) is excluded -- validate elaborates the DUT top. -Wno-MODDUP: several files `include structs.sv locally under the MODEL_TECH define (single-compilation-unit ModelSim style), duplicating typedefs across units -- Verilator 5.x flags each; the includes are the repo idiom, not a design bug. FINAL: +define+MODEL_TECH REMOVED. With it, 19 files re-include structs.sv inside one Verilator compilation unit -> duplicate TYPEDEF hard errors (Verilator shares the namespace across files; ModelSim compiles each file as its own unit). Without the define the guarded includes stay inactive (all 19 are `ifdef MODEL_TECH) and structs.sv is added ONCE as the first file, which is exactly how the shared types were meant to be consumed outside ModelSim. The SVA includes (16 files, `include <x>_sva.sv) are also under MODEL_TECH guards -- inactive with it off. FINAL-2: rtl/enum.sv also removed from files -- decoder_full.sv includes it UNGUARDED, so passing it as argv too duplicated the enum typedef; with -I rtl the include resolves and the typedef lands only where the repo intends (decoder_full). All *-sva includes are `ifdef INCLUDE_SVAS-guarded (inactive without the define). -Wno-WIDTHCONCAT (unsized params in concatenations, multiply.sv) and -Wno-ASSIGNIN (csr read via array assign to output in csr_registers.sv) -- Verilator 5.x strictness on legal idioms, waived per the corpus pattern.",
   "isa": {
     "claim": "rv32i",

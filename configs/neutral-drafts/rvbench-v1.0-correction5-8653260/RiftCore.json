@@ -72,10 +72,38 @@
   "elaboration": {
     "top": "riftCore"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "license": "Apache-2.0",
   "notes": "Manual file assembly from RiftChip/riftCore/ + RiftChip/element/ trees (repo has no build filelist); top_module=riftCore per the core RTL. The validated wrapper assembles 64-bit cache read bursts from 32-bit instruction memory, writes cache bursts back to that same memory, and routes system-bus stores to the separate data memory. RiftCore.patch also removes nonfunctional #1 simulation delays from four sequential primitives; with the validation driver's short clock steps, those delays prevented the reset PC from loading.",
   "isa": {
     "claim": "rv64imc",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "a9b93c5178272982d7f42eea4aefc2f0c2398048",
+        "source_config_sha256": "859ebae90801a15d45e65e59850df9f513de2d16ac1d2ab162674556d2166c01",
+        "source_path": "overlay/_repos/RiftCore/patches/RiftCore.patch",
+        "diff_sha256": "38f43d86f659dc9b862ecda5870d44eb2a397397b0709795a8d842a15bfa5474",
+        "diff": "diff --git a/RiftChip/riftCore/backend/commit.v b/RiftChip/riftCore/backend/commit.v\nindex e6deeb4..1dc6fec 100644\n--- a/RiftChip/riftCore/backend/commit.v\n+++ b/RiftChip/riftCore/backend/commit.v\n@@ -169,7 +169,7 @@ endgenerate\n \n \n \n-wire isXRet = isMret;\n+assign isXRet = isMret;\n assign isTrap = isInterrupt | isException;\n \n assign privileged_pc = ({64{isXRet}} & mepc_csr_out)\ndiff --git a/RiftChip/riftCore/backend/execute/csr.v b/RiftChip/riftCore/backend/execute/csr.v\nindex d703bba..befffc8 100644\n--- a/RiftChip/riftCore/backend/execute/csr.v\n+++ b/RiftChip/riftCore/backend/execute/csr.v\n@@ -63,7 +63,6 @@ module csr #\n \twire [(5+`RB)-1:0] csr_rd0_dnxt;\n \twire [(5+`RB)-1:0] csr_rs1;\n \twire is_imm;\n-\twire [63:0] op;\n \n \n \tassign { \ndiff --git a/RiftChip/riftCore/frontend/branch_predict.v b/RiftChip/riftCore/frontend/branch_predict.v\nindex 5569384..ed44f5b 100644\n--- a/RiftChip/riftCore/frontend/branch_predict.v\n+++ b/RiftChip/riftCore/frontend/branch_predict.v\n@@ -76,8 +76,6 @@ module branch_predict (\n \twire bht_pop;\n \twire bht_push;\n \n-\twire jalr_stall;\n-\twire bht_stall;\n \n \twire [63:0] ras_addr_pop;\n \twire [63:0] ras_addr_push;\ndiff --git a/RiftChip/element/gen_dffr.v b/RiftChip/element/gen_dffr.v\n--- a/RiftChip/element/gen_dffr.v\n+++ b/RiftChip/element/gen_dffr.v\n@@ -42,9 +42,9 @@\n \n always @(posedge CLK or negedge RSTn) begin\n \tif ( ~RSTn )\n-\t\tqout_r <= #1 rstValue;\n+\t\tqout_r <= rstValue;\n \telse                  \n-\t\tqout_r <= #1 dnxt;\n+\t\tqout_r <= dnxt;\n end\n \n assign qout = qout_r;\ndiff --git a/RiftChip/element/gen_rsffr.v b/RiftChip/element/gen_rsffr.v\n--- a/RiftChip/element/gen_rsffr.v\n+++ b/RiftChip/element/gen_rsffr.v\n@@ -47,15 +47,15 @@\n \n \t\talways @(posedge CLK or negedge RSTn) begin\n \t\t\tif ( ~RSTn ) begin\n-\t\t\t\tqout_r[i] <= #1 rstValue[i];\n+\t\t\t\tqout_r[i] <= rstValue[i];\n \t\t\tend \n \t\t\telse begin\n-\t\t\t\tqout_r[i] <= #1 qout_r[i];\n+\t\t\t\tqout_r[i] <= qout_r[i];\n \t\t\t\tif ( set_in[i] ) begin\n-\t\t\t\t\tqout_r[i] <= #1 1'b1;\n+\t\t\t\t\tqout_r[i] <= 1'b1;\n \t\t\t\tend\n \t\t\t\tif ( rst_in[i] ) begin\n-\t\t\t\t\tqout_r[i] <= #1 1'b0;\t\n+\t\t\t\t\tqout_r[i] <= 1'b0;\t\n \t\t\t\tend\n \t\t\tend\n \t\tend\ndiff --git a/RiftChip/element/gen_sram.v b/RiftChip/element/gen_sram.v\n--- a/RiftChip/element/gen_sram.v\n+++ b/RiftChip/element/gen_sram.v\n@@ -63,12 +63,12 @@\n \t\t\talways @(posedge CLK) begin\n \t\t\t\tif (en_w) begin\n \t\t\t\t\tif (data_wstrb[i]) begin\n-\t\t\t\t\t\tram[addr_w][i*8+:8] <= #1 data_w_zmask[i*8+:8] ;\t\t\t\t\t\n+\t\t\t\t\t\tram[addr_w][i*8+:8] <= data_w_zmask[i*8+:8] ;\t\t\t\t\t\n \t\t\t\t\tend\n \t\t\t\tend\n \n \t\t\t\tif (en_r) begin\n-\t\t\t\t\tdata_r_reg[i*8+:8] <= #1 ram[addr_r][i*8+:8];\n+\t\t\t\t\tdata_r_reg[i*8+:8] <= ram[addr_r][i*8+:8];\n \t\t\t\tend\n \t\t\tend\n \ndiff --git a/RiftChip/element/lfsr.v b/RiftChip/element/lfsr.v\n--- a/RiftChip/element/lfsr.v\n+++ b/RiftChip/element/lfsr.v\n@@ -44,7 +44,7 @@\n wire tap;\n \n always @(posedge CLK) begin\n-\tshiftReg <= #1 { shiftReg[14:0], tap };\n+\tshiftReg <= { shiftReg[14:0], tap };\n end\n \n assign tap = shiftReg[15] ^ shiftReg[4] ^ shiftReg[2] ^ shiftReg[1];\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

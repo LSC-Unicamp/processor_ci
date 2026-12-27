@@ -792,13 +792,74 @@
   "elaboration": {
     "top": "cva6_processorci"
   },
+  "tool_options": {
+    "simulation": {
+      "defines": [
+        "TARGET_CV64A6_IMAFDC_SV39",
+        "TARGET_SYNTHESIS",
+        "TARGET_VERILATOR"
+      ],
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2023",
+          "+define+TARGET_CV64A6_IMAFDC_SV39",
+          "+define+TARGET_SYNTHESIS",
+          "+define+TARGET_VERILATOR",
+          "-fno-dfg"
+        ]
+      }
+    },
+    "asic": {
+      "defines": [
+        "TARGET_CV64A6_IMAFDC_SV39",
+        "TARGET_SYNTHESIS",
+        "TARGET_VERILATOR"
+      ]
+    },
+    "fpga_metrics": {
+      "defines": [
+        "TARGET_CV64A6_IMAFDC_SV39",
+        "TARGET_SYNTHESIS",
+        "TARGET_VERILATOR"
+      ]
+    },
+    "fpga_hardware": {
+      "defines": [
+        "TARGET_CV64A6_IMAFDC_SV39",
+        "TARGET_SYNTHESIS",
+        "TARGET_VERILATOR"
+      ]
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
   },
   "preparation": {
     "generator": {
-      "command": "bender checkout"
-    }
+      "command": "bender checkout",
+      "command_sha256": "59d668fd782d55353feeccf6c8ed77a53f4380f651c43b2764e525cfa3b9c0f5",
+      "timeout_seconds": 900,
+      "base_revision": "c62515de1a624d0c10a8bf4592028464dfe76b83",
+      "source_config_sha256": "321d9f4a9ac3d957eca398f2b17ecaa85b60846e0f917e9492f56603a230e3e3",
+      "review_status": "source_pinned_pending_replay"
+    },
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "c62515de1a624d0c10a8bf4592028464dfe76b83",
+        "source_config_sha256": "321d9f4a9ac3d957eca398f2b17ecaa85b60846e0f917e9492f56603a230e3e3",
+        "source_path": "overlay/_repos/cva6/patches/cva6.patch",
+        "diff_sha256": "77295313c55b5e8fdea780c26b7fd73f485e26a898129ba31dba599e4d09f5bc",
+        "diff": "diff --git a/core/cva6_processorci.sv b/core/cva6_processorci.sv\nnew file mode 100644\nindex 00000000..eb7380c5\n--- /dev/null\n+++ b/core/cva6_processorci.sv\n@@ -0,0 +1,201 @@\n+// ProcessorCI integration top for CVA6's packed 64-bit AXI memory interface.\n+module cva6_processorci (\n+    input  logic        clk_i,\n+    input  logic        rst_ni,\n+    output logic        mem_req_o,\n+    output logic        mem_we_o,\n+    output logic [3:0]  mem_be_o,\n+    output logic [31:0] mem_addr_o,\n+    output logic [31:0] mem_wdata_o,\n+    input  logic [31:0] mem_rdata_i,\n+    input  logic        mem_ack_i\n+);\n+  ariane_axi::req_t  axi_req;\n+  ariane_axi::resp_t axi_resp;\n+\n+  cva6 #(\n+    .noc_req_t  (ariane_axi::req_t),\n+    .noc_resp_t (ariane_axi::resp_t)\n+  ) i_cva6 (\n+    .clk_i         (clk_i),\n+    .rst_ni        (rst_ni),\n+    .boot_addr_i   ('0),\n+    .hart_id_i     ('0),\n+    .irq_i         ('0),\n+    .ipi_i         (1'b0),\n+    .time_irq_i    (1'b0),\n+    .debug_req_i   (1'b0),\n+    .rvfi_probes_o (),\n+    .cvxif_req_o   (),\n+    .cvxif_resp_i  ('0),\n+    .noc_req_o     (axi_req),\n+    .noc_resp_i    (axi_resp)\n+  );\n+\n+  typedef enum logic [3:0] {\n+    IDLE, READ_LOW, READ_HIGH, READ_RESP,\n+    WRITE_DATA, WRITE_LOW, WRITE_HIGH, WRITE_RESP\n+  } state_t;\n+\n+  state_t state_q;\n+  logic [63:0] address_q;\n+  logic [7:0]  beats_left_q;\n+  logic [2:0]  size_q;\n+  logic [1:0]  burst_q;\n+  ariane_axi::id_t id_q;\n+  logic [63:0] read_data_q;\n+  logic [63:0] write_data_q;\n+  logic [7:0]  write_strb_q;\n+  logic        write_last_q;\n+\n+  function automatic logic [63:0] next_address(\n+      input logic [63:0] address,\n+      input logic [2:0] size,\n+      input logic [1:0] burst\n+  );\n+    if (burst == 2'b00)\n+      next_address = address;\n+    else\n+      next_address = address + (64'd1 << size);\n+  endfunction\n+\n+  always_comb begin\n+    axi_resp = '0;\n+    mem_req_o = 1'b0;\n+    mem_we_o = 1'b0;\n+    mem_be_o = 4'b0000;\n+    mem_addr_o = address_q[31:0];\n+    mem_wdata_o = 32'b0;\n+\n+    case (state_q)\n+      IDLE: begin\n+        // Reads get priority when instruction and data cache misses coincide.\n+        axi_resp.ar_ready = 1'b1;\n+        axi_resp.aw_ready = !axi_req.ar_valid;\n+      end\n+\n+      READ_LOW: begin\n+        mem_req_o = 1'b1;\n+        mem_addr_o = {address_q[31:3], 3'b000};\n+      end\n+\n+      READ_HIGH: begin\n+        mem_req_o = 1'b1;\n+        mem_addr_o = {address_q[31:3], 3'b100};\n+      end\n+\n+      READ_RESP: begin\n+        axi_resp.r_valid = 1'b1;\n+        axi_resp.r.id = id_q;\n+        axi_resp.r.data = read_data_q;\n+        axi_resp.r.resp = axi_pkg::RESP_OKAY;\n+        axi_resp.r.last = (beats_left_q == 8'd1);\n+      end\n+\n+      WRITE_DATA: begin\n+        axi_resp.w_ready = 1'b1;\n+      end\n+\n+      WRITE_LOW: begin\n+        mem_req_o = 1'b1;\n+        mem_we_o = 1'b1;\n+        mem_be_o = write_strb_q[3:0];\n+        mem_addr_o = {address_q[31:3], 3'b000};\n+        mem_wdata_o = write_data_q[31:0];\n+      end\n+\n+      WRITE_HIGH: begin\n+        mem_req_o = 1'b1;\n+        mem_we_o = 1'b1;\n+        mem_be_o = write_strb_q[7:4];\n+        mem_addr_o = {address_q[31:3], 3'b100};\n+        mem_wdata_o = write_data_q[63:32];\n+      end\n+\n+      WRITE_RESP: begin\n+        axi_resp.b_valid = 1'b1;\n+        axi_resp.b.id = id_q;\n+        axi_resp.b.resp = axi_pkg::RESP_OKAY;\n+      end\n+\n+      default: ;\n+    endcase\n+  end\n+\n+  always_ff @(posedge clk_i or negedge rst_ni) begin\n+    if (!rst_ni) begin\n+      state_q <= IDLE;\n+      address_q <= '0;\n+      beats_left_q <= '0;\n+      size_q <= '0;\n+      burst_q <= '0;\n+      id_q <= '0;\n+      read_data_q <= '0;\n+      write_data_q <= '0;\n+      write_strb_q <= '0;\n+      write_last_q <= 1'b0;\n+    end else begin\n+      case (state_q)\n+        IDLE: begin\n+          if (axi_req.ar_valid) begin\n+            address_q <= axi_req.ar.addr;\n+            beats_left_q <= axi_req.ar.len + 8'd1;\n+            size_q <= axi_req.ar.size;\n+            burst_q <= axi_req.ar.burst;\n+            id_q <= axi_req.ar.id;\n+            state_q <= READ_LOW;\n+          end else if (axi_req.aw_valid) begin\n+            address_q <= axi_req.aw.addr;\n+            beats_left_q <= axi_req.aw.len + 8'd1;\n+            size_q <= axi_req.aw.size;\n+            burst_q <= axi_req.aw.burst;\n+            id_q <= axi_req.aw.id;\n+            state_q <= WRITE_DATA;\n+          end\n+        end\n+\n+        READ_LOW: if (mem_ack_i) begin\n+          read_data_q[31:0] <= mem_rdata_i;\n+          state_q <= READ_HIGH;\n+        end\n+\n+        READ_HIGH: if (mem_ack_i) begin\n+          read_data_q[63:32] <= mem_rdata_i;\n+          state_q <= READ_RESP;\n+        end\n+\n+        READ_RESP: if (axi_req.r_ready) begin\n+          if (beats_left_q == 8'd1) begin\n+            state_q <= IDLE;\n+          end else begin\n+            beats_left_q <= beats_left_q - 8'd1;\n+            address_q <= next_address(address_q, size_q, burst_q);\n+            state_q <= READ_LOW;\n+          end\n+        end\n+\n+        WRITE_DATA: if (axi_req.w_valid) begin\n+          write_data_q <= axi_req.w.data;\n+          write_strb_q <= axi_req.w.strb;\n+          write_last_q <= axi_req.w.last;\n+          state_q <= WRITE_LOW;\n+        end\n+\n+        WRITE_LOW: if (mem_ack_i) state_q <= WRITE_HIGH;\n+\n+        WRITE_HIGH: if (mem_ack_i) begin\n+          if (write_last_q || beats_left_q == 8'd1) begin\n+            state_q <= WRITE_RESP;\n+          end else begin\n+            beats_left_q <= beats_left_q - 8'd1;\n+            address_q <= next_address(address_q, size_q, burst_q);\n+            state_q <= WRITE_DATA;\n+          end\n+        end\n+\n+        WRITE_RESP: if (axi_req.b_ready) state_q <= IDLE;\n+        default: state_q <= IDLE;\n+      endcase\n+    end\n+  end\n+endmodule\ndiff --git a/core/fpu_wrap.sv b/core/fpu_wrap.sv\nindex bae24129..ca30f3d8 100644\n--- a/core/fpu_wrap.sv\n+++ b/core/fpu_wrap.sv\n@@ -554,10 +554,14 @@ module fpu_wrap\n         .tag_o         (fpu_trans_id_o),\n         .out_valid_o   (fpu_out_valid),\n         .out_ready_i   (fpu_out_ready),\n-        .busy_o        (  /* unused */),\n-        .early_valid_o (fpu_early_valid_o)\n+        .busy_o        (  /* unused */)\n     );\n \n+    // The CVFPU revision pinned by this repository predates early_valid_o.\n+    // Falling back to out_valid_o is conservative: dependent instructions may\n+    // wait longer, but they are never released before the result is valid.\n+    assign fpu_early_valid_o = fpu_out_valid;\n+\n     // Pack status flag into exception cause, tval ignored in wb, exception is always invalid\n     assign fpu_exception_o.cause = {59'h0, fpu_status};\n     assign fpu_exception_o.valid = 1'b0;\ndiff --git a/Bender.lock b/Bender.lock\nnew file mode 100644\n--- /dev/null\n+++ b/Bender.lock\n@@ -0,0 +1,45 @@\n+packages:\n+  axi:\n+    revision: 9251564ed67e3e71adf46dbeba62ef4435d2524c\n+    version: 0.31.1\n+    source:\n+      Git: https://github.com/pulp-platform/axi.git\n+    dependencies:\n+    - common_cells\n+    - common_verification\n+  common_cells:\n+    revision: 1281545696eb3fcba50ec5b4275993476a3c710e\n+    version: 1.40.0\n+    source:\n+      Git: https://github.com/pulp-platform/common_cells\n+    dependencies:\n+    - common_verification\n+    - tech_cells_generic\n+  common_verification:\n+    revision: fb1885f48ea46164a10568aeff51884389f67ae3\n+    version: 0.2.5\n+    source:\n+      Git: https://github.com/pulp-platform/common_verification.git\n+    dependencies: []\n+  fpnew:\n+    revision: 58ca3c376beb914b2b80b811d4b270c063d4e6f7\n+    version: null\n+    source:\n+      Git: https://github.com/openhwgroup/cvfpu.git\n+    dependencies:\n+    - common_cells\n+    - fpu_div_sqrt_mvp\n+  fpu_div_sqrt_mvp:\n+    revision: 86e1f558b3c95e91577c41b2fc452c86b04e85ac\n+    version: 1.0.4\n+    source:\n+      Git: https://github.com/pulp-platform/fpu_div_sqrt_mvp.git\n+    dependencies:\n+    - common_cells\n+  tech_cells_generic:\n+    revision: 3a3de73632a06826b1bd9c65a0a2e92b32016845\n+    version: 0.2.14\n+    source:\n+      Git: https://github.com/pulp-platform/tech_cells_generic.git\n+    dependencies:\n+    - common_verification\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

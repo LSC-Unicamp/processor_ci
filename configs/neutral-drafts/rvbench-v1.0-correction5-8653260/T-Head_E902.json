@@ -104,6 +104,16 @@
   "elaboration": {
     "top": "openE902"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1364-2005"
+        ]
+      }
+    }
+  },
   "license": "Apache-2.0",
   "notes": "T-Head XuanTie E902 RV32EC core. Sources follow E902_RTL_FACTORY/gen_rtl/filelists/E902_asic_rtl.fl. The openE902 top integrates cr_core_top and exposes the instruction AHB bus used for both fetches and data transactions in the validation address range. The wrapper aligns the first live fetch and registers the AHB write address for its data phase. Individually validated with the expected signature.",
   "isa": {

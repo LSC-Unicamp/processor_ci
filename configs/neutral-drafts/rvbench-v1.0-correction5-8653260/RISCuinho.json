@@ -26,9 +26,47 @@
   "elaboration": {
     "top": "RISCuin"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1364-2005"
+        ]
+      }
+    },
+    "fpga_metrics": {
+      "defines": [
+        "SIMULATION"
+      ]
+    },
+    "fpga_hardware": {
+      "defines": [
+        "SIMULATION"
+      ]
+    }
+  },
   "notes": "PINNED TO BRANCH beta_0.x: the default branch (main) carries no RTL at all (only LibFPGA/memory submodule pointers and docs); the CPU lives on the beta_0.x integration branch. Top RISCuin (src/RISCuin.v) instantiates these 10 modules; config.vh/MemoryMap.vh/*_OpCodes.vh are `include'd from src. RISCuin_tb.v, RISCUIN_Quartus.v, RISCuin_XISE.v (board tops) and ControlSistemOperation.v/DataMemory.v (not in RISCuin's closure) are excluded. Reviewed 2026-09-30, replacing auto-generated config that listed the VGA demo submodule. RISCuinho.patch exposes the internal program and data buses under SIMULATION so the wrapper can use the validation memories; normal builds retain the original memories.",
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "02ec99a8aae9d645face41c4d4e27f8529bf6f80",
+        "source_config_sha256": "ba07b6317c5f4a4754468b7e5590960bdafeb36f8d199f4d2e2c7d48940672c3",
+        "source_path": "overlay/_repos/RISCuinho/patches/RISCuinho.patch",
+        "diff_sha256": "9e8967ae164331fdb212d7ef7f474c212b1331d9f02002949457644fe43cd868",
+        "diff": "diff --git a/src/RISCuin.v b/src/RISCuin.v\n--- a/src/RISCuin.v\n+++ b/src/RISCuin.v\n@@ -5,6 +5,15 @@\n    input clk, rst, \n    output internal_rst,\n    output pc_end\n+`ifdef SIMULATION\n+   ,input [31:0] sim_instr_data,\n+   input [31:0] sim_data_in,\n+   output [31:0] sim_instr_addr,\n+   output [31:0] sim_data_addr,\n+   output [31:0] sim_data_out,\n+   output sim_data_we,\n+   output [3:0] sim_data_sel\n+`endif\n `ifdef RISCUIN_DUMP\n    ,input dump\n    ,output [`INSTR_ADDR_WIDTH-1:0] pc\n@@ -115,9 +124,14 @@\n    Memória de programa\n    Este core usa Arquitetura Havard\n  */\n+`ifdef SIMULATION\n+assign instr = sim_instr_data;\n+assign sim_instr_addr = pc_ext;\n+`else\n ProgramMemory #(.INSTR_ADDR_WIDTH(`INSTR_ADDR_WIDTH)) \n                      prog_m(.clk(clk), \n                             .pc(pc), .pgm(pgm), .instr(instr));\n+`endif\n \n /* ########\n    Decodificador de instruções RV32I básico.\n@@ -165,6 +179,17 @@\n    emitindo uma exeção e gravando nos registradores de estados proprietários \n    criados por mim.\n  */\n+`ifdef SIMULATION\n+assign bus_ready = 1'b1;\n+assign bus_busy = 1'b0;\n+assign sim_data_addr = alu_out;\n+assign sim_data_out = data_in << (8*alu_out[1:0]);\n+assign sim_data_we = bus_w;\n+assign sim_data_sel = (bus_size == 2'b00 ? 4'b0001 :\n+                       bus_size == 2'b01 ? 4'b0011 : 4'b1111)\n+                      << alu_out[1:0];\n+assign data_out = sim_data_in >> (8*alu_out[1:0]);\n+`else\n DataBusControl data_m_ctl(\n                         .rst(local_rst),\n                         .clk(clk), \n@@ -177,6 +202,7 @@\n                         , .dump(dump)\n `endif\n );\n+`endif // !SIMULATION\n \n \n /* ########\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

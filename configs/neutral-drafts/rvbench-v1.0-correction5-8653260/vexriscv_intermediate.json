@@ -42,7 +42,12 @@
   },
   "preparation": {
     "generator": {
-      "command": "sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true \"runMain vexriscv.demo.GenSmallAndProductive\""
+      "command": "sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true \"runMain vexriscv.demo.GenSmallAndProductive\"",
+      "command_sha256": "acb0631e87dfd4c7c8b7bc46bc75ecc9285029bc562029db83e9435848776711",
+      "timeout_seconds": 900,
+      "base_revision": "2130484fe93c04edc0f17a4991108fdef9db89b3",
+      "source_config_sha256": "2d3a52aa88594bc98af21d32876d9130ef97fe0d435d39d9e3d0362855c17386",
+      "review_status": "source_pinned_pending_replay"
     }
   }
 }

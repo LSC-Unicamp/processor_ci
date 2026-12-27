@@ -409,6 +409,16 @@
   "elaboration": {
     "top": "RocketTile"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "notes": "Generator config via Mill (authorized 2026-09-23). The repo is a toolchain sandwich: its own build.sc is mill-0.10-era but the chisel SUBMODULE (dependencies/chisel, compiled from source via import $file) needs mill-0.11 syntax -- pre_script pins .mill-version=0.11.12, which runs both. The cross default uses ivy chisel 6.7.0; the MFC emission calls firtool with the -dedup flag, removed from firtool after ~1.50 -- patch overlay/_repos/rocket-chip/patches/rocket-chip.patch drops the two -dedup lines (upstream-PR material: 'update MFC firtool flags for modern firtool'); firtool 1.62.0 is selected from the checksummed RV-Bench toolchain lock. CONFIG=freechips.rocketchip.system.DefaultConfig is the canonical config their own CI emits -- the dozens of Config classes in system/Configs.scala remain available for future per-config variants. top_module=RocketTile selects the core tile from the MFC output; its TileLink port is bridged by overlay/rocket-chip/wrappers/rocket-chip.sv. Submodule content (dependencies/{cde,chisel,diplomacy,hardfloat}) is carried by the clone into the materialised copy; build.sc makes no git calls, so the no-.git copy is safe. Warm generation ~15s; validate_timeout 900 (mill chain inside the lint budget). MILL=\"mill -i\": the Makefile verilog target runs mill in server mode; a worker daemon survives the run and the NEXT materialise reuses its stale compiled build (same worker dir), silently resurrecting pre-patch flags -- mill -i (isolated, no server) keeps every run self-contained -- mill 0.11 has no --no-daemon flag. A stray daemon also pins NFS .nfs files, breaking cleanup. EICG_wrapper.v (rocket-chip's hand-written clock-gate in src/main/resources/vsrc/) is referenced by the generated RTL but absent from the MFC filelist -- added to files per repo-flist-omits-a-package-file. is_simulable=true: the wrapper passes validate-wrappers. The source patch moves the debug window to 0x1000 and maps low 4 KiB as MMIO so the test store at 0x3c is legal. The standard DRAM window remains configured.",
   "isa": {
     "claim": "rv64imafdc",
@@ -416,7 +426,28 @@
   },
   "preparation": {
     "generator": {
-      "command": "echo 0.11.12 > .mill-version && FIRTOOL=${RVB_FIRTOOL:-$RVBENCH_ROOT/toolchain/firtool-1.62.0/bin/firtool} && test -x \"$FIRTOOL\" && export PATH=\"$(dirname \"$FIRTOOL\"):$PATH\" && make verilog MILL=\"mill -i\" CONFIG=freechips.rocketchip.system.DefaultConfig"
-    }
+      "command": "echo 0.11.12 > .mill-version && FIRTOOL=${RVB_FIRTOOL:-$RVBENCH_ROOT/toolchain/firtool-1.62.0/bin/firtool} && test -x \"$FIRTOOL\" && export PATH=\"$(dirname \"$FIRTOOL\"):$PATH\" && make verilog MILL=\"mill -i\" CONFIG=freechips.rocketchip.system.DefaultConfig",
+      "command_sha256": "d5b8c8a5e2af609de53adc7c50ad67d07366bb939cc57102719238a172b03201",
+      "timeout_seconds": 900,
+      "base_revision": "ece7b9ad544b07df39cd13b6fd7236562a26355d",
+      "source_config_sha256": "2baace80ae95a067c50f7b5913433b19d138a083b3dc7a8c78ab7d3d71766a1b",
+      "review_status": "source_pinned_pending_replay"
+    },
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "ece7b9ad544b07df39cd13b6fd7236562a26355d",
+        "source_config_sha256": "2baace80ae95a067c50f7b5913433b19d138a083b3dc7a8c78ab7d3d71766a1b",
+        "source_path": "overlay/_repos/rocket-chip/patches/rocket-chip.patch",
+        "diff_sha256": "5510a5cf27b091dbbc7abf8a9d1517c0d86df2a9b09606aaf0d6733a1e62735a",
+        "diff": "--- a/build.sc\n+++ b/build.sc\n@@ -191,7 +191,7 @@\n         generator.chirrtl().path,\n         s\"--annotation-file=${generator.chiselAnno().path}\",\n         \"--disable-annotation-unknown\",\n-        \"-dedup\",\n+\n         \"-O=debug\",\n         \"--split-verilog\",\n         \"--preserve-values=named\",\n@@ -220,7 +220,7 @@\n         generator.chirrtl().path,\n         s\"--annotation-file=${generator.chiselAnno().path}\",\n         \"--disable-annotation-unknown\",\n-        \"-dedup\",\n+\n         \"-O=debug\",\n         \"--split-verilog\",\n         \"--preserve-values=named\",\n--- a/src/main/scala/system/Configs.scala\n+++ b/src/main/scala/system/Configs.scala\n@@ -6,3 +6,4 @@\n import org.chipsalliance.cde.config.Config\n+import freechips.rocketchip.devices.debug.DebugModuleKey\n import freechips.rocketchip.subsystem._\n import freechips.rocketchip.rocket.{WithNBigCores, WithNMedCores, WithNSmallCores, WithRV32, WithFP16, WithHypervisor, With1TinyCore, WithScratchpadsOnly, WithCloneRocketTiles, WithB}\n@@ -14,5 +15,10 @@\n class BaseConfig extends Config(\n   new WithDefaultMemPort ++\n+  new WithCustomMMIOPort(BigInt(0), BigInt(0x1000), 64, 4, 64) ++\n+  // Move the debug window away from the low memory used by RV-Bench's test.\n+  new Config((site, here, up) => {\n+    case DebugModuleKey => up(DebugModuleKey).map(_.copy(baseAddress = BigInt(0x1000)))\n+  }) ++\n   new WithDefaultMMIOPort ++\n   new WithDefaultSlavePort ++\n   new WithTimebase(BigInt(1000000)) ++ // 1 MHz\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

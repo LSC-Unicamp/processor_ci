@@ -25,8 +25,36 @@
   "elaboration": {
     "top": "AtomRV_wb"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2023"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32ic",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "8596cc01c497ae10f303031f5c359c594df80db3",
+        "source_config_sha256": "579c18fd8c322cc5fb697324057eb1393ead3ad4662b7c9c0e5b4c81e591d55b",
+        "source_path": "overlay/_repos/riscv-atom/patches/riscv-atom.patch",
+        "diff_sha256": "5faab5060e6edd074a8a9f4211d34a6bc840cac48fa374027e95e11f4c538e6b",
+        "diff": "diff --git a/rtl/core/AtomRV.v b/rtl/core/AtomRV.v\nindex 8c58c6a..bd7cf31 100644\n--- a/rtl/core/AtomRV.v\n+++ b/rtl/core/AtomRV.v\n@@ -147,7 +147,11 @@ module AtomRV # (\n     wire dmem_handshake = (dport_valid_o && dport_ack_i);\n \n     // core halt logic\n+    `ifdef EN_EXCEPT\n     wire got_interrupt = irq_i | timer_int_i;\n+    `else\n+    wire got_interrupt = 1'b0;\n+    `endif\n     reg halted;\n     always @(posedge clk_i) begin\n         if(rst_i)\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

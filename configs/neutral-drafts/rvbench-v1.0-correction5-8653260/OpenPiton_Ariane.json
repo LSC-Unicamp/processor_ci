@@ -237,9 +237,34 @@
   "elaboration": {
     "top": "ariane"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-Wno-WIDTHCONCAT"
+        ]
+      }
+    }
+  },
   "notes": "Manual config from the repo's own flow: Flist.ariane ('File list for OpenPiton flow', the ariane submodule pinned by the piton tree at design/chip/tile/ariane, v5.3.0-258) + the tb files ariane's own verilator target uses (top ariane_testharness, which instantiates ariane_peripherals, the uart_bus interface (tb/common/uart.sv -- an interface, not a module) and module ariane with the OpenPiton cv64a6_imafdc_sv39_openpiton config pkg -- committed in the submodule). ariane_tb.sv (the DPI-C ELF-loader testbench main) is deliberately excluded -- not needed for elaboration. The u-boot submodule (SSH-only URL, bootrom SW) is not part of the RTL. The submodule checkout was completed manually with a targeted `submodule update --init` (the add-core recursive clone aborted on u-boot). No pre_script. is_simulable=false (2026-09-25): top `ariane_testharness` instantiates ariane_peripherals and a UART bus interface around the core -- a platform testharness, not a bare-core top.",
   "isa": {
     "claim": "rv64imafdc",
     "status": "declared"
+  },
+  "preparation": {
+    "submodules": [
+      {
+        "path": "piton/design/aws",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      },
+      {
+        "path": "piton/design/chipset/rv64_platform/bootrom/u-boot/uboot",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      }
+    ]
   }
 }

@@ -84,6 +84,16 @@
   "elaboration": {
     "top": "CPU"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "notes": "Chisel 3.6.0 (build.sbt) + sbt. config/comments/yatcpu.patch adds src/main/scala/board/rvbench/CpuGenerator.scala -- the repo's three VerilogGenerator mains all emit the board Top (bus arbiter/switch + AXI4-Lite slaves + dummy, verilator flow Makefile:19-20); the patch mirrors their exact invocation for riscv.core.CPU alone, default FiveStage implementation as every board Top instantiates it (board/*/Top.scala:51) -- cores, not SoCs. march rv32im: README (RV32I + RV32M, AXI4-Lite; coremark target needs M), xlen 32 per riscof yatcpu_isa.yaml. is_simulable=false: AXI4-Lite channel ports, not the I/D-memory shape (same call as rocket-chip/Rift2Core/Fuxi). Reviewed 2026-09-30, replacing add-core's auto-generated stub that listed Vivado board demo files (verilog/pynq) with top 'yatcpu' (no such module).",
   "isa": {
     "claim": "rv32im",
@@ -91,7 +101,28 @@
   },
   "preparation": {
     "generator": {
-      "command": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true \"runMain board.rvbench.CpuGenerator\""
-    }
+      "command": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true \"runMain board.rvbench.CpuGenerator\"",
+      "command_sha256": "5d5c53344baba65f66fb0ce569d4f0f8fcca489ef58c94cb22cf54caae20cc88",
+      "timeout_seconds": 3600,
+      "base_revision": "47051d13a7831a910906fa284f3a1d9c20bea667",
+      "source_config_sha256": "def1b1733ba9e142c61bfd1734cef2d3af7053c7517d5410234fdb10df73b804",
+      "review_status": "source_pinned_pending_replay"
+    },
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "47051d13a7831a910906fa284f3a1d9c20bea667",
+        "source_config_sha256": "def1b1733ba9e142c61bfd1734cef2d3af7053c7517d5410234fdb10df73b804",
+        "source_path": "overlay/_repos/yatcpu/patches/yatcpu.patch",
+        "diff_sha256": "cd4ee3bf4681ad1f3a7f36f8ef5eb899401f7555371fa3388945bba787626b06",
+        "diff": "diff --git a/src/main/scala/board/rvbench/CpuGenerator.scala b/src/main/scala/board/rvbench/CpuGenerator.scala\nnew file mode 100644\nindex 0000000..76d71ad\n--- /dev/null\n+++ b/src/main/scala/board/rvbench/CpuGenerator.scala\n@@ -0,0 +1,12 @@\n+package board.rvbench\n+\n+import chisel3.stage.{ChiselGeneratorAnnotation, ChiselStage}\n+import riscv.core.CPU\n+\n+// RV-Bench corpus entry point: elaborate the processor proper (riscv.core.CPU,\n+// the same default FiveStage implementation every board Top instantiates) by\n+// itself, instead of the verilator board Top, which wraps it in a bus switch,\n+// AXI slaves and a dummy peripheral -- cores, not SoCs.\n+object CpuGenerator extends App {\n+  (new ChiselStage).execute(Array(\"-X\", \"verilog\", \"-td\", \"generated\"), Seq(ChiselGeneratorAnnotation(() => new CPU)))\n+}\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

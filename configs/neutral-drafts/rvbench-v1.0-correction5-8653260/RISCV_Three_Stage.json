@@ -17,9 +17,37 @@
   "elaboration": {
     "top": "pipe"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1364-2005"
+        ]
+      }
+    }
+  },
   "notes": "pipeline.v `includes IF_ID/execute/wb (which include opcode.vh); memory.v and tb_pipeline.v serve only the testbench. Reviewed 2026-09-30, replacing auto-generated config whose top riscv_three_stage did not exist. RISCV_Three_Stage.patch exposes the existing instruction and data memory addresses and write signals under SIMULATION for the wrapper; reset is active low.",
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "d230098fd16a090c8454f97d063be2825c52c045",
+        "source_config_sha256": "e45066600783274146382127e708d09dd5917c883e9977821558f9722e8c47f1",
+        "source_path": "overlay/_repos/RISCV_Three_Stage/patches/RISCV_Three_Stage.patch",
+        "diff_sha256": "c29c5c5cb2a6e5306b90bbe4878c63e55fe8deef6242d91d631b8cd93bc9ba5f",
+        "diff": "diff --git a/modules/pipeline.v b/modules/pipeline.v\n--- a/modules/pipeline.v\n+++ b/modules/pipeline.v\n@@ -19,6 +19,14 @@\n     input           [31: 0] dmem_read_data_temp,\n     input                   dmem_write_valid,\n     input                   dmem_read_valid\n+`ifdef SIMULATION\n+    ,output [31:0] sim_inst_addr,\n+    output [31:0] sim_dmem_read_addr,\n+    output [31:0] sim_dmem_write_addr,\n+    output [31:0] sim_dmem_write_data,\n+    output [3:0] sim_dmem_write_byte,\n+    output sim_dmem_write_ready\n+`endif\n );\n     \n     //Declaring Wires and Registers\n@@ -110,6 +118,14 @@\n assign dmem_write_byte              = wb_write_byte;    // flag for writing the data bytes\n assign dmem_read_data               = dmem_read_data_temp;      // data read from the memory\n assign dmem_read_valid_checker      = 1'b1;\n+`ifdef SIMULATION\n+assign sim_inst_addr = inst_mem_address;\n+assign sim_dmem_read_addr = dmem_read_address;\n+assign sim_dmem_write_addr = dmem_write_address;\n+assign sim_dmem_write_data = dmem_write_data;\n+assign sim_dmem_write_byte = dmem_write_byte;\n+assign sim_dmem_write_ready = dmem_write_ready;\n+`endif\n // -----------------------------------------------------//\n \n // instantiating Instruction fetch module -----------------------\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

@@ -28,8 +28,36 @@
   "elaboration": {
     "top": "core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "2b74868f0e0f5ec80b7b6dbcf1d502c0e8b5dff0",
+        "source_config_sha256": "593fe9b54bc5ca5cc4b5d22382eeb7b89b99b84eb19c044651ad208a773899ee",
+        "source_path": "overlay/_repos/SparrowRV/patches/SparrowRV.patch",
+        "diff_sha256": "848cb51e3a8bd296d8169ec07130ef61c42781e05f3329a32bb51fae3355c7ee",
+        "diff": "diff --git a/rtl/core/dpram.v b/rtl/core/dpram.v\nindex cc97aa2..e141630 100644\n--- a/rtl/core/dpram.v\n+++ b/rtl/core/dpram.v\n@@ -34,6 +34,18 @@ reg [RAM_WIDTH-1:0] BRAM [0:RAM_DEPTH-1];\n generate\n     case(RAM_SEL)\n         \"RTL_MODEL\": begin\n+            `ifdef SIMULATION\n+            integer processorci_init_index;\n+            string rvbench_memory_hex_file;\n+            initial begin\n+                for (processorci_init_index = 0; processorci_init_index < RAM_DEPTH; processorci_init_index = processorci_init_index + 1) begin\n+                    BRAM[processorci_init_index] = {RAM_WIDTH{1'b0}};\n+                end\n+                if (!$value$plusargs(\"MEMORY_HEX=%s\", rvbench_memory_hex_file))\n+                    $fatal(1, \"MEMORY_HEX plusarg is required for verification memory\");\n+                $readmemh(rvbench_memory_hex_file, BRAM);\n+            end\n+            `endif\n             \n             reg [RAM_WIDTH-1:0] ram_data_a = {RAM_WIDTH{1'b0}};\n             reg [RAM_WIDTH-1:0] ram_data_b = {RAM_WIDTH{1'b0}};\n@@ -155,4 +167,4 @@ function integer clogb2;\n endfunction\n \n \n-endmodule\n\\ No newline at end of file\n+endmodule\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

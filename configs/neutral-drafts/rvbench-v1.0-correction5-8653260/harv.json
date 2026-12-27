@@ -27,6 +27,16 @@
   "elaboration": {
     "top": "harv"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "ghdl": [
+          "--std=08",
+          "--latches"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"

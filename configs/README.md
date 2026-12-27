@@ -35,13 +35,21 @@ order metadata tied to the sealed flat config SHA. Sargantana's identical
 repeated source entry is collapsed, with both original positions recorded in
 the report. This changes the source occurrence count and requires a fresh
 compile check before qualification. All 202 catalog entries produce drafts.
-Drafts retain the locked
-upstream revision, but do not reconstruct historical
-patches, run source preparation, validate HDL, or qualify a wrapper. Review
-those gaps and obtain a Discover validation receipt before using a draft as an
-operational core configuration.
+Drafts retain the locked upstream revision. Their neutral tool options carry
+the flat configuration's compile dialect, extra validation flags, and defines.
+The [preparation manifest](neutral-preparation/rvbench-v1.0-correction5-8653260/legacy-patches.json)
+pins the 79 historical patch byte sequences to the sealed RV-Bench source;
+the corresponding drafts embed those patches and record generators and
+submodule exclusions as pending replay recipes. A recipe is not evidence that
+the prepared source compiles. Discover direct lint still requires a clean,
+already complete checkout and rejects patches and generators that have not
+been replayed. Submodule exclusions can remain recorded when all selected RTL
+is already present in the checked checkout. A passing direct
+lint does not qualify a wrapper.
 
 The [Discover audit](../docs/evidence/neutral-config-discover-2026-12-27/README.md)
 checks all 202 drafts against the locked RV-Bench checkouts, runs direct lint
 where supported, and lists missing sources, preparation work, and old options
-not represented in the drafts.
+not represented in the drafts. The later
+[flag and preparation rerun](../docs/evidence/neutral-config-flags-preparation-2026-12-27/README.md)
+is recorded separately so the earlier audit receipts remain immutable.

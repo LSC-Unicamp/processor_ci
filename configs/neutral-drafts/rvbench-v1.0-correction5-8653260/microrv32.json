@@ -48,7 +48,12 @@
   },
   "preparation": {
     "generator": {
-      "command": "cd microrv32 && sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-plugins.repositories}\" -Dsbt.override.build.repos=true \"runMain core.microrv32.SBRV32CoreTopVerilog\""
+      "command": "cd microrv32 && sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-plugins.repositories}\" -Dsbt.override.build.repos=true \"runMain core.microrv32.SBRV32CoreTopVerilog\"",
+      "command_sha256": "08514de6b5760093df65ec7cdfac5d63b3864a5052157e623d69597c5aa427f9",
+      "timeout_seconds": 900,
+      "base_revision": "ada1264e80458b07e61eda9253a353ff134eaffa",
+      "source_config_sha256": "1ce2858f93edecbea031c78b08b8d4cfa48e7f87e4a13b5f0a56e14101f93d88",
+      "review_status": "source_pinned_pending_replay"
     }
   }
 }

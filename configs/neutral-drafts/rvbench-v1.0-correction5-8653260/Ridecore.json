@@ -55,6 +55,16 @@
   "elaboration": {
     "top": "pipeline"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1364-2005"
+        ]
+      }
+    }
+  },
   "license": "BSD-3-Clause",
   "notes": "File list taken from src/test/ridecore/sim/Makefile's OBJS. top_module=pipeline is the processor module, rather than topsim's test harness. The two-memory wrapper refills each 128-bit instruction line from four 32-bit memory reads while holding the core clock, and connects the core's data memory port directly. Its expected-signature wrapper simulation passes.",
   "isa": {

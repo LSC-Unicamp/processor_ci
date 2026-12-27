@@ -149,6 +149,25 @@
   "elaboration": {
     "top": "ibex_top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2023"
+        ]
+      }
+    },
+    "wrapper_validation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2023",
+          "-DPIPELINED_WISHBONE"
+        ]
+      }
+    }
+  },
   "notes": "Same clone/files as `ibex` (folder=ibex, shared), differing only in the SecureIbex=1 top-level parameter binding (rtl/ibex_top.sv line 36), which turns on Lockstep + DummyInstructions + RegFileECC + RegFileWrenCheck + RegFileRdataMuxCheck + MemECC -- the OpenTitan lockstep/redundancy configuration. Verilator's -G<param>=<value> flag overrides a top-level module parameter directly, no RTL change needed.",
   "isa": {
     "claim": "rv32i",

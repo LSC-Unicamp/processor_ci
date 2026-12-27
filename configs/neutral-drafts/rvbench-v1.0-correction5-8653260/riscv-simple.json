@@ -54,9 +54,38 @@
   "elaboration": {
     "top": "CPU"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-Wno-ASSIGNIN"
+        ]
+      }
+    }
+  },
   "notes": "uCHARLES (Arthalabe lineage). Variant PIPELINE+RV32IM: config.comments/riscv-simple.patch flips core/config.v from the repo's shipped RV32IMF default to RV32IM (the repo's own make.sh builds all 9 combinations, so this is a selection the project itself supports) -- the F variant is unbuildable outside Quartus because FPULA/ is Altera cyclone_v gate-level .vo + dspba VHDL IP. The memory leaves (cyclone_v text/data_memory, the same ones the repo's own de1_soc_rtl.do sim list uses) are Quartus wrappers around the altsyncram megafunction (vendor-megafunction-memory): the patch adds core/memory/altsyncram_behav.v, an inferred single-port RAM shim whose defparam'd widthad_a/width_a/numwords_a follow each instance; init_file is accepted but not read at lint. top=CPU (core/risc_v/CPU.v); fpga_top.v (DE1-SoC board: HPS bridge, uart, vga, audio) stays out -- cores, not SoCs. -Wno-ASSIGNIN: CPU.v drives an input net in the single-cycle path (drim-s precedent). 383 width-class warnings are upstream's own. Reviewed 2026-10-01, replacing the auto-generated stub that listed cyclone_v VHDL IP with an invalid language_version=2008 (GHDL: unknown standard). For wrapper simulation, riscv-simple.patch exposes the existing CPU instruction bus and bypasses the internal vendor-backed instruction/data memories under SIMULATION; the wrapper connects both buses to the signature harness.",
   "isa": {
     "claim": "rv32im",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "e02a6efa6c1f1c33d1a57323f858c8544e48bd4b",
+        "source_config_sha256": "43fd69246ec4629132975602dcc843ff2502409da329d63833ad34a1af60c98c",
+        "source_path": "overlay/_repos/riscv-simple/patches/riscv-simple.patch",
+        "diff_sha256": "2617a89f6eec3ffe4129837ba81df55cb7a0bab93e1863245964eb7677c568cb",
+        "diff": "diff --git a/core/config.v b/core/config.v\nindex b6cb068..991e191 100755\n--- a/core/config.v\n+++ b/core/config.v\n@@ -16,8 +16,8 @@\n \n // Selecione a ISA a ser implementada [ative somente uma]\n // `define RV32I\n-// `define RV32IM\n-`define RV32IMF\n+`define RV32IM\n+// `define RV32IMF\n \n \n // Selecione a FPGA a ser utilizada (lembre de usar o projeto .qsf correto)\ndiff --git a/core/memory/altsyncram_behav.v b/core/memory/altsyncram_behav.v\nnew file mode 100644\nindex 0000000..4eba08e\n--- /dev/null\n+++ b/core/memory/altsyncram_behav.v\n@@ -0,0 +1,67 @@\n+// Behavioral stand-in for the Altera altsyncram megafunction instantiated by\n+// core/memory/cyclone_iv/{text,data}_memory.v. The uCHARLES memory leaves are\n+// Quartus-generated wrappers around the vendor IP (vendor-megafunction-memory);\n+// the project does not and should not vendor altera_mf, so this inferred-RAM\n+// model binds the instances for elaboration. defparam'd parameters set the\n+// per-instance widths and depth; read-under-write follows the wrappers'\n+// DONT_CARE mode (write wins). init_file is accepted but not loaded at lint\n+// time.\n+\n+module altsyncram #(\n+  parameter integer  byte_size = 8,\n+  parameter          clock_enable_input_a = \"BYPASS\",\n+  parameter          clock_enable_output_a = \"BYPASS\",\n+  parameter [1023:0] init_file = \"\",\n+  parameter          intended_device_family = \"\",\n+  parameter [255:0]  lpm_hint = \"\",\n+  parameter [31:0]   lpm_type = \"altsyncram\",\n+  parameter integer  numwords_a = 64,\n+  parameter          operation_mode = \"SINGLE_PORT\",\n+  parameter          outdata_aclr_a = \"NONE\",\n+  parameter          outdata_reg_a = \"CLOCK0\",\n+  parameter          power_up_uninitialized = \"FALSE\",\n+  parameter          read_during_write_mode_port_a = \"DONT_CARE\",\n+  parameter          address_aclr_a = \"NONE\",\n+  parameter          indata_aclr_a = \"NONE\",\n+  parameter integer  widthad_a = 6,\n+  parameter integer  width_a = 8,\n+  parameter integer  width_byteena_a = 1\n+) (\n+  input  [widthad_a-1:0]           address_a,\n+  input                            clock0,\n+  input  [width_a-1:0]             data_a,\n+  input                            wren_a,\n+  input  [width_byteena_a-1:0]     byteena_a,\n+  output reg [width_a-1:0]            q_a,\n+  input                            aclr0,\n+  input                            aclr1,\n+  input                            address_b,\n+  input                            addressstall_a,\n+  input                            addressstall_b,\n+  input                            byteena_b,\n+  input                            clock1,\n+  input                            clocken0,\n+  input                            clocken1,\n+  input                            clocken2,\n+  input                            clocken3,\n+  input                            data_b,\n+  output [2:0]                     eccstatus,\n+  output                           q_b,\n+  input                            rden_a,\n+  input                            rden_b,\n+  input                            wren_b\n+);\n+\n+  reg [width_a-1:0] mem [0:numwords_a-1];\n+\n+  always @(posedge clock0) begin\n+    if (wren_a) begin\n+      if (byteena_a[0]) mem[address_a][7:0] <= data_a[7:0];\n+      if (width_a > 8  && byteena_a[1]) mem[address_a][15:8]  <= data_a[15:8];\n+      if (width_a > 16 && byteena_a[2]) mem[address_a][23:16] <= data_a[23:16];\n+      if (width_a > 24 && byteena_a[3]) mem[address_a][31:24] <= data_a[31:24];\n+    end\n+    q_a <= mem[address_a];\n+  end\n+\n+endmodule\ndiff --git a/core/risc_v/CPU.v b/core/risc_v/CPU.v\n--- a/core/risc_v/CPU.v\n+++ b/core/risc_v/CPU.v\n@@ -36,6 +36,14 @@\n     output [31:0] DAddress,\n     output [31:0] DWriteData,\n     input  [31:0] DReadData\n+`ifdef SIMULATION\n+    ,output IReadEnable,\n+    output IWriteEnable,\n+    output [3:0] IByteEnable,\n+    output [31:0] IAddress,\n+    output [31:0] IWriteData,\n+    input  [31:0] IReadData\n+`endif\n \n     // // Interrupções\n     // input  wire [7:0]   iPendingInterrupt\n@@ -56,6 +64,7 @@\n );\n \n `else       // Uniciclo e Pipeline\n+`ifndef SIMULATION\n wire IReadEnable;\n wire IWriteEnable;\n wire [ 3:0] IByteEnable;\n@@ -84,6 +93,7 @@\n     .wWriteData             (IWriteData),\n     .wReadData              (IReadData)\n );\n+`endif // !SIMULATION\n `endif\n \n \n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

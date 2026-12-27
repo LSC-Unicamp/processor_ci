@@ -25,6 +25,31 @@
   "elaboration": {
     "top": "core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "--timing"
+        ]
+      }
+    },
+    "fpga_metrics": {
+      "flags": {
+        "slang": [
+          "--ignore-timing"
+        ]
+      }
+    },
+    "fpga_hardware": {
+      "flags": {
+        "slang": [
+          "--ignore-timing"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"

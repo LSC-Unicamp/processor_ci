@@ -43,11 +43,85 @@
   "elaboration": {
     "top": "mkCore"
   },
+  "tool_options": {
+    "simulation": {
+      "defines": [
+        "RV32",
+        "ISA_PRIV_M",
+        "ISA_PRIV_U",
+        "ISA_I",
+        "ISA_M",
+        "ISA_A",
+        "ISA_C",
+        "SHIFT_BARREL",
+        "MULT_SYNTH",
+        "Near_Mem_Caches",
+        "FABRIC64"
+      ],
+      "flags": {
+        "verilator": [
+          "--no-timing",
+          "-Wno-WIDTHTRUNC",
+          "-Wno-STMTDLY"
+        ]
+      }
+    },
+    "asic": {
+      "defines": [
+        "RV32",
+        "ISA_PRIV_M",
+        "ISA_PRIV_U",
+        "ISA_I",
+        "ISA_M",
+        "ISA_A",
+        "ISA_C",
+        "SHIFT_BARREL",
+        "MULT_SYNTH",
+        "Near_Mem_Caches",
+        "FABRIC64"
+      ]
+    },
+    "fpga_metrics": {
+      "defines": [
+        "RV32",
+        "ISA_PRIV_M",
+        "ISA_PRIV_U",
+        "ISA_I",
+        "ISA_M",
+        "ISA_A",
+        "ISA_C",
+        "SHIFT_BARREL",
+        "MULT_SYNTH",
+        "Near_Mem_Caches",
+        "FABRIC64"
+      ]
+    },
+    "fpga_hardware": {
+      "defines": [
+        "RV32",
+        "ISA_PRIV_M",
+        "ISA_PRIV_U",
+        "ISA_I",
+        "ISA_M",
+        "ISA_A",
+        "ISA_C",
+        "SHIFT_BARREL",
+        "MULT_SYNTH",
+        "Near_Mem_Caches",
+        "FABRIC64"
+      ]
+    }
+  },
   "description": "Intermediate Piccolo configuration - RV32IMACU with caches, no floating point",
   "notes": "Standard configuration with ACIMU extensions and caches. Verified working with fresh Piccolo repository.",
   "preparation": {
     "generator": {
-      "command": "find src_Core src_SSITH_P1 src_Testbench -type f -name '*.bo' -delete && find src_Core src_SSITH_P1 src_Testbench -type f -name '*.ba' -delete && mkdir -p .processor_ci_bsc/piccolo_intermediate && bsc -verilog -g mkCore -u -bdir .processor_ci_bsc/piccolo_intermediate -aggressive-conditions -D RV32 -D ISA_PRIV_M -D ISA_PRIV_U -D ISA_I -D ISA_M -D ISA_A -D ISA_C -D SHIFT_BARREL -D MULT_SYNTH -D Near_Mem_Caches -D FABRIC64 -p %/Libraries:src_Core/BSV_Additional_Libs:src_Core/Core:src_Core/CPU:src_Core/Debug_Module:src_Core/ISA:src_Core/Near_Mem_IO:src_Core/Near_Mem_VM:src_Core/PLIC:src_Core/RegFiles:src_SSITH_P1/src_BSV:src_Testbench/Fabrics/AXI4 src_Core/Core/Core.bsv"
+      "command": "find src_Core src_SSITH_P1 src_Testbench -type f -name '*.bo' -delete && find src_Core src_SSITH_P1 src_Testbench -type f -name '*.ba' -delete && mkdir -p .processor_ci_bsc/piccolo_intermediate && bsc -verilog -g mkCore -u -bdir .processor_ci_bsc/piccolo_intermediate -aggressive-conditions -D RV32 -D ISA_PRIV_M -D ISA_PRIV_U -D ISA_I -D ISA_M -D ISA_A -D ISA_C -D SHIFT_BARREL -D MULT_SYNTH -D Near_Mem_Caches -D FABRIC64 -p %/Libraries:src_Core/BSV_Additional_Libs:src_Core/Core:src_Core/CPU:src_Core/Debug_Module:src_Core/ISA:src_Core/Near_Mem_IO:src_Core/Near_Mem_VM:src_Core/PLIC:src_Core/RegFiles:src_SSITH_P1/src_BSV:src_Testbench/Fabrics/AXI4 src_Core/Core/Core.bsv",
+      "command_sha256": "1f342750430d90881362690d9a44f08aa891e1641a2bfc393975871d264d057a",
+      "timeout_seconds": 900,
+      "base_revision": "8a80b63af7e0036833836c91fc95f18f74c5fafa",
+      "source_config_sha256": "dd3951667b99366773c0fb67526af6bfe0ff95a0e5b8c57543b042d97b17498c",
+      "review_status": "source_pinned_pending_replay"
     }
   }
 }

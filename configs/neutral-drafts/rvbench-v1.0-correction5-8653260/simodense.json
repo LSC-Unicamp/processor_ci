@@ -21,8 +21,36 @@
   "elaboration": {
     "top": "Core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "a4b7ebb910853f077c61ffc2bb17c1fccae439f0",
+        "source_config_sha256": "0aa5adc2e6a0def9d5c1235836ad11be00aeb51423b44e15a6ea583bf6ef2a74",
+        "source_path": "overlay/_repos/simodense/patches/simodense.patch",
+        "diff_sha256": "3f3ef768affe9dca7d13bc666bf86a597d122166628c69d52c0bd0adabdf4a14",
+        "diff": "diff --git a/FPGA_Implementation_AXI_peripheral/cpu.v b/FPGA_Implementation_AXI_peripheral/cpu.v\n--- a/FPGA_Implementation_AXI_peripheral/cpu.v\n+++ b/FPGA_Implementation_AXI_peripheral/cpu.v\n@@ -293,7 +293,7 @@\n \n module Core (clk, reset, //cycles, \n \t\taddrA, dinA, readyI, StartAddress, StackPointer,\n-\t\taddrB, dinB, doutB, enB, weB, readyB, accepting,\n+\t\taddrB, dinB, doutB, enB, weB, readyB, accepting\n \t\t//debug\n \t\t);\n \t\t\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

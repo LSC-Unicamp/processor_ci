@@ -33,6 +33,16 @@
   "elaboration": {
     "top": "Core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2023"
+        ]
+      }
+    }
+  },
   "description": "Minimal Grande-Risco-5 configuration: the bare pipeline (Core) with separate instruction/data buses, a 64-entry branch predictor and no multiply/divide unit",
   "notes": "Named v1.3 design preset. Its chosen parameters must be applied and verified by RV-Bench before this configuration is used for measurements.",
   "isa": {

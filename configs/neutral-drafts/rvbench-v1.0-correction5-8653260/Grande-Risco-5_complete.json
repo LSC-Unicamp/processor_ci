@@ -37,6 +37,16 @@
   "elaboration": {
     "top": "Grande_Risco5"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2012"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32imc",
     "status": "declared"

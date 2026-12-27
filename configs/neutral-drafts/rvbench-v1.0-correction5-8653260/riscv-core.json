@@ -17,8 +17,43 @@
   "elaboration": {
     "top": "rv32"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    },
+    "asic": {
+      "flags": {
+        "slang": [
+          "--ignore-initial"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "b255c567dd5f242a3edad7746a7c20c5820510c2",
+        "source_config_sha256": "bc44aa1c5c1033c6635500ca509b7cfbf3ea658a7ef7377365c7a716285f648e",
+        "source_path": "overlay/_repos/riscv-core/patches/riscv-core.patch",
+        "diff_sha256": "cc01485878b63e657d8bf6b113e399452882d175d5b9d2c58113b8df2e25ad7e",
+        "diff": "diff --git a/src/mini_decoder.v b/src/mini_decoder.v\nindex 925d4bb..d7966f1 100644\n--- a/src/mini_decoder.v\n+++ b/src/mini_decoder.v\n@@ -15,7 +15,7 @@ module mini_decoder\n    output wire [4:0]            rs1,          //Register output 1\n    output wire [4:0]            rs2,          //Register output 2\n \n-   output [2:0]               func3,         //Operation done by ALU\n+   output reg [2:0]           func3,         //Operation done by ALU\n    output reg              funcQual,         //Operation Qualifier\n \n    output reg               alusel1,         //   alu sel1        alusel 2  \n@@ -24,6 +24,7 @@ module mini_decoder\n \n    output reg                 isALU,         // Control signal for ALU operation\n    output reg              isBRANCH,         // Control signal for Branch operation\n+   output reg               isSTORE,         // Control signal for Store operation\n    output reg [31:0]            imm          //Immediate Value decoded from the instruction\n );\n \n@@ -32,12 +33,10 @@ module mini_decoder\n     assign rd        =  instr[11:7];       //Rd Register\n     assign rs1       = instr[19:15];       //Rs1 Register\n     assign rs2       = instr[24:20];       //Rs2 Register\n-    assign func3     = instr[14:12];       //Decides the operation\n-\n-\n     //Five Immediate formats:\n     wire [31:0] Iimm = {{21{instr[31]}}, instr[30:20]}; \n     wire [31:0] Bimm = {{20{instr[31]}}, instr[7], instr[30:25], instr[11:8], 1'b0};\n+    wire [31:0] Simm = {{21{instr[31]}}, instr[30:25], instr[11:7]};\n     //wire [31:0] Jimm = {{12{instr[31]}}, instr[19:12], instr[20], instr[30:21], 1'b0}; \n     //wire [31:0] Simm = {{21{instr[31]}}, instr[30:25], instr[11:7]};\n     //wire [31:0] Uimm = {instr[31], instr[30:12], {12{1'b0}}};\n@@ -64,13 +63,15 @@ module mini_decoder\n \n         isALU       = 1'b0;\n         isBRANCH    = 1'b0;\n+        isSTORE     = 1'b0;\n         funcQual    = 1'b0;\n+        func3       = instr[14:12];\n \n         alusel1  = 1'bx;\n         alusel2  = 1'bx;\n \n         imm      = 32'bx;\n-        writeBackEn = 1'bx;\n+        writeBackEn = 1'b0;\n \n \n         (* parallel_case, full_case *)\n@@ -98,6 +99,14 @@ module mini_decoder\n                 alusel2     =   1'b1;   //ALU source 2: imm\n                 imm = Bimm;             // imm format = I\n             end\n+\n+            5'b01000: begin   // Store operation: rs1 + imm_s\n+                isSTORE    =   1'b1;\n+                func3      =   3'b000;  // Use ALU add for address generation\n+                alusel1    =   1'b0;\n+                alusel2    =   1'b1;\n+                imm        =   Simm;\n+            end\n         endcase\n     end\n \n@@ -114,4 +123,4 @@ module mini_decoder\n         end  \n     `endif\n \n-endmodule \n\\ No newline at end of file\n+endmodule \ndiff --git a/src/rv32.v b/src/rv32.v\nindex 7f43e54..f38b6b8 100644\n--- a/src/rv32.v\n+++ b/src/rv32.v\n@@ -53,6 +53,7 @@ module rv32\n \n     wire                isALU;          //Asserted for ALU opeartion\n     wire             isBRANCH;          //Asserted for Branch Operation\n+    wire              isSTORE;          //Asserted for Store Operation\n     wire [31:0] \t      imm;          // immediate value decoded from the instruction\n \n     mini_decoder decoder\n@@ -72,6 +73,7 @@ module rv32\n \n         .isALU(isALU),                  //Asserted for ALU opeartion           \n         .isBRANCH(isBRANCH),\n+        .isSTORE(isSTORE),\n \n         .imm(imm)                       //Immediate Value decoded from the instruction\n     );\n@@ -181,6 +183,11 @@ module rv32\n                 state[4]: begin\n                     PC <= (isBRANCH & compare_out) ? aluout : PCplus4;\n                     writeBackData <= aluout; \n+                    if (isSTORE) begin\n+                        out_mem_addr <= aluout;\n+                        out_data <= regOut2;\n+                        mem_wr <= 1'b1;\n+                    end\n                     state[0]     <=  1;\n                 end               \n                                   \n@@ -188,4 +195,4 @@ module rv32\n             endcase\n         end\n     end\n-endmodule \n\\ No newline at end of file\n+endmodule \n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

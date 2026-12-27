@@ -45,9 +45,92 @@
   "elaboration": {
     "top": "kianv_harris_mc_edition"
   },
+  "tool_options": {
+    "simulation": {
+      "defines": [
+        "NUM_ENTRIES_ITLB=64",
+        "NUM_ENTRIES_DTLB=64"
+      ],
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-DNUM_ENTRIES_ITLB=64",
+          "-DNUM_ENTRIES_DTLB=64"
+        ]
+      }
+    },
+    "asic": {
+      "defines": [
+        "NUM_ENTRIES_ITLB=64",
+        "NUM_ENTRIES_DTLB=64"
+      ]
+    },
+    "fpga_metrics": {
+      "defines": [
+        "NUM_ENTRIES_ITLB=64",
+        "NUM_ENTRIES_DTLB=64"
+      ]
+    },
+    "fpga_hardware": {
+      "defines": [
+        "NUM_ENTRIES_ITLB=64",
+        "NUM_ENTRIES_DTLB=64"
+      ]
+    }
+  },
   "notes": "VALIDATED 2026-09-29 -- no generator at all, pure Verilog-2001, and the survey's 'no single obvious top, several parallel variant trees' turns out to be an artifact of symlinks and submodules rather than genuine ambiguity. THE TREE: of the 7 entries under linux_socs/, four are SYMLINKS (LinuxSoC and rv32ima_sv32_zicntr_sstc -> kianv_mc_rv32ima_sv32; uLinuxSoC and linux_nommu_multicycle_harris_riscv_rv32ima -> kianv_harris_mcycle_edition), so there are really two RTL trees here plus LinuxSoC_v2. Everything under asic/ (the tt05/tt06/tt07 TinyTapeout submissions, gf180mcu, ...) is a git SUBMODULE -- separate repositories, not part of this file tree. LinuxSoC_v2's CPU is itself an uninitialized submodule (engineering/kianv-rv32-linuxcore), so it carries no core RTL in-tree and cannot be validated from this repository. That leaves two candidates, and both define a module literally named kianv_harris_mc_edition -- so the two trees must NEVER be put on one command line. VARIANT CHOSEN (user delegated the choice, 2026-09-29): kianv_mc_rv32ima_sv32. Upstream itself designates it canonical on four independent axes -- the root README headlines it (lines 1-6, 'KianV SV32 (MMU) RV32IMA Zicntr Zicsr Zifencei SSTC Linux/XV6 SoC'); it is what the bare generic symlink LinuxSoC points at; 2 of the 3 GitHub Actions workflows (build_os_linux_rv32ima_sv32.yml, build_os_xv6_rv32ima_sv32.yml) build against linux_socs/LinuxSoC, i.e. this tree; and the repo description 'RISC-V XV6/Linux SoC' describes exactly the MMU tree that boots mainline Linux and XV6. It is also the larger and more recently maintained tree (35 commits to the directory vs 7; last touch 2026-05-02 'Bump ... kernel to Linux 7.1-rc1'), whereas kianv_harris_mcycle_edition is machine-mode-only with no MMU, no CI, and its own README.md:72 calls it 'only for learning purposes'. top_module=kianv_harris_mc_edition (the core), NOT soc (engineering/soc.v, which wraps it in UART/SDRAM/SPI/PLIC). The core's memory interface is a single simple req/gnt port (mem_valid/mem_ready/mem_wstrb/mem_addr[33:0]/mem_wdata/mem_rdata), which is why is_simulable=true and two_memory=false here -- the picorv32 pattern -- unlike the four generated TileLink cores, which are is_simulable=false. This is the most verifiable core added in this session. No wrapper exists yet (overlay/KianV/wrappers/), so ntv still skips it until one is written. FILES: the 29 .v of the core directory, i.e. the whole directory rather than a hand-built instantiation graph: it is self-contained (no reach-out into peripheral or board code), defines 45 modules with ZERO duplicate names, and lints clean end to end. The repo's own dependency-ordered list is engineering/boards/sources.mk, but that is the SoC list, not the core's. THE REQUIRED NUM_ENTRIES_ITLB and NUM_ENTRIES_DTLB macros are declared in defines and passed to ASIC and FPGA synthesis. Validation still receives the same values through its existing extra_flags; those flags are not synthesis inputs. ORIGINAL NOTE: NUM_ENTRIES_ITLB=64 and NUM_ENTRIES_DTLB=64 are REQUIRED -- kianv_harris_mc_edition.v:306-307 and sv32.v:255-256 pass the MACROS (backtick), not the parameters, so elaboration fails without them. Not a guess: every board Makefile in this tree passes exactly 64/64 (-verilog_macro NUM_ENTRIES_ITLB=64 / NUM_ENTRIES_DTLB=64), and 64 is also the module's own declared parameter default at lines 25-26, so define and parameter agree. include_dirs carries the core directory for the committed riscv_defines.vh chain (misa.vh, mcause.vh, rv32_amo_opcodes.vh, csr_utilities.vh, design_func.vh, riscv_priv_csr_status.vh, sv32.vh) -- all headers are committed, none generated, hence no pre_script. ISA: rv32ima. csr_unit.v:266-271 builds misa from M|A|I|M|S|U and there is no compressed decoder anywhere in the tree, so C is absent. Sv32 plus U/S modes are present but are not march letters, and the Zicsr/Zifencei/Zicntr/Sstc the README claims are likewise not spelled out, matching how the corpus writes plain ISA strings. No vendor cells in the core closure: the FPGA primitives (EHXPLLL, SB_*, Xilinx PLLs) live only in pll.v and boards/*, i.e. the SoC/FPGA layer, so elaborating the core avoids them. No VHDL anywhere in the repo (git ls-files '*.vhd*' is empty). MECHANICS: the initial survey had to clone without submodules because upstream retains a .gitmodules entry for archive/TangNano-9K-example without a gitlink. RV-Bench now ignores stale entries and excludes the unrelated active submodules for this configuration; the selected core needs none of them.",
   "isa": {
     "claim": "rv32ima",
     "status": "declared"
+  },
+  "preparation": {
+    "submodules": [
+      {
+        "path": "asic/74hc595",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      },
+      {
+        "path": "asic/gf180mcu-kianv-rv32ima-sv32",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      },
+      {
+        "path": "asic/thunderbird_taillight_1965",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      },
+      {
+        "path": "asic/tinytapeout-verilog-4x4-multiplier",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      },
+      {
+        "path": "asic/tt05_kianV_rv32ima_ulinux_soc",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      },
+      {
+        "path": "asic/tt06_KianV-RV32IMA-RISC-V-uLinux-SoC",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      },
+      {
+        "path": "asic/tt07-KianV-RV32E-Baremetal-Audio-SoC",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      },
+      {
+        "path": "asic/tt07-kian-binary-8bcounterby8yrs",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      },
+      {
+        "path": "linux_socs/LinuxSoC_v2/engineering/kianv-rv32-linuxcore",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      }
+    ]
   }
 }

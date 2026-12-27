@@ -328,8 +328,58 @@
   "elaboration": {
     "top": "bp_unicore"
   },
+  "tool_options": {
+    "simulation": {
+      "defines": [
+        "YOSYS"
+      ],
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-USYNTHESIS",
+          "-UBSG_HIDE_FROM_SYNTHESIS",
+          "-Wno-WIDTHCONCAT",
+          "-Wno-WIDTHTRUNC"
+        ]
+      }
+    },
+    "asic": {
+      "defines": [
+        "YOSYS"
+      ]
+    },
+    "fpga_metrics": {
+      "defines": [
+        "YOSYS"
+      ]
+    },
+    "fpga_hardware": {
+      "defines": [
+        "YOSYS"
+      ]
+    }
+  },
   "isa": {
     "claim": "rv64i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "c1ebfca3aa3c485004f83e2ee038b2bf68a08060",
+        "source_config_sha256": "e0b033127c4bdf017c5e531a893a6993cb6cffd930bca27af476e4385878027b",
+        "source_path": "overlay/_repos/black-parrot/patches/black-parrot.patch",
+        "diff_sha256": "a0ec2257d80d54803b9c379aae78f0c892cd60d27c30450296df5421af64a7a3",
+        "diff": "diff --git a/bp_common/src/include/bp_common_addr_pkgdef.svh b/bp_common/src/include/bp_common_addr_pkgdef.svh\nindex 54fab65e..51cff4fd 100644\n--- a/bp_common/src/include/bp_common_addr_pkgdef.svh\n+++ b/bp_common/src/include/bp_common_addr_pkgdef.svh\n@@ -23,8 +23,13 @@\n \n   // TODO: This is hardcoded for a 32-bit DRAM address, will need to be adjusted\n   //   for a different address space\n+`ifdef SIMULATION\n+  localparam boot_base_addr_gp         = 40'h00_0000_0000;\n+  localparam dram_base_addr_gp         = 40'h00_0000_0000;\n+`else\n   localparam boot_base_addr_gp         = 40'h00_0011_0000;\n   localparam dram_base_addr_gp         = 40'h00_8000_0000;\n+`endif\n \n `endif\n\ndiff --git a/bp_fe/src/v/bp_fe_pc_gen.sv b/bp_fe/src/v/bp_fe_pc_gen.sv\nindex e4fd0e17..1c84b5b3 100644\n--- a/bp_fe/src/v/bp_fe_pc_gen.sv\n+++ b/bp_fe/src/v/bp_fe_pc_gen.sv\n@@ -363,7 +363,11 @@ module bp_fe_pc_gen\n   assign fetch_taken_o = taken_if1_r | ovr_ret | ovr_btaken | ovr_jmp;\n \n   assign attaboy_yumi_o = attaboy_v_i & ~(bht_w_v_li & ~bht_w_yumi_lo) & ~(btb_w_v_li & ~btb_w_yumi_lo);\n+`ifdef SIMULATION\n+  assign init_done_o = 1'b1;\n+`else\n   assign init_done_o = bht_init_done_lo & btb_init_done_lo & ras_init_done_lo;\n+`endif\n \n   ///////////////////////////\n   // Global history\n@@ -386,4 +390,3 @@ module bp_fe_pc_gen\n      );\n \n endmodule\n-\ndiff --git a/bp_me/src/v/dev/bp_me_cfg_slice.sv b/bp_me/src/v/dev/bp_me_cfg_slice.sv\nindex 7dcdca1d..b9d3d31d 100644\n--- a/bp_me/src/v/dev/bp_me_cfg_slice.sv\n+++ b/bp_me/src/v/dev/bp_me_cfg_slice.sv\n@@ -100,8 +100,13 @@ module bp_me_cfg_slice\n   always_ff @(posedge clk_i)\n     if (reset_i)\n       begin\n+`ifdef SIMULATION\n+        freeze_r            <= 1'b0;\n+        npc_r               <= '0;\n+`else\n         freeze_r            <= 1'b1;\n         npc_r               <= boot_base_addr_gp;\n+`endif\n         icache_mode_r       <= e_lce_mode_uncached;\n         dcache_mode_r       <= e_lce_mode_uncached;\n         cce_mode_r          <= e_cce_mode_uncached;\n@@ -162,4 +167,3 @@ module bp_me_cfg_slice\n   assign data_li[9] = cord_i;\n \n endmodule\n-\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

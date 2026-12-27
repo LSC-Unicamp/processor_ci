@@ -49,6 +49,23 @@
   "elaboration": {
     "top": "RS5"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    },
+    "asic": {
+      "flags": {
+        "slang": [
+          "--single-unit"
+        ]
+      }
+    }
+  },
   "description": "Maximal RS5 configuration: rv32imac with Zicond, Zcb, Zkne, Xosvm, performance counters and the vector unit (VLEN 512, 256-bit data bus), branch prediction, forwarding and an 8-entry instruction queue",
   "notes": "Named v1.3 design preset. Its chosen parameters must be applied and verified by RV-Bench before this configuration is used for measurements.",
   "isa": {

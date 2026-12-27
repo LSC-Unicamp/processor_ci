@@ -29,8 +29,36 @@
   "elaboration": {
     "top": "kronos_core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "13678d47ccae4f889690ec1e0ba648299c7027d8",
+        "source_config_sha256": "5c5850077b957821236483139704d14463484d00d98f51d3a70a534bfac2ff31",
+        "source_path": "overlay/_repos/kronos/patches/kronos.patch",
+        "diff_sha256": "e0cdd80c8af23c4ea32e8e4537ca7db0098d138b6ed081a83fabd02b855e0ec1",
+        "diff": "diff --git a/rtl/core/kronos_alu.sv b/rtl/core/kronos_alu.sv\nindex 0000000..0000000 100644\n--- a/rtl/core/kronos_alu.sv\n+++ b/rtl/core/kronos_alu.sv\n@@ -51,6 +51,7 @@\n logic [4:0] shamt;\n logic shift_in;\n logic [31:0] p0, p1, p2, p3, p4;\n+logic [31:0] op1_rev, p4_rev;\n\n // ============================================================\n //  Operation Decode\n@@ -112,7 +113,8 @@\n // BARREL SHIFTER\n always_comb begin\n   // Reverse data to the shifter for SHL operations\n-  data = rev ? {<<{op1}} : op1;\n+  op1_rev = {<<{op1}};\n+  data = rev ? op1_rev : op1;\n   shift_in = cin & op1[31];\n   shamt = op2[4:0];\n\n@@ -126,7 +128,8 @@\n   p4 = shamt[4] ? {{16{shift_in}}, p3[31:16]}  : p3;\n\n   // Reverse last to get SHL result\n-  r_shift = rev ? {<<{p4}} : p4;\n+  p4_rev = {<<{p4}};\n+  r_shift = rev ? p4_rev : p4;\n end\n\n // ============================================================\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

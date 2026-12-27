@@ -33,6 +33,16 @@
   "elaboration": {
     "top": "Datapath"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "notes": "Chisel 3.4.3 / sbt 1.4.9 -- old ChiselStage era: Compile.scala drives chisel3.Driver.emit + firrtl.VerilogCompiler (SFC), so NO firtool is involved (the era-SFC branch of the chisel recipes, new KB datum). The repo's own Compile main already parameterizes module-by-name; 'runMain rself.Compile generated Datapath' emits the book's complete mini-kernel (Datapath.scala:87 -- imem/dmem ports, internal sequencer over Execute/WriteBack/Control), no patch needed. march rv32i: single-cycle teaching kernel (instruction subset is below full RV32I -- see README; recorded as rv32i, not more). Reviewed 2026-09-30, replacing the add-core auto-generated stub.",
   "isa": {
     "claim": "rv32i",
@@ -40,7 +50,12 @@
   },
   "preparation": {
     "generator": {
-      "command": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -batch \"runMain rself.Compile generated Datapath\""
+      "command": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -batch \"runMain rself.Compile generated Datapath\"",
+      "command_sha256": "4e0546a54dc0e6faf7c804ff28834cfa022120d91ba75207b2d11f1a57fdb926",
+      "timeout_seconds": 3600,
+      "base_revision": "dc1f2ec735c33b2ad0834cec69513201b2a94c39",
+      "source_config_sha256": "84ab1ffcb3a661722c0716316c377d1b3457aa461053061b9ade2780843a06fc",
+      "review_status": "source_pinned_pending_replay"
     }
   }
 }

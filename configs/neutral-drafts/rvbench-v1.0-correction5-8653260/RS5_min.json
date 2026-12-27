@@ -36,6 +36,23 @@
   "elaboration": {
     "top": "RS5"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    },
+    "asic": {
+      "flags": {
+        "slang": [
+          "--single-unit"
+        ]
+      }
+    }
+  },
   "description": "Minimal RS5 configuration: rv32i with no multiply, atomic or compressed extensions, no branch prediction and no forwarding",
   "notes": "Named v1.3 design preset. Its chosen parameters must be applied and verified by RV-Bench before this configuration is used for measurements.",
   "isa": {

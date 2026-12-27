@@ -34,8 +34,36 @@
   "elaboration": {
     "top": "mmRISC"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "faa8340bd7cb61027a7c411c3377e2d3d4c9e2ed",
+        "source_config_sha256": "f96e7ad3ea3d7fa948aead803ca372dbd657ad753cd562bf437a5f3233eaabef",
+        "source_path": "overlay/_repos/mmRISC-1/patches/mmRISC-1.patch",
+        "diff_sha256": "2a63a2f6282fd65d90bccbfedc2f2a94eff50c684f98bdaacac3b3901e2859c6",
+        "diff": "diff --git a/verilog/cpu/cpu_datapath.v b/verilog/cpu/cpu_datapath.v\nindex aed1f36..563b244 100644\n--- a/verilog/cpu/cpu_datapath.v\n+++ b/verilog/cpu/cpu_datapath.v\n@@ -162,7 +162,7 @@ assign fwd_ex_id4 = EX_ALU_DST2[13] & ID_DEC_SRC2[13] & (EX_ALU_DST2[12:0] == ID\n //-----------------------------------\n // General Registers (Integer) XRn\n //-----------------------------------\n-reg signed [31:0] regXR[0:31];\n+reg signed [31:0] regXR[0:31] /* verilator public */;\n //\n //always @(posedge CLK, posedge RES_CPU)\n //begin\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

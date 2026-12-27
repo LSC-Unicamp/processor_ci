@@ -60,8 +60,45 @@
   "elaboration": {
     "top": "TOP_RISCV"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    },
+    "wrapper_validation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-DPIPELINED_WISHBONE"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "7ac032af60ad30fcd3ae60ff503231adc4ec525c",
+        "source_config_sha256": "a44223df393a101859057ced171b2b022343924c6d36b7e7cb7b4019eabf8afe",
+        "source_path": "overlay/_repos/Zhulong-RISCV-CPU/patches/Zhulong-RISCV-CPU.patch",
+        "diff_sha256": "33ce126a5094b92f5889f32dfe1276634b389d52f6a40b570a1686e971c64f10",
+        "diff": "diff --git a/src/CLINT.v b/src/CLINT.v\n--- a/src/CLINT.v\n+++ b/src/CLINT.v\n@@ -1,4 +1,4 @@\n-`include \"/home/IC/Desktop/risc_cpu/src/defines.v\"\n+`include \"defines.v\"\n \n module CLINT\n (\ndiff --git a/src/EX_MEM.v b/src/EX_MEM.v\n--- a/src/EX_MEM.v\n+++ b/src/EX_MEM.v\n@@ -1,4 +1,4 @@\n-`include \"/home/IC/Desktop/risc_cpu/src/defines.v\"\n+`include \"defines.v\"\n \n \n module EX_MEM\ndiff --git a/src/IF_ID.v b/src/IF_ID.v\n--- a/src/IF_ID.v\n+++ b/src/IF_ID.v\n@@ -1,4 +1,4 @@\n-`include \"/home/IC/Desktop/risc_cpu/src/defines.v\"\n+`include \"defines.v\"\n \n module IF_ID\n (\ndiff --git a/src/ID_EX.v b/src/ID_EX.v\n--- a/src/ID_EX.v\n+++ b/src/ID_EX.v\n@@ -1,4 +1,4 @@\n-`include \"/home/IC/Desktop/risc_cpu/src/defines.v\"\n+`include \"defines.v\"\n \n module ID_EX\n (\ndiff --git a/src/ID.v b/src/ID.v\n--- a/src/ID.v\n+++ b/src/ID.v\n@@ -1,4 +1,4 @@\n-`include \"/home/IC/Desktop/risc_cpu/src/defines.v\"\n+`include \"defines.v\"\n \n module ID\n (\ndiff --git a/src/EX.v b/src/EX.v\n--- a/src/EX.v\n+++ b/src/EX.v\n@@ -1,4 +1,4 @@\n-`include \"/home/IC/Desktop/risc_cpu/src/defines.v\"\n+`include \"defines.v\"\n \n module EX\n (\ndiff --git a/src/MEM.v b/src/MEM.v\n--- a/src/MEM.v\n+++ b/src/MEM.v\n@@ -1,4 +1,4 @@\n-`include \"/home/IC/Desktop/risc_cpu/src/defines.v\"\n+`include \"defines.v\"\n \n module MEM\n (\ndiff --git a/src/CSR_REGS.v b/src/CSR_REGS.v\n--- a/src/CSR_REGS.v\n+++ b/src/CSR_REGS.v\n@@ -1,4 +1,4 @@\n-`include \"/home/IC/Desktop/risc_cpu/src/defines.v\"\n+`include \"defines.v\"\n \n module CSR_REGS\n (\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

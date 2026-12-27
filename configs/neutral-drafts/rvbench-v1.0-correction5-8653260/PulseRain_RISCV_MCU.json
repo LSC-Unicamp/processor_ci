@@ -38,8 +38,37 @@
   "elaboration": {
     "top": "PulseRain_Reindeer_core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2023",
+          "+define+PROCESSORCI_LOW_ADDR_MEMORY"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "516bfad1f05d9812ee2a1afda787c6e76016efdb",
+        "source_config_sha256": "d31c4a2e46eafa50cee1073f0b5e75d718fe242efa14c39c6f91402c8dc433df",
+        "source_path": "overlay/_repos/PulseRain_RISCV_MCU/patches/PulseRain_RISCV_MCU.patch",
+        "diff_sha256": "2cf1b86c846751c0e7c80459eb9e9c483d34824a607de823b23c704fc915d981",
+        "diff": "diff --git a/source/Reindeer_data_access.sv b/source/Reindeer_data_access.sv\nindex 1571ace..239b744 100644\n--- a/source/Reindeer_data_access.sv\n+++ b/source/Reindeer_data_access.sv\n@@ -195,7 +195,15 @@ module Reindeer_data_access (\n             end\n              \n            // assign mem_we ={ctl_mem_we, ctl_mem_we, ctl_mem_we, ctl_mem_we} & width_mask;\n-            assign mem_re = ctl_mem_re & mem_read_addr [`MEM_SPACE_BIT];\n+`ifdef PROCESSORCI_LOW_ADDR_MEMORY\n+            wire processorci_mem_read_space = ctl_mem_re;\n+            wire processorci_mem_write_space = ctl_mem_we;\n+`else\n+            wire processorci_mem_read_space = ctl_mem_re & mem_read_addr [`MEM_SPACE_BIT];\n+            wire processorci_mem_write_space = ctl_mem_we & mem_write_addr [`MEM_SPACE_BIT];\n+`endif\n+\n+            assign mem_re = processorci_mem_read_space;\n             \n             always @(*) begin\n                 if (ctl_mem_we_d1) begin\n@@ -299,7 +307,7 @@ module Reindeer_data_access (\n                     \n                     store_done <= ctl_store_done;\n                     \n-                    mem_we <= {(`XLEN_BYTES){ctl_mem_we & mem_write_addr [`MEM_SPACE_BIT]}} & width_mask;\n+                    mem_we <= {(`XLEN_BYTES){processorci_mem_write_space}} & width_mask;\n                     \n                  \n                     case (mem_write_addr[1 : 0]) // synthesis parallel_case \n",
+        "patch_subdir": "submodules/FRV2100",
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

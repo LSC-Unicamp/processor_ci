@@ -31,8 +31,36 @@
   "elaboration": {
     "top": "core_top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2023"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "518ad91f2fbaf7106b4f46903d58bf87e78bf6c8",
+        "source_config_sha256": "96597e96ae1e0d2167a168e31fcad7d3f61ed75b0591982725395c543f109faa",
+        "source_path": "overlay/_repos/SprintRV/patches/SprintRV.patch",
+        "diff_sha256": "cfa0ee357db61e6ba0697042c5a128c7805d20224f450522a7d495db66b36eb3",
+        "diff": "diff --git a/rtl/core/ifu/if_id.v b/rtl/core/ifu/if_id.v\nindex ab8d179..920faae 100644\n--- a/rtl/core/ifu/if_id.v\n+++ b/rtl/core/ifu/if_id.v\n@@ -11,7 +11,7 @@ module if_id(\n         input wire[`InstAddrBus]      pc_i,\n         input wire[`InstAddrBus]      next_pc_i,\n         input wire                    next_branch_i,\n-        input wire                    branch_slot_end_i\n+        input wire                    branch_slot_end_i,\n         /* ------- signals from the inst_rom  --------*/\n         input wire[`InstBus]          inst_i,\n         /* ---------signals from exu -----------------*/\ndiff --git a/rtl/core/ifu/ifu.v b/rtl/core/ifu/ifu.v\nindex ee79179..d32c54e 100644\n--- a/rtl/core/ifu/ifu.v\n+++ b/rtl/core/ifu/ifu.v\n@@ -10,6 +10,7 @@ module ifu(\n         /* --------signals from bp --------------------*/\n         input reg[`InstAddrBus]       next_pc_i,\n         input reg                     next_branch_i,\n+        input wire                    branch_redirect_i,\n         input wire[`InstAddrBus]      branch_redirect_pc_i,\n         /* ------- signals to inst_rom and decode unit --------*/\n         output reg[`InstAddrBus]      pc_o,\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

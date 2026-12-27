@@ -23,6 +23,16 @@
   "elaboration": {
     "top": "PencilRocketII"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1364-2005"
+        ]
+      }
+    }
+  },
   "notes": "Support repo of the Japanese book on building a RISC-V microcontroller on FPGA (FPGAによるRISC-Vマイコンの作り方); chap07/01_PencilRocketII is the book's final CPU chapter. Chisel 3.1.+ / Scala 2.11.12 (build.sbt) -- old but resolvable from Maven Central, verified. config/comments/homemade-riscv.patch adds object PencilRocketCorpus, pins sbt 1.9.6, and enables SW through the existing 32-bit data path so the signature program can run. The book's own main emits Chiba, the Nexys board SoC wrapper; the patch emits the processor proper, class PencilRocketII, whose ports expose separate instruction and data memories. pre_script runs sbt inside the chapter dir (one sbt project per chapter; the repo root is a book index). The validated wrapper maps the high instruction reset base to the program image and leaves low data addresses unchanged.",
   "isa": {
     "claim": "rv32i",
@@ -30,7 +40,28 @@
   },
   "preparation": {
     "generator": {
-      "command": "set -e; cd chap07/01_PencilRocketII && sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -Dchisel3Version=3.1.8 -Dchisel-iotestersVersion=1.2.10 -J-Xmx2G -J-XX:ActiveProcessorCount=4 -batch \"runMain PencilRocketCorpus --target-dir generated\""
-    }
+      "command": "set -e; cd chap07/01_PencilRocketII && sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -Dchisel3Version=3.1.8 -Dchisel-iotestersVersion=1.2.10 -J-Xmx2G -J-XX:ActiveProcessorCount=4 -batch \"runMain PencilRocketCorpus --target-dir generated\"",
+      "command_sha256": "1e9573fd1aaea1afffc75d4068f7aebc8e01424b203c22183ae8e05e3ffedaf4",
+      "timeout_seconds": 3600,
+      "base_revision": "166b3c969b288d7055e899f617a6abfa08297c06",
+      "source_config_sha256": "bc5063a5374e1628d5a8d97e032ced77db3a0827d826232c462ae760241b14ab",
+      "review_status": "source_pinned_pending_replay"
+    },
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "166b3c969b288d7055e899f617a6abfa08297c06",
+        "source_config_sha256": "bc5063a5374e1628d5a8d97e032ced77db3a0827d826232c462ae760241b14ab",
+        "source_path": "overlay/_repos/homemade-riscv/patches/homemade-riscv.patch",
+        "diff_sha256": "12be2bd315202d15b7519fc4c3b298047b8b0178e15308f8ee720e5b1a7e2241",
+        "diff": "diff --git a/chap07/01_PencilRocketII/src/main/scala/PencilRocket.scala b/chap07/01_PencilRocketII/src/main/scala/PencilRocket.scala\nindex 5728daf..437a80c 100644\n--- a/chap07/01_PencilRocketII/src/main/scala/PencilRocket.scala\n+++ b/chap07/01_PencilRocketII/src/main/scala/PencilRocket.scala\n@@ -44,3 +44,4 @@ object ScalarOpConstants {\n   def MT_X  = BitPat(\"b???\")\n   def MT_B  = \"b000\".U // バイト単位アクセス\n+  def MT_W  = \"b010\".U // 32-bit word access\n }\n@@ -538,4 +539,5 @@ object Instructions {\n   def ADDI               = BitPat(\"b?????????????????000?????0010011\")\n   def LB                 = BitPat(\"b?????????????????000?????0000011\")\n   def SB                 = BitPat(\"b?????????????????000?????0100011\")\n+  def SW                 = BitPat(\"b?????????????????010?????0100011\")\n }\n@@ -561,5 +563,6 @@ class IDecode {\n     ADDI->      List(N,N,N,A2_IMM, A1_RS1, IMM_I, FN_ADD, N,M_X,  MT_X, Y),\n     LB->        List(N,N,N,A2_IMM, A1_RS1, IMM_I, FN_ADD, Y,M_XRD,MT_B, Y),\n-    SB->        List(N,N,N,A2_IMM, A1_RS1, IMM_S, FN_ADD, Y,M_XWR,MT_B, N)\n+    SB->        List(N,N,N,A2_IMM, A1_RS1, IMM_S, FN_ADD, Y,M_XWR,MT_B, N),\n+    SW->        List(N,N,N,A2_IMM, A1_RS1, IMM_S, FN_ADD, Y,M_XWR,MT_W, N)\n   )\n }\n@@ -737,3 +740,10 @@ class SlowClock extends BlackBox with HasBlackBoxInline {\n object PencilRocketPC extends App {\n   chisel3.Driver.execute(args, () => new Chiba)\n }\n+\n+// RV-Bench corpus entry point: elaborate the processor proper (PencilRocketII)\n+// alone; the book's own main (PencilRocketPC) emits Chiba, the Nexys board SoC\n+// wrapper with ROM/UART/VGA around it -- cores, not SoCs.\n+object PencilRocketCorpus extends App {\n+  chisel3.Driver.execute(args, () => new PencilRocketII)\n+}\ndiff --git a/chap07/01_PencilRocketII/project/build.properties b/chap07/01_PencilRocketII/project/build.properties\nnew file mode 100644\n--- /dev/null\n+++ b/chap07/01_PencilRocketII/project/build.properties\n@@ -0,0 +1 @@\n+sbt.version=1.9.6\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

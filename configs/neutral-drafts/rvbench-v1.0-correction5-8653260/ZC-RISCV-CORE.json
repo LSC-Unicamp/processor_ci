@@ -50,8 +50,39 @@
   "elaboration": {
     "top": "core_top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-Wno-TIMESCALEMOD",
+          "-Wno-WIDTH",
+          "--timing"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "e5ede2196acaa8cf4fb7533dd60d89f720503ef8",
+        "source_config_sha256": "df8d0971eb4634b61c4d09d78684349683587d465dbf85097a406bf5833104d3",
+        "source_path": "overlay/_repos/ZC-RISCV-CORE/patches/ZC-RISCV-CORE.patch",
+        "diff_sha256": "fb28866b9b0ed45b99b3f50007f0811d08bcbe0fb3863d3c204cba446f45f4fb",
+        "diff": "diff --git a/rtl/itcm.v b/rtl/itcm.v\nindex 1c0639c..457cf7f 100644\n--- a/rtl/itcm.v\n+++ b/rtl/itcm.v\n@@ -107,10 +107,11 @@ begin\n     end\r\n end\r\n integer i,j;\r\n-reg [7:0] itcm_mem [0:MW*4-1];\r\n-initial\r\n-begin\r\n-$readmemh(\"D:/my module/zc riscv/1.verilog\", itcm_mem);\r\n+reg [7:0] itcm_mem [0:MW*4-1];\n+`ifndef SIMULATION\n+initial\n+begin\n+$readmemh(\"D:/my module/zc riscv/1.verilog\", itcm_mem);\n \r\n //for(i=0;i<MW;i=i+1)\r\n //begin\r\n@@ -119,12 +120,12 @@ $readmemh(\"D:/my module/zc riscv/1.verilog\", itcm_mem);\n \r\n #1;\r\n for (j=0;j<MW*4;j=j+1) \r\n-begin\r\n-   mem_r[j][00+7:00] = itcm_mem[j+0];\r\n+begin\n+   mem_r[j][00+7:00] = itcm_mem[j+0];\n    //mem_r[j][08+7:08] = itcm_mem[j*4+1];\r\n   // mem_r[j][16+7:16] = itcm_mem[j*4+2];\r\n   // mem_r[j][24+7:24] = itcm_mem[j*4+3];\r\n-end\r\n+end\n /*\r\n mem_r[0] = 32'b 0111_1111_1100_0000_0000_0000_1001_0011; // li  x1, dtcm \r\n mem_r[1] = 32'h 0000a023; //       sw      x0,0(x1) 0000 0000 0000 0000 1010 0000 0010 0011‬\r\n@@ -251,7 +252,8 @@ mem_r[7] = 32'b0000011_11101_00001_000_00010_0010011 ; // addi\n \r\n \r\n \r\n-end                                            \r\n+end                                            \n+`endif\n           \r\n \r\n \r\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

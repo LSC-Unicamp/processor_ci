@@ -119,6 +119,16 @@
   "elaboration": {
     "top": "eh2_veer_wrapper"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "license": "Apache-2.0",
   "notes": "File list from design/flist, $RV_ROOT stripped. This version of configs/veer.config selects AHB-Lite with -set=build_ahb_lite=1 (it does not recognize EH1's -ahb_lite switch). Its two-memory wrapper connects the instruction and LSU AHB channels; the expected-signature simulation passes with a 180-second compile timeout.",
   "isa": {
@@ -127,7 +137,12 @@
   },
   "preparation": {
     "generator": {
-      "command": "RV_ROOT=$(pwd) BUILD_PATH=config perl configs/veer.config -set=build_ahb_lite=1 -unset=assert_on"
+      "command": "RV_ROOT=$(pwd) BUILD_PATH=config perl configs/veer.config -set=build_ahb_lite=1 -unset=assert_on",
+      "command_sha256": "027f148629ac8165cfb5a21dbec5b526514a650045a69b16dd68c0da18fe7ab4",
+      "timeout_seconds": 900,
+      "base_revision": "5299cd1df0710bd672a17cb9774b375ff81762bc",
+      "source_config_sha256": "08491e950b250da0b1e5a2a04d5117ebba52d9bf2171c3c1a89c17662ccdd287",
+      "review_status": "source_pinned_pending_replay"
     }
   }
 }

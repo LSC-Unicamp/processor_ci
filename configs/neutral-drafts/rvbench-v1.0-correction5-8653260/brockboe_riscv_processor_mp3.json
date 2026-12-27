@@ -102,8 +102,36 @@
   "elaboration": {
     "top": "mp3"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32imc",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "b8d885e9c16fcbb710e291d42696ee13f8cedebc",
+        "source_config_sha256": "6d97bdc672f92539e79100bcc74b8370d42f2df8e74181310ca1a771d1e0fd66",
+        "source_path": "overlay/_repos/brockboe_RISCV-Processor/patches/brockboe_riscv_processor_mp3.patch",
+        "diff_sha256": "06c8469b5bee0ca7064ffffab19755bde7993677f4b357ed6510409e918680e4",
+        "diff": "diff --git a/mp3/hdl/cache/cacheline_adaptor.sv b/mp3/hdl/cache/cacheline_adaptor.sv\nindex 55d21f3..6b098cc 100644\n--- a/mp3/hdl/cache/cacheline_adaptor.sv\n+++ b/mp3/hdl/cache/cacheline_adaptor.sv\n@@ -25,7 +25,11 @@ enum int {idle, cycle0, cycle1, cycle2, cycle3, finish} state, next;\n logic [255:0] read_buffer, write_buffer, write_buffer_next;\n logic [31:0] addr_buffer, addr_next;\n \n-assign address_o = addr_buffer;\n+assign address_o = addr_buffer\n+                 + ((state == cycle1) ? 32'd8\n+                 :  (state == cycle2) ? 32'd16\n+                 :  (state == cycle3) ? 32'd24\n+                 :                       32'd0);\n \n always_comb begin\n     // default behavior\n@@ -49,38 +53,50 @@ always_comb begin\n \t\t  \n         cycle0: begin\n             read_o = read_i;\n-\t\t\t\twrite_o = write_i;\n+            write_o = write_i;\n+            burst_o = write_buffer[63:0];\n             if (resp_i) begin\n                 next = cycle1;\n                 read_buffer[63:0] = burst_i;\n-                burst_o = write_buffer[63:0];\n             end else begin\n                 next = cycle0;\n             end\n         end\n \n         cycle1: begin\n-            next = cycle2;\n-\t\t\t\tread_o = read_i;\n-\t\t\t\twrite_o = write_i;\n-            read_buffer[127:64] = burst_i;\n+            read_o = read_i;\n+            write_o = write_i;\n             burst_o = write_buffer[127:64];\n+            if (resp_i) begin\n+                next = cycle2;\n+                read_buffer[127:64] = burst_i;\n+            end else begin\n+                next = cycle1;\n+            end\n         end\n \n         cycle2: begin\n-            next = cycle3;\n-\t\t\t\tread_o = read_i;\n-\t\t\t\twrite_o = write_i;\n-            read_buffer[191:128] = burst_i;\n+            read_o = read_i;\n+            write_o = write_i;\n             burst_o = write_buffer[191:128];\n+            if (resp_i) begin\n+                next = cycle3;\n+                read_buffer[191:128] = burst_i;\n+            end else begin\n+                next = cycle2;\n+            end\n         end\n \n         cycle3: begin\n-            next = finish;\n-\t\t\t\tread_o = read_i;\n-\t\t\t\twrite_o = write_i;\n-            read_buffer[255:192] = burst_i;\n+            read_o = read_i;\n+            write_o = write_i;\n             burst_o = write_buffer[255:192];\n+            if (resp_i) begin\n+                next = finish;\n+                read_buffer[255:192] = burst_i;\n+            end else begin\n+                next = cycle3;\n+            end\n         end\n \n         finish: begin\ndiff --git a/mp3/hdl/pc_reg.sv b/mp3/hdl/pc_reg.sv\nindex 0b19aa7..f768253 100644\n--- a/mp3/hdl/pc_reg.sv\n+++ b/mp3/hdl/pc_reg.sv\n@@ -16,6 +16,6 @@ always_ff @(posedge clk)\n     if (rst)\n     begin\n-        data <= 32'h00000060;\n+        data <= 32'h00000000;\n     end\n     else if (load)\n     begin\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

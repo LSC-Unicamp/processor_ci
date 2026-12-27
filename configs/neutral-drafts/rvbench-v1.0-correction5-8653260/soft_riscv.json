@@ -18,8 +18,36 @@
   "elaboration": {
     "top": "cpu_top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "ca78a228650392ba91b5a0cb4150474ea44e9336",
+        "source_config_sha256": "bf0efdec5d140addbbc4e92268e696b5d56837082ba8bb627bed13253a4aaa08",
+        "source_path": "overlay/_repos/soft_riscv/patches/soft_riscv.patch",
+        "diff_sha256": "46edba268f48e1215f67273d7e3b9fa2ffd5ec290891538ebd97b1ef9504dbe4",
+        "diff": "diff --git a/rtl/cpu_top.v b/rtl/cpu_top.v\nindex 7dad130..89b4a08 100644\n--- a/rtl/cpu_top.v\n+++ b/rtl/cpu_top.v\n@@ -161,8 +161,8 @@ module cpu_top (input logic CLOCK,\n \t\t\t\t\t\tGPREGS[INST.itype.rd] <=  { {16{1'b0}}, read_data [15:0] };\n \t\t\t\tendcase\n \t\t\tend\n+\t\t\tdefault : ;\n \t\tendcase\n \tGPREGS[0] <= 0;\n \tend\n endmodule\n-\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

@@ -71,9 +71,37 @@
   "elaboration": {
     "top": "riscv_soc_top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2023"
+        ]
+      }
+    }
+  },
   "notes": " 2026-09-23 fix: the config carried a 16-file sim_files subset that omitted the interconnect/addr-decoder/peripheral_top; validation.py uses all_files (= sim_files when present), so the Verilator run got only 16 files and resolved axi4_lite_peripheral_top.sv via the -I module-lookup chain -- in that included context the file-scope `import axi4_lite_addr_map_package::*` does not apply and the package's unpacked-array localparams (SLAVE_BASE_ADDR/SLAVE_ADDR_MASK) bound as non-const variables ('Expecting expression to be constant'). sim_files removed: validate/sim now use the complete 44-file design list, where the package import applies normally. The old failure predates this workspace (record from the 2026-09-20 sweep on the full-clone machine); reproduced and fixed here.",
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "50f0119d43cf6b6f7fc0676746f6be1ffb7c6b44",
+        "source_config_sha256": "ace5ae6a58b7cdb5422772b680e39a457ee37825adb58b40c99eea0d0c510108",
+        "source_path": "overlay/_repos/RISCV-RV32IM-AXI4-Lite-SoC/patches/RISCV-RV32IM-AXI4-Lite-SoC.patch",
+        "diff_sha256": "241e3ab80069ddd432e2f0be90072bcdb58081d070d12cfb42351edb209af346",
+        "diff": "diff --git a/src/axi4_lite_peripheral_top.sv b/src/axi4_lite_peripheral_top.sv\nindex b68190d..6960219 100644\n--- a/src/axi4_lite_peripheral_top.sv\n+++ b/src/axi4_lite_peripheral_top.sv\n@@ -1,9 +1,9 @@\n import axi4_lite_addr_map_package::*;\n \n module axi4_lite_peripheral_top #(\n-    parameter ADDR_WIDTH = ADDR_WIDTH,\n-    parameter DATA_WIDTH = DATA_WIDTH,\n-    parameter SLAVE_NUM  = SLAVE_NUM\n+    parameter ADDR_WIDTH = axi4_lite_addr_map_package::ADDR_WIDTH,\n+    parameter DATA_WIDTH = axi4_lite_addr_map_package::DATA_WIDTH,\n+    parameter SLAVE_NUM  = axi4_lite_addr_map_package::SLAVE_NUM\n )(\n     input logic                    clk,\n     input logic                    rst,\n@@ -135,4 +135,4 @@ module axi4_lite_peripheral_top #(\n     );\n \n     assign led = peripheral_read_data[2];\n-endmodule\n\\ No newline at end of file\n+endmodule\ndiff --git a/src/fetch_stage/fetch_stage.v b/src/fetch_stage/fetch_stage.v\nindex e37a628..1c9b65c 100644\n--- a/src/fetch_stage/fetch_stage.v\n+++ b/src/fetch_stage/fetch_stage.v\n@@ -8,6 +8,11 @@ module fetch_stage(\n     input [31:0] btb_target_pc,\n     input btb_pc_valid,\n     input btb_pc_predictTaken,\n+`ifdef SIMULATION\n+    input [31:0] sim_instruction,\n+    output [31:0] sim_instruction_addr,\n+    output sim_instruction_req,\n+`endif\n     output [31:0] instruction,\n     output [31:0] pc\n );\n@@ -34,6 +39,11 @@ module fetch_stage(\n         .next_pc(next_pc)\n     );\n \n+`ifdef SIMULATION\n+    assign instruction = sim_instruction;\n+    assign sim_instruction_addr = pc;\n+    assign sim_instruction_req = pc_en;\n+`else\n     // Instantiate the instruction memory module\n     instruction_mem instruction_mem_inst (\n         .clk(clk),\n@@ -46,5 +56,6 @@ module fetch_stage(\n         .write_data(32'h00000000),\n         .instruction(instruction)\n     );\n+`endif\n \n-endmodule\n\\ No newline at end of file\n+endmodule\ndiff --git a/src/fetch_stage/instruction_mem.v b/src/fetch_stage/instruction_mem.v\nindex 29a0ab3..73128b1 100644\n--- a/src/fetch_stage/instruction_mem.v\n+++ b/src/fetch_stage/instruction_mem.v\n@@ -7,10 +7,8 @@ module instruction_mem(\n     input flush,\n     input [7:0] write_addr,\n     input [31:0] write_data,\n-    output [31:0] instruction\n+    output reg [31:0] instruction\n );\n-    reg [31:0] instruction;\n-\n     // Memory array to hold instructions\n     reg [31:0] mem [0:255]; // 1KB memory\n \n@@ -35,4 +33,4 @@ module instruction_mem(\n             instruction <= mem[pc[11:2]]; // Fetch instruction based on PC\n         end\n     end\n-endmodule\n\\ No newline at end of file\n+endmodule\ndiff --git a/src/execute_stage/execute_stage.v b/src/execute_stage/execute_stage.v\nindex 0000000..0000001 100644\n--- a/src/execute_stage/execute_stage.v\n+++ b/src/execute_stage/execute_stage.v\n@@ -1,3 +1,4 @@\n+`include \"../defines.vh\"\n module execute_stage(\n     input [31:0] pc,\n     input [31:0] op1,\ndiff --git a/src/riscv_soc_top.v b/src/riscv_soc_top.v\nindex d7e252a..51181c3 100644\n--- a/src/riscv_soc_top.v\n+++ b/src/riscv_soc_top.v\n@@ -1,6 +1,11 @@\n module riscv_soc_top(\n     input clk,\n     input rst,\n+`ifdef SIMULATION\n+    input [31:0] sim_instruction,\n+    output [31:0] sim_instruction_addr,\n+    output sim_instruction_req,\n+`endif\n     output [31:0] wb_result,\n     output [31:0] ex_result,\n     output pc_en,\n@@ -18,7 +23,6 @@ module riscv_soc_top(\n     wire [31:0] btb_update_target;\n \n     // Hazard Unit Signals\n-    wire pc_en;\n     wire if_id_pipeline_flush;\n     wire if_id_pipeline_en;\n     wire id_ex_pipeline_flush;\n@@ -72,7 +76,7 @@ module riscv_soc_top(\n     // EX/MEM Conncetion\n     wire [4:0]  alu_rd;\n     wire        alu_wb;\n-    wire [31:0] ex_result, mem_result;\n+    wire [31:0] mem_result;\n     wire [31:0] ex_op2_selected, mem_op2_selected;\n     wire [4:0]  mem_wb_rd;\n     wire        mem_memory_write;\n@@ -99,7 +103,6 @@ module riscv_soc_top(\n     wire [4:0]  wb_rd;\n     wire        wb_reg_file;\n     wire        wb_load;\n-    wire [31:0] wb_result;\n \n \n     // Instantiate the Fetch stage module\n@@ -113,6 +116,11 @@ module riscv_soc_top(\n         .btb_target_pc(btb_target_pc),\n         .btb_pc_valid(btb_pc_valid), // Replace this by 1'b0 to disconnect BTB\n         .btb_pc_predictTaken(btb_pc_predictTaken), // Replace this by 1'b0 to disconnect BTB\n+`ifdef SIMULATION\n+        .sim_instruction(sim_instruction),\n+        .sim_instruction_addr(sim_instruction_addr),\n+        .sim_instruction_req(sim_instruction_req),\n+`endif\n         .instruction(if_instruction),\n         .pc(if_pc)\n     );\n@@ -400,4 +408,4 @@ module riscv_soc_top(\n         .wb_result(wb_result)\n     );\n \n-endmodule\n\\ No newline at end of file\n+endmodule\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

@@ -77,9 +77,37 @@
   "elaboration": {
     "top": "RITTER_TOP"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1364-2005"
+        ]
+      }
+    }
+  },
   "notes": "4-stage rv32im core (README); top=RITTER_TOP (RTL/core/ritter_top.v -- uppercase, the auto-discovery guessed lower). RIB valid/req/gnt bus masters for inst+data; RTL/soc_top + RTL/periph (bram2rib/uart/gpio/sdram...) are the SoC and stay out -- cores, not SoCs. fpu.v/fpu_utils.v are committed but instantiated nowhere (dead), test.v excluded; exu_mdu carries M. project/al_ip/div_signed_gate.v + div_unsigned_gate.v are Gowin-IP-gate behavioral sources the repo commits OUTSIDE RTL/core (exu_mdu instantiates DIV_SIGNED/DIV_UNSIGNED) -- included so the closure is complete. defines.v/config.v `include'd via incdir AND listed (their `defines must exist before first use -- global-define-header-must-compile-first). Reviewed 2026-09-30, replacing the add-core auto-generated stub.",
   "isa": {
     "claim": "rv32im",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "4b79541d72cd40c2a57d5a941e4b1016c26bc474",
+        "source_config_sha256": "2c6b0dcac6162a4ed903f1b17e02fc49af662f77db8bc7ebe71b95727ada1e69",
+        "source_path": "overlay/_repos/ritter-soc/patches/ritter-soc.patch",
+        "diff_sha256": "9ad126ce3324d9dfdac5043d6a136cd9d33f6c0ff025cb27a1b4ab3fed190043",
+        "diff": "diff --git a/project/al_ip/gowin_cells_behav.v b/project/al_ip/gowin_cells_behav.v\nnew file mode 100644\nindex 0000000..028867a\n--- /dev/null\n+++ b/project/al_ip/gowin_cells_behav.v\n@@ -0,0 +1,67 @@\n+// Behavioral stand-ins for the Gowin cell library primitives emitted by the\n+// gate-level al_ip divider netlists (div_signed_gate.v / div_unsigned_gate.v).\n+// The netlists were exported by Gowin's IP tool and the cell library is not\n+// committed; these five cells are every primitive the netlists reference.\n+// Ports/parameters match the instances exactly: INIT is the truth table\n+// indexed by {e,d,c,b,a} (per LUT width), AL_MAP_ADDER's o is {carry,sum}.\n+\n+module AL_MAP_LUT2 #(\n+  parameter       EQN  = \"\",\n+  parameter [3:0] INIT = 4'h0\n+) (\n+  input  wire a,\n+  input  wire b,\n+  output wire o\n+);\n+  assign o = INIT[{b, a}];\n+endmodule\n+\n+module AL_MAP_LUT3 #(\n+  parameter       EQN  = \"\",\n+  parameter [7:0] INIT = 8'h00\n+) (\n+  input  wire a,\n+  input  wire b,\n+  input  wire c,\n+  output wire o\n+);\n+  assign o = INIT[{c, b, a}];\n+endmodule\n+\n+module AL_MAP_LUT4 #(\n+  parameter        EQN  = \"\",\n+  parameter [15:0] INIT = 16'h0000\n+) (\n+  input  wire a,\n+  input  wire b,\n+  input  wire c,\n+  input  wire d,\n+  output wire o\n+);\n+  assign o = INIT[{d, c, b, a}];\n+endmodule\n+\n+module AL_MAP_LUT5 #(\n+  parameter        EQN  = \"\",\n+  parameter [31:0] INIT = 32'h00000000\n+) (\n+  input  wire a,\n+  input  wire b,\n+  input  wire c,\n+  input  wire d,\n+  input  wire e,\n+  output wire o\n+);\n+  assign o = INIT[{e, d, c, b, a}];\n+endmodule\n+\n+module AL_MAP_ADDER #(\n+  parameter ALUTYPE = \"ADD\"\n+) (\n+  input  wire       a,\n+  input  wire       b,\n+  input  wire       c,\n+  output wire [1:0] o\n+);\n+  assign o = {1'b0, a} + {1'b0, b} + {1'b0, c};\n+endmodule\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

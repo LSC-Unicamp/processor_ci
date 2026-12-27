@@ -65,6 +65,37 @@
   "elaboration": {
     "top": "airi5c_core"
   },
+  "tool_options": {
+    "simulation": {
+      "defines": [
+        "ISA_EXT_F"
+      ],
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-Wno-TIMESCALEMOD",
+          "-Wno-IMPLICIT",
+          "+define+ISA_EXT_F"
+        ]
+      }
+    },
+    "asic": {
+      "defines": [
+        "ISA_EXT_F"
+      ]
+    },
+    "fpga_metrics": {
+      "defines": [
+        "ISA_EXT_F"
+      ]
+    },
+    "fpga_hardware": {
+      "defines": [
+        "ISA_EXT_F"
+      ]
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"

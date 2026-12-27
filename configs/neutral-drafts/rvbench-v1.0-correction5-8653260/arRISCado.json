@@ -35,8 +35,39 @@
   "elaboration": {
     "top": "cpu"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "+define+UART_FILE=uart.txt",
+          "--language",
+          "1364-2005"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "ae4999382f32e10ce5298437f4fd1b9c51facece",
+        "source_config_sha256": "c905294e803a374a867c2d67d67e341350afcaf030144d3fa4765703aec68d23",
+        "source_path": "overlay/_repos/arRISCado/patches/arRISCado.patch",
+        "diff_sha256": "ee7ed447a6c45efed830747157292e036d0164257f75bdef46c7f7d02259148e",
+        "diff": "diff --git a/project/cpu/memory.v b/project/cpu/memory.v\nindex 6c55b55..edc1204 100644\n--- a/project/cpu/memory.v\n+++ b/project/cpu/memory.v\n@@ -79,17 +79,7 @@ module memory (\n             out_BranchTarget <= in_BranchTarget;\n             mem_done <= 1;\n \n-            if (mem_write_enable)\n-                mem_write_enable <= 0;\n-\n-            `ifdef TESTBENCH\n-            if (MemWrite)\n-            `elsif TEST\n-            if (MemWrite)\n-            `else\n-            if (_store)\n-            `endif\n-                mem_write_enable <= 1;\n+            mem_write_enable <= MemWrite;\n         end\n     end\n \ndiff --git a/project/cpu/divider.v b/project/cpu/divider.v\nindex 7347ace..98be813 100644\n--- a/project/cpu/divider.v\n+++ b/project/cpu/divider.v\n@@ -54,7 +54,7 @@ module divider (\n             bit = bit - 1;\n           \n           if (bit <= 0) begin\n-            state <= IDLE;\n+            state = IDLE;\n           end\n         end\n       endcase\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

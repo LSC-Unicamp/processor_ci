@@ -30,8 +30,36 @@
   "elaboration": {
     "top": "RISCcpu"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "07ae6a707911800b4c8fb9b7f2960c4747b6b6a5",
+        "source_config_sha256": "7a338092f246ce9fb4dc9831b9c548a3e964e3bb521093bb00f3ad3033e6f514",
+        "source_path": "overlay/_repos/single_cycle_RISCV_CPU_Design-32bit/patches/single_cycle_RISCV_CPU_Design-32bit.patch",
+        "diff_sha256": "f6ff08d56380f16e6e8eb29881216e509fafb25f5bc4f22c50e6176551e75340",
+        "diff": "diff --git a/Verilog_Source/ID.v b/Verilog_Source/ID.v\nindex 84f95fe..d10637d 100644\n--- a/Verilog_Source/ID.v\n+++ b/Verilog_Source/ID.v\n@@ -159,6 +159,7 @@ module ID(\n                       mrs2andie_ctr  <= 2'b10;\n                       maluandmem_ctr <= 2'b000;\n                       mrs1andpc_ctr2<=0;\n+                      isWreg = 1;\n                       case(f3) \n                             3'b000: begin \n                                 exop <= 3'b000;\ndiff --git a/Verilog_Source/RISCcpu.v b/Verilog_Source/RISCcpu.v\nindex 2293c04..9fca60c 100644\n--- a/Verilog_Source/RISCcpu.v\n+++ b/Verilog_Source/RISCcpu.v\n@@ -23,7 +23,10 @@\n module RISCcpu(\n input  clk,\n input  rstn,\n-output [31:0] result\n+output [31:0] result,\n+output mem_we,\n+output [31:0] mem_addr,\n+output [31:0] mem_wdata\n );\n     wire[31:0] instruct;//指令\n \n@@ -219,4 +222,7 @@ output [31:0] result\n         \n     );\n     //***存储器**************************************************\n+    assign mem_we = isWmem;\n+    assign mem_addr = Wdata;\n+    assign mem_wdata = rs2_out;\n endmodule\ndiff --git a/Verilog_Source/dataMem.v b/Verilog_Source/dataMem.v\nindex 04a0c23..c9b80c5 100644\n--- a/Verilog_Source/dataMem.v\n+++ b/Verilog_Source/dataMem.v\n@@ -31,10 +31,10 @@ module dataMem(\n \n     reg [31:0] mem[0:255];\n     //initial $readmemh (\"C:/Users/MECHREKVO/Desktop/RISCV_CPU/data.txt\", mem);\n-    /*always @(posedge clk or negedge rstn) begin\n+    always @(posedge clk) begin\n         if(rstn&&isWmem)\n             mem[address[9:2]]<=dataW;\n-    end*/\n+    end\n     always @(*) begin\n         if(~rstn)begin\n             mem[0]<=32'd1;\n@@ -49,7 +49,7 @@ module dataMem(\n             mem[9]<=32'd10;\n             dataR<=32'b0;\n         end\n-        else \n+        else\n             dataR<=mem[address[9:2]];\n     end\n endmodule\ndiff --git a/Verilog_Source/instMem.v b/Verilog_Source/instMem.v\nindex de3cde0..da0020d 100644\n--- a/Verilog_Source/instMem.v\n+++ b/Verilog_Source/instMem.v\n@@ -27,9 +27,19 @@ module instMem(\n     output reg [31:0] instruct\n     );\n     reg [31:0] instMem_text[0:255];\n+\n+`ifdef SIMULATION\n+    initial begin\n+        string rvbench_memory_hex_file;\n+        if (!$value$plusargs(\"MEMORY_HEX=%s\", rvbench_memory_hex_file))\n+            $fatal(1, \"MEMORY_HEX plusarg is required for verification memory\");\n+        $readmemh(rvbench_memory_hex_file, instMem_text);\n+    end\n+`endif\n     \n     always @( *) begin\n         if(~clear)begin\n+`ifndef SIMULATION\n             instMem_text[0]<=32'h00000037;\n             instMem_text[1]<=32'h000000b7;\n             instMem_text[2]<=32'h02002103;\n@@ -58,6 +68,7 @@ module instMem(\n             instMem_text[25]<=32'hFD1FF46F;\n             instMem_text[26]<=32'h003004B3;\n             instMem_text[27]<=32'h02B4C4B3;\n+`endif\n         end\n     end\n     \ndiff --git a/Verilog_Source/regFile.v b/Verilog_Source/regFile.v\nindex 9aa5fa3..28df6aa 100644\n--- a/Verilog_Source/regFile.v\n+++ b/Verilog_Source/regFile.v\n@@ -44,8 +44,14 @@ module regFile(\n         //regF[5'b00001]=32'b0000_0000_0000_0000_0000_0000_0000_0010;\n     //end\n \n+    integer i;\n+\n     always @(posedge clk or negedge rstn) begin//写\n-        if(rstn&&isWreg)begin\n+        if(~rstn) begin\n+            for (i = 0; i < 32; i = i + 1) begin\n+                regF[i] <= 32'b0;\n+            end\n+        end else if(isWreg && Wadd != 5'b0)begin\n             regF[Wadd]<=Wdata;\n         end\n     end\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

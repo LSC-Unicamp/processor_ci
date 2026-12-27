@@ -262,6 +262,16 @@
   "elaboration": {
     "top": "pa_core_top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1364-2005"
+        ]
+      }
+    }
+  },
   "license": "Apache-2.0",
   "notes": "T-Head XuanTie E906, smaller/medium line released alongside C910/C906. Same recipe as openc910/OpenXuantie_C906: smart_run/logical/filelists/ip.fl -> E906_RTL_FACTORY/gen_rtl/filelists/E906_asic_rtl.fl (242 files). Naming convention here is `pa_` (not ct_/aq_); top_module=pa_core_top (gen_rtl/cpu/rtl/pa_core_top.v) -- the testbench's `CPU_TOP macro (tb.v) has dead conditional branches for x_e902/x_e906_top/x_ck803s (this repo is E906-only; those module names do not exist anywhere in this tree, apparently vestigial from a shared testbench template across the E-series/CK803S sibling repos). Five header files kept at front of `files` per the global-define-header-must-compile-first-not-just-include-dir lesson.",
   "isa": {

@@ -77,10 +77,61 @@
   "elaboration": {
     "top": "Balotelli"
   },
+  "tool_options": {
+    "simulation": {
+      "defines": [
+        "SIMULATION",
+        "PIPELINED_WISHBONE"
+      ],
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-DPIPELINED_WISHBONE"
+        ]
+      }
+    },
+    "asic": {
+      "defines": [
+        "SIMULATION",
+        "PIPELINED_WISHBONE"
+      ]
+    },
+    "fpga_metrics": {
+      "defines": [
+        "SIMULATION",
+        "PIPELINED_WISHBONE"
+      ]
+    },
+    "fpga_hardware": {
+      "defines": [
+        "SIMULATION",
+        "PIPELINED_WISHBONE"
+      ]
+    }
+  },
   "license": "MIT",
   "notes": "Balotelli CPU from Anfield, with separate instruction and data ports. The Anfield.patch disables simulator-specific DPI hooks under SIMULATION. The wrapper maps the 0x80000000 instruction reset base to the test memory and requires registered bus responses via PIPELINED_WISHBONE. Individually validated with the expected signature.",
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "81fd184e0c68f2f40647567e6f1b2a8ff2c72a7d",
+        "source_config_sha256": "cde8146452de29b9df6703963cd657021eb8c0b383f0551b8eea9635df5005d5",
+        "source_path": "overlay/_repos/Anfield/patches/Anfield.patch",
+        "diff_sha256": "02efbf87eb8213607eb80465e56e24ef64d2f5e3ce35a4b8f15fd684e13c8233",
+        "diff": "--- a/vsrc/defines.v\n+++ b/vsrc/defines.v\n@@ -44,8 +44,10 @@\n `define RegNum 32\n \n //Modechoose\n+`ifndef SIMULATION\n  `define DebugMode 1\n `define CpuTestsMode 1\n+`endif\n \n //Mul\n //First level\n@@ -75,4 +77,3 @@\n \n \n \n-\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

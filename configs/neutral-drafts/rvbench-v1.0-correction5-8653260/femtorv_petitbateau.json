@@ -17,6 +17,16 @@
   "elaboration": {
     "top": "FemtoRV32"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "license": "BSD-3-Clause",
   "notes": "Largest/top step of the graduated FemtoRV family (RV32IMFC+irq), see femtorv_quark for the shared-folder rationale. `` `include \"petitbateau.v\" `` (the softfloat FPU, not a standalone module) is resolved via include_dirs, not listed in files.",
   "isa": {

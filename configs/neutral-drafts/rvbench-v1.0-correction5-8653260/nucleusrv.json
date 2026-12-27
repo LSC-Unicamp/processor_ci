@@ -53,6 +53,16 @@
   "elaboration": {
     "top": "Core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "notes": "Chisel 3.5.5 / sbt (SFC-era -- no firtool). MERU 5-stage rv32imafdc: the FPU imports the berkeley-hardfloat SUBMODULE as a source dependency (build.sbt dependsOn(hardfloat)); the clone must keep berkeley-hardfloat checked out and the work copy carries it. config/comments/nucleusrv.patch adds CorpusCoreEmit.scala elaborating nucleusrv.components.Core under the repo-default Configs() (M/A/F/D/C/Zicsr all true, Configs.scala:3-13 -- the exact instance Top.scala:16 builds); the repo's NRVDriver emits Top = core + SRAM SoC shell -- cores, not SoCs. Single emitted Core.v (41 modules, hardfloat inlined), lint-clean. is_simulable left unset pending wrapper work. Reviewed 2026-09-30, replacing the add-core auto-generated stub.",
   "isa": {
     "claim": "rv32imafdc",
@@ -60,7 +70,28 @@
   },
   "preparation": {
     "generator": {
-      "command": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -batch \"runMain nucleusrv.components.CorpusCoreEmit --target-dir generated\""
-    }
+      "command": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -batch \"runMain nucleusrv.components.CorpusCoreEmit --target-dir generated\"",
+      "command_sha256": "b6b080eaeba00b6497d9b5059ffba52ce973d4307f75c8abe1a2d7f54fd46d14",
+      "timeout_seconds": 3600,
+      "base_revision": "ab5fa804685db76f20a565d15b6974e507060622",
+      "source_config_sha256": "ac7071d434dc47bcaaf22cbbe6903d3c490244db6329b6f2122c564915a8a96c",
+      "review_status": "source_pinned_pending_replay"
+    },
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "ab5fa804685db76f20a565d15b6974e507060622",
+        "source_config_sha256": "ac7071d434dc47bcaaf22cbbe6903d3c490244db6329b6f2122c564915a8a96c",
+        "source_path": "overlay/_repos/nucleusrv/patches/nucleusrv.patch",
+        "diff_sha256": "728995bda68a9284be3346497c123cc60b4db95124bcef98004356ef2f030784",
+        "diff": "diff --git a/src/main/scala/components/CorpusCoreEmit.scala b/src/main/scala/components/CorpusCoreEmit.scala\nnew file mode 100644\nindex 0000000..48067c9\n--- /dev/null\n+++ b/src/main/scala/components/CorpusCoreEmit.scala\n@@ -0,0 +1,14 @@\n+package nucleusrv.components\n+\n+import chisel3.stage.ChiselStage\n+\n+// RV-Bench corpus entry point: elaborate the processor proper (Core) with the\n+// repo-default Configs (rv32imafdc+zicsr, the configuration every board/Top in\n+// this repo builds). The repo's own NRVDriver emits Top, which wraps the core\n+// in SRAM/SoC glue -- cores, not SoCs.\n+object CorpusCoreEmit {\n+  def main(args: Array[String]): Unit = {\n+    implicit val cfg: Configs = Configs()\n+    (new ChiselStage).emitVerilog(new Core(), args)\n+  }\n+}\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

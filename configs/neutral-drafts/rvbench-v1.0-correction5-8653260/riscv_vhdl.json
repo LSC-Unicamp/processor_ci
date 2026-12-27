@@ -139,9 +139,29 @@
   "elaboration": {
     "top": "Processor"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-Gtracer_ena=0"
+        ]
+      }
+    }
+  },
   "notes": "Despite the name the repo is now SystemVerilog (sv/rtl; the VHDL era lives only in the project name). files = the repo's OWN ordered lists sv/prj/common/lists/{ambalib,riverlib,cdc,mem}.f with ${RTL_HOME} expanded (ambalib first: riverlib's types_river_pkg imports types_amba_pkg -- auto-discovery-wrong-top-use-repo-filelist, and cdc.f is CRLF-cleaned the same way) plus sv/prj/impl/asic_gencpu64/target_cfg_pkg.sv (the configuration package the cache pkgs import; asic_gencpu64 target, before riverlib). top=Processor (rtl/internal/riverlib/core/proc.sv:19) -- the CPU with its L1s; gencpu64_soc/asic_gencpu64_top (AXI interconnect, DDR, peripherals) stay out -- cores, not SoCs; mem.f supplies the repo's own behavioral ram_*_tech models instead of vendor macros. -Gtracer_ena=0: the instruction-tracer (proc.sv:648 generate) is a $fdisplay simulation debug path whose string `+=` idiom this box's verilator rejects as IEEE 1800-2023 'ADD is not legal on string' (verified with a 6-line repro; it is non-synthesizable anyway); tracer.sv/tracer_pkg.sv are excluded from files accordingly. march rv64imafdc: gencpu64 = XLEN64 target, river_cfg_pkg CFG_HW_FPU_ENABLE=1 with fpu_d/* and dec_rvc in the closure, AMO exceptions declared. is_simulable=false (AMBA/AXI ports). Lint: 395 upstream warnings, zero errors. Reviewed 2026-09-30, replacing the add-core auto-generated stub.",
   "isa": {
     "claim": "rv64imafdc",
     "status": "declared"
+  },
+  "preparation": {
+    "submodules": [
+      {
+        "path": "examples/gnss_fw",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      }
+    ]
   }
 }

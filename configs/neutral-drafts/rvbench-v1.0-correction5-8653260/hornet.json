@@ -28,6 +28,16 @@
   "elaboration": {
     "top": "core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1364-2005"
+        ]
+      }
+    }
+  },
   "notes": "core/core.v is the processor proper (i/d memory + irq ports); core_wb.v and peripherals are Wishbone SoC wrappers outside its closure. muldiv/ is instantiated by core.v:463. Reviewed 2026-09-30, replacing auto-generated config that omitted muldiv.",
   "isa": {
     "claim": "rv32im",

@@ -149,6 +149,26 @@
   "elaboration": {
     "top": "ibex_top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2023"
+        ]
+      }
+    },
+    "wrapper_validation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2023",
+          "-DPIPELINED_WISHBONE",
+          "-UVERILATOR"
+        ]
+      }
+    }
+  },
   "description": "Minimal ibex configuration: RV32E with only the Zca compressed base, no multiply/divide, latch-based register file, two-stage pipeline, prefetch buffer instead of an instruction cache",
   "notes": "Named v1.3 design preset. Its chosen parameters must be applied and verified by RV-Bench before this configuration is used for measurements.",
   "isa": {

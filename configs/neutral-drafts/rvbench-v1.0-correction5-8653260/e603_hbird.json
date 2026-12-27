@@ -47,8 +47,46 @@
   "elaboration": {
     "top": "e603_core_rams"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2023"
+        ]
+      }
+    },
+    "fpga_metrics": {
+      "defines": [
+        "FPGA_SOURCE"
+      ]
+    },
+    "fpga_hardware": {
+      "defines": [
+        "FPGA_SOURCE"
+      ]
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "b246aaa5343b195c0e73ab0776871a3a60b29e0d",
+        "source_config_sha256": "c9e70b6632c675b7543211b4c01cdf096f2ae030646d3d23e125c6b79192d05f",
+        "source_path": "overlay/_repos/e603_hbird/patches/e603_hbird.patch",
+        "diff_sha256": "003f1de5d239cab9a46affcb7ac8bf2d480f4e965171c55d243acba0524714e0",
+        "diff": "diff --git a/design/core/e603_core_wrapper.v b/design/core/e603_core_wrapper.v\nindex f0cd835..7828166 100644\n--- a/design/core/e603_core_wrapper.v\n+++ b/design/core/e603_core_wrapper.v\n@@ -16548,7 +16548,7 @@ c8y6ogp5rkegy8y9dxc95e8j0dye_45:\n //                     (ifu_req_valid !== 1'bx)\n                   )\n //                  )\n-  else $fatal (\"\\clboo_45 y374ov_45: bmems_45, b0j3t7lv3_45 x8_45 icczl_45 for leer5yp21x7bwgkvy_45 !!! pa32vk_45 npdh2mrt573_45 yemw6ww6_45 pe8b3agn26t_45. \\clboo_45\");\n+  else $fatal (\"clboo_45 y374ov_45: bmems_45, b0j3t7lv3_45 x8_45 icczl_45 for leer5yp21x7bwgkvy_45 !!! pa32vk_45 npdh2mrt573_45 yemw6ww6_45 pe8b3agn26t_45. clboo_45\");\n //  else $fatal (\"\\n Error: Oops, detected X value for ifu_req_valid !!! This should never happen. \\n\");\n //synopsys translate_on\n `endif\n@@ -64439,7 +64439,7 @@ k_rp1alu0xfuahtp0lz75839_942:\n //                         }))\n                   )\n //                  )\n-  else $fatal (\"\\clboo_942 y374ov_942: bmems_942, b0j3t7lv3_942 nzsz_942-onehot0 icczl_942 for hmi7a6dmjtq1_942 bp1t8t5f27s_942 rgzpp6p6_942!!! pa32vk_942 npdh2mrt573_942 yemw6ww6_942 pe8b3agn26t_942. \\clboo_942\");\n+  else $fatal (\"clboo_942 y374ov_942: bmems_942, b0j3t7lv3_942 nzsz_942-onehot0 icczl_942 for hmi7a6dmjtq1_942 bp1t8t5f27s_942 rgzpp6p6_942!!! pa32vk_942 npdh2mrt573_942 yemw6ww6_942 pe8b3agn26t_942. clboo_942\");\n //  else $fatal (\"\\n Error: Oops, detected non-onehot0 value for core_wfi control signal!!! This should never happen. \\n\");\n //synopsys translate_on\n `endif\n@@ -65781,7 +65781,7 @@ wsnd8abcdexu0v25ch2s17m1yp_938:\n //                     ($onehot0({jlmnxti_flush_req,excpirq_flush_req}))\n                   )\n //                  )\n-  else $fatal (\"\\clboo_938 y374ov_938: bmems_938, b0j3t7lv3_938 nzsz_938-onehot0 icczl_938 for t0203xbo6_938 dbb_938!!! pa32vk_938 npdh2mrt573_938 yemw6ww6_938 pe8b3agn26t_938. \\clboo_938\");\n+  else $fatal (\"clboo_938 y374ov_938: bmems_938, b0j3t7lv3_938 nzsz_938-onehot0 icczl_938 for t0203xbo6_938 dbb_938!!! pa32vk_938 npdh2mrt573_938 yemw6ww6_938 pe8b3agn26t_938. clboo_938\");\n //  else $fatal (\"\\n Error: Oops, detected non-onehot0 value for flush req!!! This should never happen. \\n\");\n //synopsys translate_on\n `endif\n@@ -118818,7 +118818,7 @@ endgenerate\n //                         (~lsmq_rsp_mismatch)\n                   )\n //                  )\n-  else $fatal (\"\\clboo_1566 y374ov_1566: bmems_1566, b0j3t7lv3_1566 kpdl1c_1566 ex1bxlos2j63uqkd8rrga_1566 !!! pa32vk_1566 npdh2mrt573_1566 yemw6ww6_1566 pe8b3agn26t_1566. \\clboo_1566\");\n+  else $fatal (\"clboo_1566 y374ov_1566: bmems_1566, b0j3t7lv3_1566 kpdl1c_1566 ex1bxlos2j63uqkd8rrga_1566 !!! pa32vk_1566 npdh2mrt573_1566 yemw6ww6_1566 pe8b3agn26t_1566. clboo_1566\");\n //  else $fatal (\"\\n Error: Oops, detected the lsmq_rsp_mismatch !!! This should never happen. \\n\");\n //synopsys translate_on\n `endif\n@@ -124299,7 +124299,7 @@ endgenerate\n //                         (~queue_push_under_full)\n                   )\n //                  )\n-  else $fatal (\"\\clboo_1332 y374ov_1332: bmems_1332, b0j3t7lv3_1332 kpdl1c_1332 kdwho14xk_1332 zz7ugptjwrl0xz_1332 cp5y3_1332 kpdl1c_1332 vrlcymrj_1332 o_psqqm_1332 c85n_1332 !!! pa32vk_1332 npdh2mrt573_1332 yemw6ww6_1332 pe8b3agn26t_1332. \\clboo_1332\");\n+  else $fatal (\"clboo_1332 y374ov_1332: bmems_1332, b0j3t7lv3_1332 kpdl1c_1332 kdwho14xk_1332 zz7ugptjwrl0xz_1332 cp5y3_1332 kpdl1c_1332 vrlcymrj_1332 o_psqqm_1332 c85n_1332 !!! pa32vk_1332 npdh2mrt573_1332 yemw6ww6_1332 pe8b3agn26t_1332. clboo_1332\");\n //  else $fatal (\"\\n Error: Oops, detected the push operation when the queue is full !!! This should never happen. \\n\");\n //synopsys translate_on\n `endif\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

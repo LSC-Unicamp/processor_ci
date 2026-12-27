@@ -60,8 +60,37 @@
   "elaboration": {
     "top": "RV32ICore"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2023",
+          "-Wno-BLKANDNBLK"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "2771588e51ab3b0617b0a31f9d01d7a192da6060",
+        "source_config_sha256": "39aef3c104c04ad3bebd3959c4da69e17cce10a55128dc6cbaaddd886cf9b150",
+        "source_path": "overlay/_repos/championnan_RISCV/patches/championnan_RISCV.patch",
+        "diff_sha256": "f933dcb71bd5bfb04884faa423d693c5cea5fdff505c443b8e768da2737c3f5f",
+        "diff": "diff --git a/Lab4/Lab4_SrcCode/lab4-2-Srccode/RV32ICore.v b/Lab4/Lab4_SrcCode/lab4-2-Srccode/RV32ICore.v\nindex 69595ce..ea51ce5 100644\n--- a/Lab4/Lab4_SrcCode/lab4-2-Srccode/RV32ICore.v\n+++ b/Lab4/Lab4_SrcCode/lab4-2-Srccode/RV32ICore.v\n@@ -562,4 +562,4 @@ module RV32ICore(\n         .PredictF(PredictF)\r\n     );\r\n     \t         \r\n-endmodule\n\\ No newline at end of file\n+endmodule\r\n\\ No newline at end of file\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

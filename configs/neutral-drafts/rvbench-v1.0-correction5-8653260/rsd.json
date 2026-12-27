@@ -177,10 +177,47 @@
   "elaboration": {
     "top": "Core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "+define+RSD_FUNCTIONAL_SIMULATION",
+          "+define+RSD_FUNCTIONAL_SIMULATION_VERILATOR",
+          "+define+RSD_MARCH_INT_ISSUE_WIDTH=2",
+          "+define+RSD_MARCH_FP_PIPE",
+          "+define+RSD_ENABLE_ZBA",
+          "+define+RSD_ENABLE_ZICOND",
+          "-Wno-WIDTH",
+          "-Wno-INITIALDLY",
+          "-Wno-UNOPTFLAT"
+        ]
+      }
+    }
+  },
   "license": "Apache-2.0",
   "notes": "Tokyo Tech Arch Lab academic OoO RV32IMAFD. Source order and Verilator defines follow the repository Makefiles. The wrapper instantiates Core, maps its 64-bit memory entries to two 32-bit harness accesses, and uses ResetController with a 512-cycle initialization interval. The corpus patch maps the low validation data range as uncached memory so the signature store reaches the external data port. The simulator prints deadlock warnings after the signature program runs past its provided instruction image.",
   "isa": {
     "claim": "rv32imafd",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "7b65f6ba0bce58d4d859082660123b7100aae975",
+        "source_config_sha256": "4dbd4d045943578c57374d10135f1fd822a25f9e1c1b0272df239802fb33b4cd",
+        "source_path": "overlay/_repos/rsd/patches/rsd.patch",
+        "diff_sha256": "1ba79075193cf725c8efec5b446a3f93f1dd34a2aa710ef9c233c11d51d49264",
+        "diff": "diff --git a/Processor/Src/Cache/ICache.sv b/Processor/Src/Cache/ICache.sv\nindex 5b07f4d..db35897 100644\n--- a/Processor/Src/Cache/ICache.sv\n+++ b/Processor/Src/Cache/ICache.sv\n@@ -515,8 +515,14 @@ module ICache(\n             regMissTag <= '0;\n             regSerial <= '0;\n         end\n-        `RSD_ASSERT_CLK(port.clk, $onehot0(we), \"Signal we is not one-hot or 0.\");\n-        `RSD_ASSERT_CLK(port.clk, $onehot0(hit), \"Signal hit is not one-hot or 0.\");\n+        // NOTE(rv-bench compatibility patch): $onehot0() on an unpacked array\n+        // (we/hit are declared `logic we[ICACHE_WAY_NUM]`) is accepted by\n+        // VCS/Questa via implicit packing but rejected by Verilator, which\n+        // requires a numeric (packed) argument. These are debug-only\n+        // assertions with no synthesizable effect, so they are disabled\n+        // for this simulator rather than reworked into a packed form.\n+        // `RSD_ASSERT_CLK(port.clk, $onehot0(we), \"Signal we is not one-hot or 0.\");\n+        // `RSD_ASSERT_CLK(port.clk, $onehot0(hit), \"Signal hit is not one-hot or 0.\");\n     `endif\n `endif\n     \ndiff --git a/Processor/Src/Memory/MemoryMapTypes.sv b/Processor/Src/Memory/MemoryMapTypes.sv\n--- a/Processor/Src/Memory/MemoryMapTypes.sv\n+++ b/Processor/Src/Memory/MemoryMapTypes.sv\n@@ -181,6 +181,9 @@\n     else if (LOG_ADDR_UNCACHABLE_BEGIN <= addr && addr < LOG_ADDR_UNCACHABLE_END) begin\n         return MMT_MEMORY;\n     end\n+    else if (addr < LOG_ADDR_SECTION_0_BEGIN) begin\n+        return MMT_MEMORY;\n+    end\n     else if (LOG_ADDR_SECTION_0_BEGIN <= addr && addr < LOG_ADDR_SECTION_0_END) begin\n         return MMT_MEMORY;\n     end\n@@ -213,6 +216,12 @@\n         phyAddr.isIO = FALSE;\n         phyAddr.addr = PHY_ADDR_UNCACHABLE_BASE + \n             logAddr[LOG_ADDR_UNCACHABLE_ADDR_BIT_WIDTH-1:0];\n+    end\n+    else if (logAddr < LOG_ADDR_SECTION_0_BEGIN) begin\n+        // The corpus' low data range is accessed without a cache writeback.\n+        phyAddr.isUncachable = TRUE;\n+        phyAddr.isIO = FALSE;\n+        phyAddr.addr = PhyRawAddrPath'(logAddr);\n     end\n     \n     else if (LOG_ADDR_SECTION_0_BEGIN <= logAddr && logAddr < LOG_ADDR_SECTION_0_END) begin\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

@@ -46,6 +46,30 @@
   "elaboration": {
     "top": "cv32e41p_core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    },
+    "fpga_metrics": {
+      "flags": {
+        "slang": [
+          "--allow-use-before-declare"
+        ]
+      }
+    },
+    "fpga_hardware": {
+      "flags": {
+        "slang": [
+          "--allow-use-before-declare"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"

@@ -44,10 +44,38 @@
   "elaboration": {
     "top": "aquila_top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1364-2005"
+        ]
+      }
+    }
+  },
   "license": "BSD-3-Clause",
   "notes": "The aquila_top CPU has separate instruction and data requests. Aquila.patch exposes them through its external memory ports only under SIMULATION, bypassing the private TCM at reset PC zero. The wrapper aligns the first live fetch with the signature test image. Individually validated with the expected signature.",
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "2e3cdbb2f2e9b794d8eebe3278250f52ecc2acb6",
+        "source_config_sha256": "5cfef5d34d1811590973eb966f33e1f5f099b7c6578d31c13fa822cc2dae959e",
+        "source_path": "overlay/_repos/Aquila/patches/Aquila.patch",
+        "diff_sha256": "d41ea7e87650f9af56ac917e0fe3956acdcda1543126b018d721cf5c57063af9",
+        "diff": "--- a/hw/ip_repo/aquila/hdl/core_rtl/aquila_top.v\n+++ b/hw/ip_repo/aquila/hdl/core_rtl/aquila_top.v\n@@ -98,6 +98,9 @@\n     output [XLEN-1 : 0]   M_DEVICE_data_o,\n     input                 M_DEVICE_data_ready_i,\n     input  [XLEN-1 : 0]   M_DEVICE_data_i\n+`ifdef SIMULATION\n+    , output [XLEN/8-1 : 0] sim_data_sel_o\n+`endif\n );\n \n // ------------- Signals for cpu, cache and master ip -------------------------\n@@ -180,8 +183,13 @@\n                   (data_segment == 4'hC)? 2 :\n                   (data_segment == 4'hF)? 3 : 1;\n \n+`ifdef SIMULATION\n+assign p_i_code = M_IMEM_data_i[XLEN-1:0];\n+assign p_i_ready = M_IMEM_done_i;\n+`else\n assign p_i_code = (code_sel == 0)? code_from_tcm : code_from_cache;\n assign p_i_ready = (code_sel == 0)? tcm_i_ready : cache_i_ready;\n+`endif\n \n reg  [1:0] data_sel_r;\n always @(posedge clk_i) begin\n@@ -190,20 +198,36 @@\n \n // Delay the memory response by one clock cycle so that\n //   the processor core will not miss the ready strobe.\n+`ifdef SIMULATION\n+assign p_d_mem2core = M_DMEM_data_i[XLEN-1:0];\n+assign p_d_ready = M_DMEM_done_i;\n+`else\n assign p_d_mem2core = (data_sel_r == 0)? data_from_tcm :\n                       (data_sel_r == 1)? data_from_cache :\n                       (data_sel_r == 2)? M_DEVICE_data_i : data_from_sysdev;\n assign p_d_ready = (data_sel_r == 0)? tcm_d_ready :\n                    (data_sel_r == 1)? cache_d_ready :\n                    (data_sel_r == 2)? M_DEVICE_data_ready_i : sysdev_d_ready;\n+`endif\n \n // --- Master IP interface driving signals for I/D caches and I/O devices ---\n+`ifdef SIMULATION\n+assign M_IMEM_strobe_o = p_i_strobe;\n+assign M_IMEM_addr_o   = p_i_addr;\n+assign M_DMEM_strobe_o = p_d_strobe;\n+assign M_DMEM_addr_o   = p_d_addr;\n+assign M_DMEM_rw_o     = p_d_rw;\n+assign M_DMEM_data_o   = {{(CLSIZE-XLEN){1'b0}}, p_d_core2mem};\n+assign sim_data_sel_o  = p_d_byte_enable;\n+`else\n assign M_IMEM_strobe_o = m_i_strobe;\n assign M_IMEM_addr_o   = m_i_addr;\n+`endif\n assign m_i_ready       = M_IMEM_done_i;\n assign m_i_dram        = M_IMEM_data_i;\n \n // From the Atomic Unit to the external memory controller\n+`ifndef SIMULATION\n `ifdef ENABLE_ATOMIC_UNIT\n assign M_DMEM_strobe_o = atomic_unit_strobe;\n assign M_DMEM_addr_o   = atomic_unit_addr;\n@@ -224,6 +248,7 @@\n // From the external memory controller to the atomic unit\n assign m_d_ready       = M_DMEM_done_i;\n assign m_d_dram2cache  = M_DMEM_data_i;\n+`endif\n `endif\n \n assign M_DEVICE_strobe_o      = p_d_strobe && (data_sel == 2);\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

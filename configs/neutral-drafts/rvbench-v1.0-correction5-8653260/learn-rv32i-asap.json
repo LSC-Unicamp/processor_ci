@@ -28,6 +28,16 @@
   "elaboration": {
     "top": "rvcore"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "notes": "Chisel 3.0.+ / iotesters 1.1.+ / Scala 2.11.11. config/comments/learn-rv32i-asap.patch fixes build.sbt's scalaMajor type and pins sbt 1.9.6. The rvtop.elaborate generator emits rvcore inside generated/rvtop.v. The selected rvcore top exposes instruction and data memory ports and avoids rvtop's simulation DTM blackbox. The wrapper selects reset PC zero through io_dbg_sel_unit. SFC-era emit needs no firtool. march rv32i.",
   "isa": {
     "claim": "rv32i",
@@ -35,7 +45,28 @@
   },
   "preparation": {
     "generator": {
-      "command": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -Dchisel3Version=3.0.2 -Dchisel-iotestersVersion=1.1.2 -J-Xmx2G -J-XX:ActiveProcessorCount=4 -batch \"runMain rvtop.elaborate --target-dir generated\""
-    }
+      "command": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -Dchisel3Version=3.0.2 -Dchisel-iotestersVersion=1.1.2 -J-Xmx2G -J-XX:ActiveProcessorCount=4 -batch \"runMain rvtop.elaborate --target-dir generated\"",
+      "command_sha256": "d43434ce30569f5c5d96a4579bc1c513b387eca137fd7ac4434d10e93fc8128a",
+      "timeout_seconds": 3600,
+      "base_revision": "ec87c092f65d20b3fb935efa83dbb8b6191e4332",
+      "source_config_sha256": "3f6a38e15447cbe7bbf351d15c8ebb76d0e208f67eddf5ddcab0e68d4013414d",
+      "review_status": "source_pinned_pending_replay"
+    },
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "ec87c092f65d20b3fb935efa83dbb8b6191e4332",
+        "source_config_sha256": "3f6a38e15447cbe7bbf351d15c8ebb76d0e208f67eddf5ddcab0e68d4013414d",
+        "source_path": "overlay/_repos/learn-rv32i-asap/patches/learn-rv32i-asap.patch",
+        "diff_sha256": "2e13f94bb3213b09bd048be45e1bad478bbf86499e49a8f4abedc0f6084fd7df",
+        "diff": "diff --git a/build.sbt b/build.sbt\nindex b8b6811..2bb3cab 100755\n--- a/build.sbt\n+++ b/build.sbt\n@@ -4,7 +4,7 @@ def scalacOptionsVersion(scalaVersion: String): Seq[String] = {\n     //  switch to support our anonymous Bundle definitions:\n     //  https://github.com/scala/bug/issues/10047\n     CrossVersion.partialVersion(scalaVersion) match {\n-      case Some((2, scalaMajor: Int)) if scalaMajor < 12 => Seq()\n+      case Some((2, scalaMajor: Long)) if scalaMajor < 12 => Seq()\n       case _ => Seq(\"-Xsource:2.11\")\n     }\n   }\n@@ -16,7 +16,7 @@ def javacOptionsVersion(scalaVersion: String): Seq[String] = {\n     //  Java 7 compatible code for Scala 2.11\n     //  for compatibility with old clients.\n     CrossVersion.partialVersion(scalaVersion) match {\n-      case Some((2, scalaMajor: Int)) if scalaMajor < 12 =>\n+      case Some((2, scalaMajor: Long)) if scalaMajor < 12 =>\n         Seq(\"-source\", \"1.7\", \"-target\", \"1.7\")\n       case _ =>\n         Seq(\"-source\", \"1.8\", \"-target\", \"1.8\")\ndiff --git a/project/build.properties b/project/build.properties\nnew file mode 100644\n--- /dev/null\n+++ b/project/build.properties\n@@ -0,0 +1 @@\n+sbt.version=1.9.6\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

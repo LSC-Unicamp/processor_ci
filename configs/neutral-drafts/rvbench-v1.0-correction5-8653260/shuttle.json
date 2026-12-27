@@ -350,6 +350,26 @@
   "elaboration": {
     "top": "ShuttleTile"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    },
+    "wrapper_validation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-j",
+          "4"
+        ]
+      }
+    }
+  },
   "notes": "VALIDATED 2026-09-29 -- same route that unblocked riscv-boom, and it transferred with no new machinery. The survey had Shuttle parked as 'pure Scala source with NO build file at all -- nothing for the approved sbt to drive; a library consumed by an external wrapper project (ucb-bar/chipyard)', which is literally true: the tree is README + src/, no build.sbt, no build.sc, no Makefile. But that only rules out the repo's OWN build, not generation: Shuttle needs the same two things BOOM needed, (1) its sources compiled against the rocket-chip stack and (2) a complete no-argument Config. Neither is work of any size once riscv-boom existed. COMPILES CLEAN against rocket-chip HEAD -- all 26 .scala, zero errors, no source patch. Like BOOM it uses org.chipsalliance.cde.config everywhere (26/26 files, zero freechips.rocketchip.config), i.e. the same modern stack, which is why the ece7b9ad pin from the BOOM work applies unchanged. The one required scalacOption is -Ymacro-annotations; -Xcheckinit is deliberately NOT passed (see strategy xcheckinit-breaks-the-chisel-template-method-idiom). GLUE: config/comments/shuttle.patch adds src/main/scala/common/ShuttleCorpusConfig.scala (20 lines) -- `class SmallShuttleConfig extends Config(new WithNShuttleCores() ++ new WithCoherentBusTopology ++ new BaseConfig)`. The wrapper is needed for a specific reason: WithNShuttleCores (common/Configs.scala:14) declares a secondary `def this(n = 1, retireWidth = 2, location = InSubsystem)`, and Scala only synthesises a no-arg constructor for case classes, while freechips.rocketchip.diplomacy.Main instantiates configs by getDeclaredConstructor() -- verified on BOOM as NoSuchMethodException. Upstream-PR material: it is Chipyard's config chain expressed with rocket-chip's own BaseConfig. ELABORATION: Main --top freechips.rocketchip.system.ExampleRocketSystem --config shuttle.common.SmallShuttleConfig -> 36MB .fir, then firtool --split-verilog into generated/ (309 files, from firtool's own filelist.f, ./ stripped). Note this config declares its own gen dir ($RC/gen-shuttle) rather than sharing the BOOM one, so the two cores cannot read each other's stale .fir. top_module=ShuttleTile, not the emitted ExampleRocketSystem root -- docs/contributing-cores.md's cores-not-SoCs, the identical call made for rocket-chip (RocketTile) and riscv-boom (BoomTile). Verified self-contained: 309 files, 308 modules, ZERO duplicate module definitions, lint clean from ShuttleTile. march rv64imafdc from the emitted RTL, not the README: README.md:4 claims 'RV64IMAFDCB' but B needs a WithB fragment that this chain does not include (no bitmanip module appears in the output). Evidence for what IS there: RVCExpander.sv instantiated by ShuttleFrontend.sv (C), TLAtomicAutomata_cbus plus amo datapath in ShuttleCore.sv (A), and FPU + DivSqrtRecFN_small + MulDiv in ShuttleCore.sv (M, F, D -- with f16/f32/f64 FMA pipes). is_simulable=true: overlay/shuttle/wrappers/shuttle.sv bridges the tile's 64-bit TileLink port to validation memory and passes the signature. Its four-bit source IDs must be preserved; the config maps low 4 KiB as MMIO and moves debug to 0x1000. Shuttle uses the same pinned Rocket Chip source and Mill artifact closure as BOOM, copied into its own private materialized tree. Each generator has an independent build directory. RE-RUN SAFETY: freechips.rocketchip.diplomacy.Main writes the .fir with os.write, NOT os.write.over (Main.scala:44), so a second run over a cache directory holding a previous .fir dies with FileAlreadyExistsException -- the pre_script therefore rm -rf's its own gen dir before mkdir. This bit saturn first (the spike had left a .fir behind) and the same latent failure was fixed here for boom and shuttle; it only stays hidden while materialise reuses a stamped tree.",
   "isa": {
     "claim": "rv64imafdc",
@@ -357,7 +377,28 @@
   },
   "preparation": {
     "generator": {
-      "command": "set -e; OUT=\"$PWD/generated\"; RC=\"$(PYTHONPATH=\"$RVBENCH_ROOT/src\" python3 -m rv_bench.generators.generator_sources rocket-chip \"$PWD\")\";  rm -rf \"$RC/shuttle\" \"$OUT\"; mkdir -p \"$RC/shuttle\" \"$OUT\"; cp -a \"$PWD/src\" \"$RC/shuttle/src\"; printf '%s\\n' 'object shuttle extends ScalaModule {' '  override def millSourcePath = os.pwd / \"shuttle\"' '  def scalaVersion: T[String] = T(v.scala)' '  def moduleDeps = Seq(rocketchip(\"6.7.0\"))' '  override def scalacPluginIvyDeps = Agg(ivy\"org.chipsalliance:::chisel-plugin:6.7.0\")' '  override def scalacOptions = Seq(\"-language:reflectiveCalls\", \"-deprecation\", \"-feature\", \"-Ymacro-annotations\")' '}' >> \"$RC/build.sc\"; echo 0.11.12 > \"$RC/.mill-version\"; FIRTOOL=\"${RVB_FIRTOOL:-$RVBENCH_ROOT/toolchain/firtool-1.62.0/bin/firtool}\"; test -x \"$FIRTOOL\" || { echo \"firtool 1.62.0 is required for this generated file list\" >&2; exit 1; }; export PATH=\"$(dirname \"$FIRTOOL\"):$PATH\"; rm -rf \"$RC/gen-shuttle\"; mkdir -p \"$RC/gen-shuttle\"; (cd \"$RC\" && mill -i shuttle.runMain freechips.rocketchip.diplomacy.Main --dir \"$RC/gen-shuttle\" --top freechips.rocketchip.system.ExampleRocketSystem --config shuttle.common.SmallShuttleConfig); firtool \"$RC/gen-shuttle/ExampleRocketSystem.fir\" --annotation-file=\"$RC/gen-shuttle/ExampleRocketSystem.anno.json\" --disable-annotation-unknown -O=debug --split-verilog --preserve-values=named --output-annotation-file=mfc.anno.json -o \"$OUT\""
-    }
+      "command": "set -e; OUT=\"$PWD/generated\"; RC=\"$(PYTHONPATH=\"$RVBENCH_ROOT/src\" python3 -m rv_bench.generators.generator_sources rocket-chip \"$PWD\")\";  rm -rf \"$RC/shuttle\" \"$OUT\"; mkdir -p \"$RC/shuttle\" \"$OUT\"; cp -a \"$PWD/src\" \"$RC/shuttle/src\"; printf '%s\\n' 'object shuttle extends ScalaModule {' '  override def millSourcePath = os.pwd / \"shuttle\"' '  def scalaVersion: T[String] = T(v.scala)' '  def moduleDeps = Seq(rocketchip(\"6.7.0\"))' '  override def scalacPluginIvyDeps = Agg(ivy\"org.chipsalliance:::chisel-plugin:6.7.0\")' '  override def scalacOptions = Seq(\"-language:reflectiveCalls\", \"-deprecation\", \"-feature\", \"-Ymacro-annotations\")' '}' >> \"$RC/build.sc\"; echo 0.11.12 > \"$RC/.mill-version\"; FIRTOOL=\"${RVB_FIRTOOL:-$RVBENCH_ROOT/toolchain/firtool-1.62.0/bin/firtool}\"; test -x \"$FIRTOOL\" || { echo \"firtool 1.62.0 is required for this generated file list\" >&2; exit 1; }; export PATH=\"$(dirname \"$FIRTOOL\"):$PATH\"; rm -rf \"$RC/gen-shuttle\"; mkdir -p \"$RC/gen-shuttle\"; (cd \"$RC\" && mill -i shuttle.runMain freechips.rocketchip.diplomacy.Main --dir \"$RC/gen-shuttle\" --top freechips.rocketchip.system.ExampleRocketSystem --config shuttle.common.SmallShuttleConfig); firtool \"$RC/gen-shuttle/ExampleRocketSystem.fir\" --annotation-file=\"$RC/gen-shuttle/ExampleRocketSystem.anno.json\" --disable-annotation-unknown -O=debug --split-verilog --preserve-values=named --output-annotation-file=mfc.anno.json -o \"$OUT\"",
+      "command_sha256": "0d32368a856cd4e824b8f2aba8385e9330636008e860a103ca79b6b019d32994",
+      "timeout_seconds": 3600,
+      "base_revision": "622f08b9fd3697e3fd75e7799885ecdf9e2f13f2",
+      "source_config_sha256": "1ba200e5cb8c819543a811553588e931254b520b28f5d5e18364432f43ac7816",
+      "review_status": "source_pinned_pending_replay"
+    },
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "622f08b9fd3697e3fd75e7799885ecdf9e2f13f2",
+        "source_config_sha256": "1ba200e5cb8c819543a811553588e931254b520b28f5d5e18364432f43ac7816",
+        "source_path": "overlay/_repos/Shuttle/patches/shuttle.patch",
+        "diff_sha256": "7333074578ea1b3fae6a23f7417143af886ed7d86958a4797355c4851f3723a2",
+        "diff": "diff --git a/src/main/scala/common/ShuttleCorpusConfig.scala b/src/main/scala/common/ShuttleCorpusConfig.scala\nnew file mode 100644\n--- /dev/null\n+++ b/src/main/scala/common/ShuttleCorpusConfig.scala\n@@ -0,0 +1,25 @@\n+package shuttle.common\n+\n+import org.chipsalliance.cde.config.Config\n+\n+/**\n+  * A complete Config for standalone generation.\n+  *\n+  * Shuttle ships only Config fragments -- WithNShuttleCores takes (n,\n+  * retireWidth, location, crossing) and Scala emits no no-argument\n+  * constructor for the defaulted secondary one, which is what\n+  * freechips.rocketchip.diplomacy.Main needs (it instantiates configs by\n+  * getDeclaredConstructor()). Upstream builds Shuttle only inside Chipyard,\n+  * which supplies the rest of the chain; this pins it against rocket-chip's\n+  * own BaseConfig instead, exactly as DefaultConfig does for Rocket tiles.\n+  */\n+class SmallShuttleConfig extends Config(\n+  new WithNShuttleCores() ++\n+  new freechips.rocketchip.subsystem.WithCoherentBusTopology ++\n+  new freechips.rocketchip.subsystem.WithCustomMMIOPort(BigInt(0), BigInt(0x1000), 64, 4, 64) ++\n+  new Config((site, here, up) => {\n+    case freechips.rocketchip.devices.debug.DebugModuleKey =>\n+      up(freechips.rocketchip.devices.debug.DebugModuleKey).map(_.copy(baseAddress = BigInt(0x1000)))\n+  }) ++\n+  new freechips.rocketchip.system.BaseConfig\n+)\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

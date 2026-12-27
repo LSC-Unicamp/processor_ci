@@ -108,6 +108,23 @@
   "elaboration": {
     "top": "veer_wrapper"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    },
+    "asic": {
+      "flags": {
+        "slang": [
+          "--single-unit"
+        ]
+      }
+    }
+  },
   "license": "Apache-2.0",
   "notes": "File list taken verbatim from veer.core's 'rtl' fileset (FuseSoC manifest), in order, with config/common_defines.vh prepended (the RV_* macros it defines are used globally). pre_script runs the repo's own configs/veer.config perl generator (matches veer.core's generate: veer_ahb_config, position: first) to produce config/common_defines.vh + config/pic_map_auto.h + config/pic_ctrl_verilator_unroll.sv -- the last two are `include`d, not compiled directly, hence only in include_dirs.",
   "isa": {
@@ -116,7 +133,12 @@
   },
   "preparation": {
     "generator": {
-      "command": "RV_ROOT=$(pwd) BUILD_PATH=config perl configs/veer.config -ahb_lite -unset=assert_on"
+      "command": "RV_ROOT=$(pwd) BUILD_PATH=config perl configs/veer.config -ahb_lite -unset=assert_on",
+      "command_sha256": "00c39288e74633393327dfec57488da4fed16ff126cd6cd11a28f50d4adf68f1",
+      "timeout_seconds": 900,
+      "base_revision": "d04b1c7ae675a63dc4307cacfd10547ec937b928",
+      "source_config_sha256": "4f5d2e987ed75e785e81e7e27209ef0936746db811b10e77ba8299ce740254b3",
+      "review_status": "source_pinned_pending_replay"
     }
   }
 }

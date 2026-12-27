@@ -20,8 +20,38 @@
   "elaboration": {
     "top": "RISCV"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "--language",
+          "1364-2005"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "f107af716a4e3f49b640a63fb56195dce562a9e8",
+        "source_config_sha256": "cee0412ffb994af780487c8a44fa8c29c13e0a01fce1a6f2f89564b9b25d6d77",
+        "source_path": "overlay/_repos/riscado-v/patches/riscado-v.patch",
+        "diff_sha256": "27275c4a48d9bda1893c0d03fd1618fa172c6ed59c4d7c82696a1e4ed3ee9f3b",
+        "diff": "diff --git a/load_store.v b/load_store.v\nindex 161c0e2..e858dcc 100644\n--- a/load_store.v\n+++ b/load_store.v\n@@ -11,11 +11,11 @@ module ByteReader(\n   input  [31:0] dataIn,\n   output [31:0] dataOut\n );\n-  wire [7:0] byte = (offset == 0) ? dataIn[ 7: 0] :\n+  wire [7:0] byte_val = (offset == 0) ? dataIn[ 7: 0] :\n                     (offset == 1) ? dataIn[15: 8] :\n                     (offset == 2) ? dataIn[23:16] :\n                     dataIn[31:24];\n-  assign dataOut = signExtend ? { { 24{byte[7]} }, byte } : { 24'b0, byte };\n+  assign dataOut = signExtend ? { { 24{byte_val[7]} }, byte_val } : { 24'b0, byte_val };\n endmodule\n \n \n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

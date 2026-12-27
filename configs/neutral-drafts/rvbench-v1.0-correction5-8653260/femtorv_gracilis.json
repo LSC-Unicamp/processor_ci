@@ -17,6 +17,16 @@
   "elaboration": {
     "top": "FemtoRV32"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "license": "BSD-3-Clause",
   "notes": "RV32IMC(+irq) step of the graduated FemtoRV family, see femtorv_quark for the shared-folder rationale. Single self-contained file (includes its own `decompressor` submodule), module FemtoRV32.",
   "isa": {

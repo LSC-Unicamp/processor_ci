@@ -37,6 +37,16 @@
   "elaboration": {
     "top": "Grande_Risco5"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2012"
+        ]
+      }
+    }
+  },
   "description": "Maximal Grande-Risco-5 configuration: the complete core (Grande_Risco5) with 2 KiB instruction and data caches, a 1024-entry branch predictor and the multiply/divide unit",
   "notes": "Named v1.3 design preset. Its chosen parameters must be applied and verified by RV-Bench before this configuration is used for measurements.",
   "isa": {

@@ -19,6 +19,23 @@
   "elaboration": {
     "top": "RISCV_TOP"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    },
+    "asic": {
+      "flags": {
+        "slang": [
+          "--ignore-initial"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"

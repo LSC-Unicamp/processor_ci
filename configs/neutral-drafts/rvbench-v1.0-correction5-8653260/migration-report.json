@@ -20,9 +20,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -39,9 +37,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -58,11 +54,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "defines",
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -79,10 +71,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "synth_memory_images",
         "two_memory"
       ],
@@ -100,9 +89,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -119,10 +106,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "synth_slang_args",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -139,9 +123,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -158,9 +140,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -177,10 +157,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "defines",
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -197,10 +174,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "simulation_extra_flags",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -217,13 +191,9 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "inspector_simulator",
         "interface",
         "is_simulable",
-        "language_version",
-        "patch",
-        "simulation_extra_flags",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -240,12 +210,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "defines",
-        "extra_flags",
         "interface",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -262,10 +228,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "synth_fpga_slang_args",
         "two_memory",
         "wrapper_validation_memory_file"
       ],
@@ -283,10 +246,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "pre_script_timeout",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -303,9 +263,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
         "two_memory"
@@ -324,9 +282,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
         "two_memory"
@@ -345,9 +301,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
         "two_memory"
@@ -366,9 +320,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
         "two_memory"
@@ -387,10 +339,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "submodule_excludes",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -407,9 +356,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "source_top_module"
       ],
       "patch_review_required": false,
@@ -426,11 +373,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "defines",
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "submodule_excludes",
         "two_memory",
         "validate_timeout"
       ],
@@ -448,11 +391,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "pre_script_timeout",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -470,7 +409,6 @@
       "simulation_stage_projected": false,
       "unmapped_fields": [
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -487,10 +425,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -507,12 +442,9 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "inspector_simulator",
         "inspector_vhdl_lib_order",
         "is_simulable",
-        "language_version",
-        "patch",
         "wrapper_validation_ghdl"
       ],
       "patch_review_required": true,
@@ -529,10 +461,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "prefer_sim_files",
         "two_memory"
       ],
@@ -550,10 +479,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -570,10 +496,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "inspector_simulator",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -590,10 +514,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
-        "is_simulable",
-        "language_version",
-        "submodule_excludes"
+        "is_simulable"
       ],
       "patch_review_required": false,
       "qualification": "not_run",
@@ -609,10 +530,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "synth_slang_args",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -629,9 +547,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -648,10 +564,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
-        "is_simulable",
-        "language_version",
-        "patch"
+        "is_simulable"
       ],
       "patch_review_required": true,
       "qualification": "not_run",
@@ -667,10 +580,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "patch_subdir",
         "two_memory"
       ],
@@ -688,11 +598,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "interface",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -709,9 +616,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -728,9 +633,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -747,11 +650,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "interface",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -768,9 +668,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -787,9 +685,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -806,10 +702,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -826,10 +719,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -846,10 +736,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -866,10 +753,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -886,11 +770,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "synth_fpga_metrics_defines",
         "synth_fpga_metrics_exclude_files",
         "two_memory"
       ],
@@ -908,10 +788,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "inspector_simulator",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -928,12 +806,9 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
-        "synth_slang_args",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -950,12 +825,9 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
-        "synth_slang_args",
         "two_memory",
         "wrapper_validation_data_width",
         "wrapper_validation_memory_file"
@@ -974,12 +846,9 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
-        "synth_slang_args",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -996,9 +865,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -1015,10 +882,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -1035,9 +899,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -1054,9 +916,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -1073,13 +933,10 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "inspector_simulator",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
-        "patch",
         "wrapper_validation_ghdl"
       ],
       "patch_review_required": true,
@@ -1096,9 +953,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -1115,10 +970,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "pre_script_timeout",
         "two_memory",
         "validate_timeout"
       ],
@@ -1136,10 +988,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -1156,9 +1005,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -1177,14 +1024,10 @@
       "unmapped_fields": [
         "connections",
         "connections_sv",
-        "extra_flags",
         "inspector_simulator",
         "interface",
         "interface_sv",
         "is_simulable",
-        "language_version",
-        "patch",
-        "simulation_extra_flags",
         "two_memory",
         "vhdl_simulation_generics"
       ],
@@ -1202,9 +1045,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -1228,9 +1069,7 @@
       ],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -1247,13 +1086,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
         "java_version",
-        "language_version",
-        "patch",
-        "pre_script_timeout",
-        "submodule_excludes",
         "validate_timeout"
       ],
       "patch_review_required": true,
@@ -1270,10 +1104,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -1290,10 +1121,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -1310,10 +1138,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -1330,9 +1155,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -1349,9 +1172,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
-        "is_simulable",
-        "language_version"
+        "is_simulable"
       ],
       "patch_review_required": false,
       "qualification": "not_run",
@@ -1367,9 +1188,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
-        "is_simulable",
-        "language_version"
+        "is_simulable"
       ],
       "patch_review_required": false,
       "qualification": "not_run",
@@ -1386,13 +1205,9 @@
       "simulation_stage_projected": false,
       "unmapped_fields": [
         "connections",
-        "extra_flags",
         "inspector_simulator",
         "interface",
         "is_simulable",
-        "language_version",
-        "patch",
-        "simulation_extra_flags",
         "two_memory",
         "wrapper_validation_ghdl"
       ],
@@ -1411,13 +1226,9 @@
       "simulation_stage_projected": false,
       "unmapped_fields": [
         "connections",
-        "extra_flags",
         "inspector_simulator",
         "interface",
         "is_simulable",
-        "language_version",
-        "patch",
-        "simulation_extra_flags",
         "two_memory",
         "wrapper_validation_ghdl"
       ],
@@ -1436,13 +1247,9 @@
       "simulation_stage_projected": false,
       "unmapped_fields": [
         "connections",
-        "extra_flags",
         "inspector_simulator",
         "interface",
         "is_simulable",
-        "language_version",
-        "patch",
-        "simulation_extra_flags",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -1459,11 +1266,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "simulation_extra_flags",
         "two_memory",
         "verilator_public_depth"
       ],
@@ -1481,10 +1284,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "synth_slang_args",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -1521,9 +1321,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -1540,9 +1338,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
-        "is_simulable",
-        "language_version"
+        "is_simulable"
       ],
       "patch_review_required": false,
       "qualification": "not_run",
@@ -1558,10 +1354,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -1578,10 +1371,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -1598,12 +1388,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "interface",
         "is_simulable",
-        "language_version",
-        "patch",
-        "simulation_extra_flags",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -1620,10 +1406,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "defines",
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -1640,10 +1423,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -1660,9 +1440,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -1679,10 +1457,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -1699,10 +1474,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "interface",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
         "two_memory"
@@ -1721,10 +1494,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "interface",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
         "two_memory"
@@ -1743,10 +1514,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "interface",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
         "two_memory"
@@ -1765,12 +1534,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "defines",
-        "extra_flags",
         "interface",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory",
         "verilator_public_depth"
       ],
@@ -1788,11 +1553,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "interface",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -1809,11 +1571,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "interface",
         "is_simulable",
-        "language_version",
-        "patch",
         "prefer_sim_files",
         "two_memory",
         "wrapper_exclude_files"
@@ -1832,10 +1591,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory",
         "validate_timeout"
       ],
@@ -1853,11 +1609,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "pre_script_timeout",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -1874,10 +1626,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "synth_fpga_slang_args",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -1894,9 +1643,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -1913,9 +1660,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "synth_fpga_latches",
         "two_memory"
       ],
@@ -1933,9 +1678,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "synth_fpga_latches",
         "two_memory"
       ],
@@ -1953,9 +1696,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "synth_fpga_latches",
         "synth_fpga_slang_top_interface_ports",
         "two_memory"
@@ -1974,11 +1715,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "synth_fpga_latches",
-        "synth_fpga_slang_args",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -1995,11 +1733,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "simulation_extra_flags",
         "two_memory",
         "verilator_public_depth"
       ],
@@ -2018,12 +1752,8 @@
       "simulation_stage_projected": true,
       "unmapped_fields": [
         "connections",
-        "defines",
-        "extra_flags",
         "interface",
         "is_simulable",
-        "language_version",
-        "patch",
         "simulation_use_preprocessed",
         "source_top_module",
         "two_memory",
@@ -2044,9 +1774,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2064,9 +1792,7 @@
       "simulation_stage_projected": false,
       "unmapped_fields": [
         "clock_port",
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
         "two_memory",
@@ -2087,9 +1813,7 @@
       "simulation_stage_projected": false,
       "unmapped_fields": [
         "clock_port",
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
         "two_memory",
@@ -2110,9 +1834,7 @@
       "simulation_stage_projected": false,
       "unmapped_fields": [
         "clock_port",
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
         "two_memory",
@@ -2132,9 +1854,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2151,9 +1871,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2170,11 +1888,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "synth_slang_args",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -2191,11 +1905,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "synth_fpga_metrics_defines",
         "synth_fpga_metrics_exclude_files",
         "two_memory",
         "verilator_public_depth"
@@ -2214,13 +1924,10 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "generic_map",
         "inspector_simulator",
         "interface",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -2237,10 +1944,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "submodule_excludes",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2257,10 +1961,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "synth_slang_args",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2277,10 +1978,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -2297,9 +1995,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
-        "is_simulable",
-        "language_version"
+        "is_simulable"
       ],
       "patch_review_required": false,
       "qualification": "not_run",
@@ -2315,9 +2011,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
-        "is_simulable",
-        "language_version"
+        "is_simulable"
       ],
       "patch_review_required": false,
       "qualification": "not_run",
@@ -2333,9 +2027,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
-        "is_simulable",
-        "language_version"
+        "is_simulable"
       ],
       "patch_review_required": false,
       "qualification": "not_run",
@@ -2351,9 +2043,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
-        "is_simulable",
-        "language_version"
+        "is_simulable"
       ],
       "patch_review_required": false,
       "qualification": "not_run",
@@ -2369,8 +2059,6 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "defines",
-        "extra_flags",
         "is_simulable",
         "param_family",
         "parameters",
@@ -2391,8 +2079,6 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "defines",
-        "extra_flags",
         "is_simulable",
         "param_family",
         "parameters",
@@ -2413,8 +2099,6 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "defines",
-        "extra_flags",
         "is_simulable",
         "param_family",
         "parameters",
@@ -2435,9 +2119,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2454,9 +2136,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2473,10 +2153,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -2493,11 +2170,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "pre_script_timeout",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -2514,9 +2187,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2533,12 +2204,9 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
-        "simulation_extra_flags",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2555,12 +2223,9 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
-        "simulation_extra_flags",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2577,12 +2242,9 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
-        "simulation_extra_flags",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2599,12 +2261,9 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
-        "simulation_extra_flags",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2621,9 +2280,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2640,10 +2297,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -2660,11 +2314,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "inspector_simulator",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -2681,11 +2332,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "pre_script_timeout",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -2718,11 +2365,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "pre_script_timeout",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -2739,10 +2382,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -2778,9 +2418,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2797,10 +2435,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory",
         "validate_timeout"
       ],
@@ -2818,9 +2453,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2837,11 +2470,9 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "inspector_simulator",
         "interface",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
         "two_memory"
@@ -2860,11 +2491,9 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "inspector_simulator",
         "interface",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
         "two_memory"
@@ -2883,11 +2512,9 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "inspector_simulator",
         "interface",
         "is_simulable",
-        "language_version",
         "param_family",
         "parameters",
         "two_memory"
@@ -2906,9 +2533,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2925,11 +2550,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "synth_fpga_latches",
-        "synth_fpga_slang_args",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -2946,11 +2568,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "pre_script_timeout",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -2967,10 +2585,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "synth_slang_args",
         "two_memory",
         "wrapper_validation_min_cycles"
       ],
@@ -2988,10 +2603,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -3008,8 +2620,6 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "defines",
-        "extra_flags",
         "is_simulable",
         "search_paths",
         "two_memory"
@@ -3028,8 +2638,6 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "defines",
-        "extra_flags",
         "is_simulable",
         "search_paths",
         "two_memory"
@@ -3049,9 +2657,7 @@
       "simulation_stage_projected": false,
       "unmapped_fields": [
         "clock_port",
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "synth_hardware_frontend",
         "two_memory"
       ],
@@ -3069,10 +2675,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "inspector_simulator",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3089,10 +2693,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "pre_script_timeout",
         "two_memory",
         "validate_timeout"
       ],
@@ -3110,10 +2711,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -3130,9 +2728,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3149,10 +2745,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -3169,12 +2762,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "pre_script_timeout",
-        "simulation_extra_flags",
         "validate_timeout"
       ],
       "patch_review_required": true,
@@ -3191,11 +2779,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "synth_slang_args",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -3212,11 +2796,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "inspector_simulator",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -3233,10 +2814,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -3254,9 +2832,7 @@
       "simulation_stage_projected": false,
       "unmapped_fields": [
         "clock_port",
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "prefer_sim_files",
         "two_memory"
       ],
@@ -3274,9 +2850,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3293,9 +2867,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3312,9 +2884,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3331,10 +2901,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -3351,10 +2918,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "pre_script_timeout",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3371,10 +2935,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -3391,11 +2952,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "pre_script_timeout",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -3412,9 +2969,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3431,11 +2986,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "synth_fpga_metrics_defines",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -3452,9 +3003,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3471,10 +3020,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "submodule_excludes",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3491,9 +3037,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3510,10 +3054,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -3531,10 +3072,7 @@
       "simulation_stage_projected": false,
       "unmapped_fields": [
         "clock_port",
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "validate_timeout"
       ],
       "patch_review_required": true,
@@ -3551,10 +3089,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -3571,9 +3106,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3590,9 +3123,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3609,12 +3140,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "pre_script_timeout",
-        "simulation_extra_flags",
         "validate_timeout"
       ],
       "patch_review_required": true,
@@ -3631,9 +3157,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3650,10 +3174,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "interface",
         "is_simulable",
-        "language_version",
         "synth_fpga_latches",
         "synth_fpga_slang_multi_unit",
         "two_memory"
@@ -3672,10 +3194,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -3692,12 +3211,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
-        "pre_script_timeout",
-        "simulation_extra_flags",
         "validate_timeout"
       ],
       "patch_review_required": true,
@@ -3714,10 +3228,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory",
         "wrapper_validation_memory_define"
       ],
@@ -3735,9 +3246,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3754,10 +3263,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -3774,9 +3280,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "prefer_sim_files",
         "two_memory"
       ],
@@ -3794,9 +3298,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "prefer_sim_files",
         "two_memory"
       ],
@@ -3814,9 +3316,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "prefer_sim_files",
         "two_memory"
       ],
@@ -3834,9 +3334,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "prefer_sim_files",
         "two_memory"
       ],
@@ -3854,10 +3352,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory",
         "wrapper_validation_memory_define"
       ],
@@ -3875,10 +3370,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -3895,9 +3387,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3914,9 +3404,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3933,9 +3421,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3952,11 +3438,8 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "interface",
         "is_simulable",
-        "language_version",
-        "simulation_extra_flags",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -3973,10 +3456,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "two_memory"
       ],
       "patch_review_required": true,
@@ -4062,9 +3542,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,
@@ -4081,10 +3559,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "defines",
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "synth_memory_images",
         "two_memory"
       ],
@@ -4102,11 +3577,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
-        "is_simulable",
-        "language_version",
-        "patch",
-        "pre_script_timeout"
+        "is_simulable"
       ],
       "patch_review_required": true,
       "qualification": "not_run",
@@ -4122,11 +3593,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": true,
       "unmapped_fields": [
-        "defines",
-        "extra_flags",
         "is_simulable",
-        "language_version",
-        "patch",
         "synth_fpga_slang_top_interface_ports",
         "two_memory",
         "verilator_public_depth"
@@ -4145,9 +3612,7 @@
       "source_normalizations": [],
       "simulation_stage_projected": false,
       "unmapped_fields": [
-        "extra_flags",
         "is_simulable",
-        "language_version",
         "two_memory"
       ],
       "patch_review_required": false,

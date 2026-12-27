@@ -55,8 +55,55 @@
   "elaboration": {
     "top": "Processor"
   },
+  "tool_options": {
+    "simulation": {
+      "defines": [
+        "PROCESSOR_CI"
+      ],
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2023",
+          "-DPROCESSOR_CI"
+        ]
+      }
+    },
+    "asic": {
+      "defines": [
+        "PROCESSOR_CI"
+      ]
+    },
+    "fpga_metrics": {
+      "defines": [
+        "PROCESSOR_CI"
+      ]
+    },
+    "fpga_hardware": {
+      "defines": [
+        "PROCESSOR_CI"
+      ]
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "91cfa5634c079463241401e3be38c703513e9066",
+        "source_config_sha256": "504cca9f65d732ff7e928fbd87bc4e7aadbb23660b5b3c77ca644798d471b6e8",
+        "source_path": "overlay/_repos/Fahad-Habib_RISC-V-Single-Cycle-Processor/patches/Fahad-Habib_RISC-V-Single-Cycle-Processor.patch",
+        "diff_sha256": "435fa8514226a696557d34d88ef730c223f7e4b316fa20e804cc63784776b5fc",
+        "diff": "diff --git a/Processor.sv b/Processor.sv\nindex 496f056..0ae60cd 100644\n--- a/Processor.sv\n+++ b/Processor.sv\n@@ -1,6 +1,13 @@\n `timescale 1ns / 1ps\n \n-module Processor(input logic clk, reset);\n+module Processor(\n+    input logic clk,\n+    input logic reset\n+`ifdef PROCESSOR_CI\n+    ,input logic [31:0] sim_instruction,\n+    output logic [31:0] sim_pc\n+`endif\n+);\n     logic [31:0] plus4, next_index, wdata, rdata, index, A, B, B_i, A_r, B_r, instruction, alu_out;\n     logic [3:0] alu_op;\n     logic [2:0] mask, br_type;\n@@ -11,7 +18,12 @@ module Processor(input logic clk, reset);\n     Add4 add4 (.A(index), .B(plus4));\n     Mux2 select_PC (.A(plus4), .B(alu_out), .sel(br_taken), .C(next_index));\n     \n+`ifdef PROCESSOR_CI\n+    assign instruction = sim_instruction;\n+    assign sim_pc = index;\n+`else\n     InstructionMemory im (.addr(index), .instruction(instruction));\n+`endif\n \n     RegisterFile rf (.clk(clk), .reset(reset), .reg_wr(reg_wr), .raddr1(instruction[19:15]), .raddr2(instruction[24:20]), .waddr(instruction[11:7]), .wdata(wdata), .rdata1(A_r), .rdata2(B_r));\n     ImmediateGenerator ig (.clk(clk), .instruction(instruction), .imm_out(B_i));\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

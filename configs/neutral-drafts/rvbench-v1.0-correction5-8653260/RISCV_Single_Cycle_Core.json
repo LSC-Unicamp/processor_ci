@@ -17,8 +17,36 @@
   "elaboration": {
     "top": "Single_Cycle_Top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "d7238be3d8d9f840e4a251730e38ab48f16ffcff",
+        "source_config_sha256": "59926675cbe3cdaaeec36fb313762ba973517b4e8dcac06e86c89320dea8a544",
+        "source_path": "overlay/_repos/RISCV_Single_Cycle_Core/patches/RISCV_Single_Cycle_Core.patch",
+        "diff_sha256": "d84a169fdfe1174a76712c2295e1371267306ad030c28e56bb7300b43288a2a2",
+        "diff": "diff --git a/src/Main_Decoder.v b/src/Main_Decoder.v\nindex 3b272d6..f513e16 100644\n--- a/src/Main_Decoder.v\n+++ b/src/Main_Decoder.v\n@@ -17,12 +17,12 @@ module Main_Decoder(Op,RegWrite,ImmSrc,ALUSrc,MemWrite,ResultSrc,Branch,ALUOp);\n     output RegWrite,ALUSrc,MemWrite,ResultSrc,Branch;\n     output [1:0]ImmSrc,ALUOp;\n \n-    assign RegWrite = (Op == 7'b0000011 | Op == 7'b0110011) ? 1'b1 :\n+    assign RegWrite = (Op == 7'b0000011 | Op == 7'b0110011 | Op == 7'b0010011) ? 1'b1 :\n                                                               1'b0 ;\n     assign ImmSrc = (Op == 7'b0100011) ? 2'b01 : \n                     (Op == 7'b1100011) ? 2'b10 :    \n                                          2'b00 ;\n-    assign ALUSrc = (Op == 7'b0000011 | Op == 7'b0100011) ? 1'b1 :\n+    assign ALUSrc = (Op == 7'b0000011 | Op == 7'b0100011 | Op == 7'b0010011) ? 1'b1 :\n                                                             1'b0 ;\n     assign MemWrite = (Op == 7'b0100011) ? 1'b1 :\n                                            1'b0 ;\n@@ -34,4 +34,4 @@ module Main_Decoder(Op,RegWrite,ImmSrc,ALUSrc,MemWrite,ResultSrc,Branch,ALUOp);\n                    (Op == 7'b1100011) ? 2'b01 :\n                                         2'b00 ;\n \n-endmodule\n\\ No newline at end of file\n+endmodule\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

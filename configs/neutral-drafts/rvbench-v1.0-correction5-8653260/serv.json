@@ -28,8 +28,36 @@
   "elaboration": {
     "top": "serv_top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "64e475c40c473666f53389e308929fb737fc7d84",
+        "source_config_sha256": "a251b261250c875ef4988084775c747219d6310bd34f543c15937daddce7af6b",
+        "source_path": "overlay/_repos/serv/patches/serv.patch",
+        "diff_sha256": "9702f58efb6be7b3f5e42dc2ec2177facae42d8ced6d6ff0b5694be641df4f7c",
+        "diff": "diff --git a/rtl/serv_rf_ram.v b/rtl/serv_rf_ram.v\nindex 27053b7..75723fd 100644\n--- a/rtl/serv_rf_ram.v\n+++ b/rtl/serv_rf_ram.v\n@@ -16,7 +16,7 @@ module serv_rf_ram\n     input wire\t\t\t   i_ren,\n     output wire [width-1:0] \t   o_rdata);\n \n-   reg [width-1:0] \t\t   memory [0:depth-1];\n+   reg [width-1:0] \t\t   memory [0:depth-1] /* verilator public */;\n    reg [width-1:0] \t\t   rdata ;\n \n    always @(posedge i_clk) begin\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

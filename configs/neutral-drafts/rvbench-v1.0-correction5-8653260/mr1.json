@@ -26,7 +26,12 @@
   },
   "preparation": {
     "generator": {
-      "command": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-legacy.repositories}\" -Dsbt.override.build.repos=true \"runMain mr1.MR1Verilog\"; sed -i '/Date      :/d' MR1.v"
+      "command": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-legacy.repositories}\" -Dsbt.override.build.repos=true \"runMain mr1.MR1Verilog\"; sed -i '/Date      :/d' MR1.v",
+      "command_sha256": "6b1826e292022d2b1dd1e410c7a1c43bbb53a57a2703a42d5cefa9d8150c25f4",
+      "timeout_seconds": 900,
+      "base_revision": "801f0433fa49274eb94683df0f1a51c0540355c8",
+      "source_config_sha256": "c5917a1289e4135e7ac6d679f723d48a0ee59445a0aa4c87922981135d1dac45",
+      "review_status": "source_pinned_pending_replay"
     }
   }
 }

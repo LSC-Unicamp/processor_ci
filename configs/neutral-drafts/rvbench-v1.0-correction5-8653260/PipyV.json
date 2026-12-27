@@ -30,9 +30,37 @@
   "elaboration": {
     "top": "cpu"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1364-2005"
+        ]
+      }
+    }
+  },
   "notes": "Toy 5-stage pipeline (README). Repo keeps three copies of the RTL (src = latest, Source_Version1 = old snapshot, tmp = scratch) -- mixing them would define modules twice (two different 'module mem'), so only src is listed (graduated-family-shares-one-folder's same-folder caution, applied to snapshots). top=cpu (src/cpu.v) with memory-side ports; riscv_top wraps it with ram/uart/hci (SoC, excluded -- cores, not SoCs). defines.v reached via include_dirs. Reviewed 2026-09-30, replacing the add-core auto-generated stub.",
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "86310b8edb70fa7bc78afa9a5007b8530a51261b",
+        "source_config_sha256": "c803a898cf7847cb41bd8a4e53b335d487e04687a97252d7c74c8232fa5fa483",
+        "source_path": "overlay/_repos/PipyV/patches/PipyV.patch",
+        "diff_sha256": "5b3f824e4ec34ef5113b9d2893d6f5ddbc91a0f98483fdb20f206a478f909a9e",
+        "diff": "diff --git a/src/mem_ctrl.v b/src/mem_ctrl.v\n--- a/src/mem_ctrl.v\n+++ b/src/mem_ctrl.v\n@@ -28,7 +28,7 @@\n \n \n reg[4:0]        stage;\n-reg[1:0]        type;\n+reg[1:0]        mem_type;\n reg[`MemBus]    ram_addr;\n reg[`RegBus]     ram_data;\n reg[`InstAddrBus] predicted_pc;\n@@ -47,7 +47,7 @@\n         cpu_mem_a   <= `ZeroWord;\n         cpu_mem_wr  <= `Read;\n         cpu_dout    <= 8'b00000000;\n-        type        <= `NONE;\n+        mem_type        <= `NONE;\n         inst_o      <= `ZeroWord;\n         inst_pc     <= `ZeroWord;\n         inst_ok     <= `False;\n@@ -57,20 +57,20 @@\n             sdata[i] <= `ZeroWord;\n         end*/\n     end else begin\n-        if (type == `HCIO) begin\n+        if (mem_type == `HCIO) begin\n             ram_data    <= `ZeroWord;\n             stage       <= 5'b10000;\n-            type        <= `RAMO;\n+            mem_type        <= `RAMO;\n             predicted_pc<= 32'hffffffff;\n         end else if (stage[4] == `True && stage[3] == `Read) begin // Reading\n             ram_done_o  <= `False;\n             inst_ok     <= `False;\n-            if (type == `INSR && inst_fe && inst_fpc != ram_addr) begin // Wrong prediction, stop as we don't need it\n+            if (mem_type == `INSR && inst_fe && inst_fpc != ram_addr) begin // Wrong prediction, stop as we don't need it\n                 ram_addr    <= inst_fpc;\n                 stage[4:0]  <= 5'b10100;\n                 cpu_mem_a   <= inst_fpc + 3;\n                 cpu_mem_wr  <= `Read;\n-                type        <= `INSR;\n+                mem_type        <= `INSR;\n             end else begin\n                 case (stage[2:0])\n                     3'h4: begin\n@@ -92,7 +92,7 @@\n                     end\n                     3'h1: begin\n                         ram_data[15:8]  <= cpu_din;\n-                        if (type == `INSR && inst_fpc == ram_addr) begin  // prefetch next predicted pc\n+                        if (mem_type == `INSR && inst_fpc == ram_addr) begin  // prefetch next predicted pc\n                             predicted_pc    <= inst_fpc + 4;\n                             cpu_mem_a       <= inst_fpc + 7;\n                             cpu_mem_wr      <= `Read;\n@@ -105,13 +105,13 @@\n                     end\n                     3'h0: begin\n                         stage[4:0]      <= 5'h0;\n-                        if (type == `INSR) begin\n+                        if (mem_type == `INSR) begin\n                             inst_pc     <= ram_addr;\n                             inst_o      <= {ram_data[31:8],cpu_din};\n                             inst_ok     <= `True;\n                             if (!ram_r_req_i && !ram_w_req_i) begin// prefetch next predicted pc\n                                 cpu_mem_wr      <= `Read;\n-                                type            <= `INSR;\n+                                mem_type            <= `INSR;\n                                 ram_addr        <= inst_fpc + 4;\n                                 if (predicted_pc == inst_fpc + 4) begin\n                                     cpu_mem_a       <= inst_fpc + 6;\n@@ -127,7 +127,7 @@\n                             if (inst_fe) begin // IF\n                                 ram_addr        <= inst_fpc;\n                                 cpu_mem_wr      <= `Read;\n-                                type            <= `INSR;\n+                                mem_type            <= `INSR;\n                                 if (predicted_pc == inst_fpc) begin\n                                     stage[4:0]      <= 5'b10011;\n                                     cpu_mem_a       <= inst_fpc + 2;\n@@ -216,12 +216,12 @@\n                 ram_addr    <= ram_addr_i;\n                 cpu_mem_a   <= ram_addr_i;\n                 cpu_mem_wr  <= `Read;\n-                type        <= `HCIO;\n+                mem_type        <= `HCIO;\n             end else begin\n                 ram_addr    <= ram_addr_i;\n                 cpu_mem_a   <= ram_addr_i + ram_state_i;\n                 cpu_mem_wr  <= `Read;\n-                type        <= `RAMO;\n+                mem_type        <= `RAMO;\n                 case (ram_state_i)\n                     4'h3: begin\n                         stage[4:0]  <= 5'b10100;\n@@ -241,7 +241,7 @@\n             ram_data    <= ram_data_i;\n             cpu_mem_a   <= ram_addr_i + ram_state_i;\n             cpu_mem_wr  <= `Write;\n-            type        <= `RAMO;\n+            mem_type        <= `RAMO;\n             case (ram_state_i)\n                 4'h3: begin\n                     cpu_dout    <= ram_data_i[31:24];\n@@ -262,13 +262,13 @@\n             stage[4:0]  <= 5'b10100;\n             cpu_mem_a   <= inst_fpc + 3;\n             cpu_mem_wr  <= `Read;\n-            type        <= `INSR;\n+            mem_type        <= `INSR;\n             ram_done_o  <= `False;\n             inst_ok     <= `False;\n         end else begin\n             cpu_mem_wr  <= `Read;\n             cpu_mem_a   <= `ZeroWord;\n-            type        <= `NONE;\n+            mem_type        <= `NONE;\n             ram_done_o  <= `False;\n             inst_ok     <= `False;\n         end\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

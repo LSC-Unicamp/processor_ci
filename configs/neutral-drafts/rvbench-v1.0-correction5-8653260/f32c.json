@@ -21,8 +21,37 @@
   "elaboration": {
     "top": "f32c_core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "ghdl": [
+          "--std=08",
+          "-fsynopsys",
+          "-frelaxed"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "94a268a8fccadb2e5cd131e77b2b8566c10d5a06",
+        "source_config_sha256": "88fed10326d406c782e89bc8a49ff19f66e2fde00f56de1f31a94e99ed651bf6",
+        "source_path": "overlay/_repos/f32c/patches/f32c.patch",
+        "diff_sha256": "2407ca8f78f4ffba64129c9bd98725f3fc4e8349a3f4e25c216e06a87a354e2d",
+        "diff": "diff --git a/rtl/cpu/f32c_core.vhd b/rtl/cpu/f32c_core.vhd\nindex 22d695d..384238c 100644\n--- a/rtl/cpu/f32c_core.vhd\n+++ b/rtl/cpu/f32c_core.vhd\n@@ -284,6 +284,9 @@ begin\n     -- three (four) port register file\n     type reg_type is array(0 to 31) of std_logic_vector(31 downto 0);\n     signal M_R1, M_R2, M_RD: reg_type;\n+    signal R_last_write_valid: std_logic := '0';\n+    signal R_last_write_addr: std_logic_vector(4 downto 0);\n+    signal R_last_write_data: std_logic_vector(31 downto 0);\n     attribute ram_style: string; -- XST / Vivado\n     attribute ram_style of M_R1: signal is \"distributed\";\n     attribute ram_style of M_R2: signal is \"distributed\";\n@@ -586,11 +589,15 @@ begin\n     process(WB_clk)\n     begin\n \tif rising_edge(WB_clk) then\n-\t    if MEM_WB_write_enable = '1' then\n+\t    if R_reset = '0' and MEM_WB_write_enable = '1'\n+\t      and MEM_WB_writeback_addr /= REG_ZERO then\n \t\tM_R1(conv_integer(MEM_WB_writeback_addr)) <= WB_writeback_data;\n \t\tM_R2(conv_integer(MEM_WB_writeback_addr)) <= WB_writeback_data;\n+\t\tR_last_write_valid <= '1';\n+\t\tR_last_write_addr <= MEM_WB_writeback_addr;\n+\t\tR_last_write_data <= WB_writeback_data;\n \t    end if;\n-\t    if C_debug and MEM_WB_write_enable = '1' then\n+\t    if C_debug and R_reset = '0' and MEM_WB_write_enable = '1' then\n \t\tM_RD(conv_integer(MEM_WB_writeback_addr)) <= WB_writeback_data;\n \t    end if;\n \tend if;\n@@ -597,15 +604,21 @@ begin\n     end process;\n \n     ID_reg1_eff_data <= IF_ID_EPC & \"00\" when C_arch = ARCH_RV32 and ID_reg1_pc\n+      else (others => '0') when ID_reg1_zero\n+      else R_last_write_data when R_last_write_valid = '1'\n+        and ID_reg1_addr = R_last_write_addr\n-      else ID_reg1_data when (not C_load_aligner and\n+      else M_R1(conv_integer(ID_reg1_addr)) when (not C_load_aligner and\n       (not C_regfile_synchronous_read or\n-      ID_reg1_zero or ID_reg1_addr /= MEM_WB_writeback_addr)) or\n-      ID_reg1_zero or ID_reg1_addr /= MEM_WB_writeback_addr\n+      ID_reg1_addr /= MEM_WB_writeback_addr)) or\n+      ID_reg1_addr /= MEM_WB_writeback_addr\n       else WB_writeback_data;\n-    ID_reg2_eff_data <= ID_reg2_data when (not C_load_aligner and\n+    ID_reg2_eff_data <= (others => '0') when ID_reg2_zero\n+      else R_last_write_data when R_last_write_valid = '1'\n+        and ID_reg2_addr = R_last_write_addr\n+      else M_R2(conv_integer(ID_reg2_addr)) when (not C_load_aligner and\n       (not C_regfile_synchronous_read or\n-      ID_reg2_zero or ID_reg2_addr /= MEM_WB_writeback_addr)) or\n-      ID_reg2_zero or ID_reg2_addr /= MEM_WB_writeback_addr else\n+      ID_reg2_addr /= MEM_WB_writeback_addr)) or\n+      ID_reg2_addr /= MEM_WB_writeback_addr else\n       WB_writeback_data;\n \n     -- stall the IF and ID stages if any of the following conditions hold:\n@@ -1264,8 +1277,8 @@ begin\n \t    if R_reset = '1' then\n \t\tEX_MEM_mem_cycle <= '0';\n \t\tEX_MEM_mem_write <= '0';\n+\t\tR_cop0_EBASE <= C_eff_init_PC(31 downto 2);\n \t\tif C_exceptions then\n-\t\t    R_cop0_EBASE <= C_eff_init_PC(31 downto 2);\n \t\t    R_cop0_EI <= '1';\n \t\t    R_cop0_intr_mask <= (others => '0');\n \t\tend if;\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

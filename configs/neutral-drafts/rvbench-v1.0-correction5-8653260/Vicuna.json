@@ -114,6 +114,38 @@
   "elaboration": {
     "top": "vproc_top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "--unroll-count",
+          "1024",
+          "-Wno-WIDTH",
+          "-Wno-PINMISSING",
+          "-Wno-UNOPTFLAT",
+          "-Wno-UNSIGNED",
+          "-Wno-IMPLICIT",
+          "-Wno-LITENDIAN",
+          "-Wno-CASEINCOMPLETE",
+          "-Wno-SYMRSVDWORD",
+          "-Wno-BLKANDNBLK",
+          "-Wno-BLKSEQ",
+          "-Wno-SYNCASYNCNET",
+          "-Wno-COMBDLY",
+          "-DMAIN_CORE_IBEX",
+          "-DPIPELINED_WISHBONE",
+          "-GMEM_W=32",
+          "-GVMEM_W=32",
+          "-GICACHE_SZ=0",
+          "-GICACHE_LINE_W=128",
+          "-GDCACHE_SZ=0",
+          "-GDCACHE_LINE_W=64"
+        ]
+      }
+    }
+  },
   "license": "Apache-2.0 WITH SHL-2.1",
   "notes": "vproc/vicuna (TU Wien), a timing-predictable RISC-V Vector (RVV 1.0) coprocessor. An in-order, timing-predictable/WCET-analysable design attached to a small Ibex core via a fork's coprocessor interface. top_module=vproc_top: this module is NOT the bare vector unit -- it directly instantiates a full `ibex_top` core internally (hardcoded, not parameterised between cores at this level), so this config elaborates a complete Ibex+Vicuna system, matching how the project's own sim/Makefile builds it (CORE=ibex is the default and only path exercised here; CORE=cv32e40x is the untried alternative). Uses a pinned Ibex FORK (michael-platzer/ibex, branch coproc_if_external_csr) as a git submodule -- NOT the same source as any plain-Ibex entry already in the corpus, since this fork adds the external CSR/coprocessor-interface hooks Vicuna needs; cloned with --recursive so the submodule (and cv32e40x, unused here but also pinned) resolve automatically. File list (69 files) extracted from a real build, not guessed: ran the project's own `make -C sim verilator` in a scratch clone (after deleting the deprecated/now-fatal `--clk` flag their Makefile still passes -- Verilator 5.053 treats it as an error, not just a warning; a real upstream compatibility note, not applied as a local patch since it is only a Makefile recipe, not RTL) all the way through a full Verilator C++ build succeeding, then read the exact input file set back out of Verilator's own generated .d dependency file (obj_dir/Vvproc_top__ver.d) -- this is how the missing ibex_core.sv/ibex_alu.sv/etc (never named explicitly in the upstream Makefile's own $$src variable) were found: Verilator treats -I dirs as module-search paths too, not only for `include, so most of the ibex/ and lowrisc_ip/ files are pulled in implicitly by module name -- listing them explicitly here is the accurate record of what actually got compiled, not a guess. extra_flags mirror the upstream Makefile's own verilator invocation for CORE=ibex exactly (the -Wno-* list, --unroll-count 1024, -DMAIN_CORE_IBEX, and the default MEM_W/VMEM_W/ICACHE/DCACHE -G overrides for the 'compact' vproc_config). pre_script generates vproc_config.sv via the repo's own tiny `make -f config.mk` (not a heavyweight toolchain -- same shape as the fusesoc-generator-is-a-legitimate-pre_script precedent), producing the default 1-pipeline/128-bit-vreg 'compact' configuration. Full elaboration + C++ build confirmed clean in a scratch clone before writing this config. CORRECTION after a second real validate failure: the file list (extracted via `sort -u` on Verilator's own .d dependency file) was alphabetically sorted, which put several *_pkg.sv package files AFTER the modules that use their unqualified typedefs (e.g. rtl/vproc_lsu.sv, alphabetically before rtl/vproc_pkg.sv, references the `instr_state`/`op_mode_lsu` typedefs vproc_pkg.sv declares; ibex_decoder.sv similarly referenced ibex_pkg.sv's csr_op_e before its declaration). RV-Bench's Verilator invocation processes `files` in the given order with no separate dependency-resolution pass, so IEEE 1800-2023 6.18 (no forward reference to a typedef) is violated whenever a package sorts alphabetically after its users. Fixed by moving the five package files (ibex_pkg.sv, prim_pkg.sv, prim_ram_1p_pkg.sv, vproc_pkg.sv, vproc_config.sv) to the front of `files`, in dependency order (vproc_config.sv last among them, since it imports vproc_pkg). Re-verified clean with `verilator --lint-only` (0 errors) before re-queuing.",
   "isa": {
@@ -122,7 +154,12 @@
   },
   "preparation": {
     "generator": {
-      "command": "make -f config.mk vproc_config.sv"
+      "command": "make -f config.mk vproc_config.sv",
+      "command_sha256": "3626e1fc2e3887f3166267735c722f8deb65fcac163628c839a714cc647ee067",
+      "timeout_seconds": 900,
+      "base_revision": "debfb03a74b13dc0b212084eb13027345cd5b5f3",
+      "source_config_sha256": "463d8ee0b857b01daea48beab9c3f23795e722a16b64d2ad2479c3355c727a67",
+      "review_status": "source_pinned_pending_replay"
     }
   }
 }

@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 from processorci.catalog import CatalogEntry
@@ -18,7 +20,10 @@ from processorci.contracts import contract_api
 _MAPPED = frozenset({
     "name", "folder", "repository", "top_module", "files", "include_dirs",
     "source_files", "march", "description", "license", "notes", "pre_script",
-    "work_library", "sim_files",
+    "work_library", "sim_files", "language_version", "extra_flags",
+    "simulation_extra_flags", "defines", "patch", "pre_script_timeout",
+    "submodule_excludes", "synth_slang_args", "synth_fpga_slang_args",
+    "synth_fpga_metrics_defines",
 })
 
 
@@ -83,6 +88,74 @@ def _simulation_stage(base: list[Any], simulation: list[Any],
     return stage
 
 
+@lru_cache(maxsize=4)
+def _patch_manifest(root: Path, catalog_id: str) -> dict[str, Any]:
+    catalog_root = root / "configs" / catalog_id
+    path = root / "configs" / "neutral-preparation" / catalog_id / "legacy-patches.json"
+    value = json.loads(path.read_bytes())
+    catalog_revision = json.loads((catalog_root / "catalog.json").read_bytes())["source"]["revision"]
+    locked = hashlib.sha256((catalog_root / "cores_lock.csv").read_bytes()).hexdigest()
+    if (value.get("schema_version") != 1 or value.get("catalog_revision") != catalog_revision
+            or value.get("source_lock_sha256") != locked
+            or not isinstance(value.get("entries"), dict)):
+        raise ValueError("sealed patch manifest differs from the imported source lock")
+    return value["entries"]
+
+
+def _legacy_frontend(flat: dict[str, Any], files: list[Any]) -> str:
+    if flat.get("language_version") in {"08", "93c"}:
+        return "ghdl"
+    if all(_source_path(item).lower().endswith((".vhd", ".vhdl")) for item in files):
+        return "ghdl"
+    return "verilator"
+
+
+def _legacy_tool_options(flat: dict[str, Any], files: list[Any]) -> dict[str, Any]:
+    frontend = _legacy_frontend(flat, files)
+    base_defines = list(flat.get("defines", []))
+    flags: list[str] = []
+    language = flat.get("language_version")
+    if language:
+        if frontend == "ghdl":
+            flags.append(f"--std={language}")
+        else:
+            flags.extend(("--language", "1364-2005" if language == "2005" else language))
+    flags.extend(flat.get("extra_flags", []))
+    simulation: dict[str, Any] = {}
+    if base_defines:
+        simulation["defines"] = base_defines
+    if flags:
+        simulation["flags"] = {frontend: flags}
+    result: dict[str, Any] = {}
+    if simulation:
+        result["simulation"] = simulation
+    if flat.get("simulation_extra_flags"):
+        # The old field was supplied to Wrapper's simulation validation, not
+        # to the baseline RV-Bench lint command.
+        result["wrapper_validation"] = {
+            "flags": {frontend: [*flags, *flat["simulation_extra_flags"]]},
+        }
+        if base_defines:
+            result["wrapper_validation"]["defines"] = base_defines
+    asic_options: dict[str, Any] = {}
+    if base_defines:
+        asic_options["defines"] = base_defines
+    if flat.get("synth_slang_args"):
+        asic_options["flags"] = {"slang": list(flat["synth_slang_args"])}
+    if asic_options:
+        result["asic"] = asic_options
+    fpga_options: dict[str, Any] = {}
+    fpga_defines = [*base_defines, *flat.get("synth_fpga_metrics_defines", [])]
+    if fpga_defines:
+        fpga_options["defines"] = fpga_defines
+    if flat.get("synth_fpga_slang_args"):
+        fpga_options["flags"] = {"slang": list(flat["synth_fpga_slang_args"])}
+    if fpga_options:
+        result["fpga_metrics"] = fpga_options
+        result["fpga_hardware"] = dict(fpga_options)
+    return result
+
+
 def migrate_entry(entry: CatalogEntry) -> tuple[dict[str, Any] | None, dict[str, Any]]:
     """Return a schema checked draft and an explicit per-entry disposition."""
     source_bytes = entry.config_path.read_bytes()
@@ -133,13 +206,53 @@ def migrate_entry(entry: CatalogEntry) -> tuple[dict[str, Any] | None, dict[str,
         "source_sets": source_sets,
         "elaboration": {"top": flat["top_module"]},
     }
+    options = _legacy_tool_options(flat, files)
+    if options:
+        draft["tool_options"] = options
     for key in ("description", "license", "notes"):
         if key in flat:
             draft[key] = flat[key]
     if flat.get("march"):
         draft["isa"] = {"claim": flat["march"], "status": "declared"}
+    preparation: dict[str, Any] = {}
     if flat.get("pre_script"):
-        draft["preparation"] = {"generator": {"command": flat["pre_script"]}}
+        command = flat["pre_script"]
+        preparation["generator"] = {
+            "command": command,
+            "command_sha256": hashlib.sha256(command.encode()).hexdigest(),
+            "timeout_seconds": flat.get("pre_script_timeout", 900),
+            "base_revision": entry.source_revision,
+            "source_config_sha256": entry.config_sha256,
+            "review_status": "source_pinned_pending_replay",
+        }
+    if flat.get("patch"):
+        root = entry.config_path.parents[3]
+        patches = _patch_manifest(root, entry.catalog_id)
+        patch = patches.get(entry.config_key)
+        if (not isinstance(patch, dict) or patch.get("path") != flat["patch"]
+                or patch.get("base_revision") != entry.source_revision
+                or hashlib.sha256(patch.get("diff", "").encode()).hexdigest()
+                    != patch.get("sha256")):
+            raise ValueError(f"sealed patch recipe differs: {entry.config_key}")
+        preparation["reviewed_patches"] = [{
+            "kind": "legacy_rvbench_patch",
+            "review_status": "source_pinned_pending_replay",
+            "base_revision": entry.source_revision,
+            "source_config_sha256": entry.config_sha256,
+            "source_path": patch["path"],
+            "diff_sha256": patch["sha256"],
+            "diff": patch["diff"],
+            "patch_subdir": patch["patch_subdir"],
+            "apply_options": ["--binary", "--ignore-space-change"],
+        }]
+    if flat.get("submodule_excludes"):
+        preparation["submodules"] = [
+            {"path": path, "action": "exclude_from_preparation",
+             "review_status": "source_pinned_pending_replay"}
+            for path in flat["submodule_excludes"]
+        ]
+    if preparation:
+        draft["preparation"] = preparation
 
     # Use the pinned Infrastructure contract, including its source resolver.
     contract = contract_api().load_core(draft, config_key=entry.config_key)

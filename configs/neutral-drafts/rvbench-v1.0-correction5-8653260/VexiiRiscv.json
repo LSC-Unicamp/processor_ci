@@ -21,13 +21,28 @@
   "elaboration": {
     "top": "VexiiRiscv"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1364-2005"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32imafdbc",
     "status": "declared"
   },
   "preparation": {
     "generator": {
-      "command": "sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-plugins.repositories}\" -Dsbt.override.build.repos=true \"Test/runMain vexiiriscv.Generate --xlen 32 --fetch-wishbone --lsu-wishbone --without-mmu --reset-vector 0 --region base=0,size=10000000,main=1,exe=1\""
+      "command": "sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-plugins.repositories}\" -Dsbt.override.build.repos=true \"Test/runMain vexiiriscv.Generate --xlen 32 --fetch-wishbone --lsu-wishbone --without-mmu --reset-vector 0 --region base=0,size=10000000,main=1,exe=1\"",
+      "command_sha256": "f143380ee6ad5488fee5feae3eac0034dce4986a14c67fa565a27e38674e3496",
+      "timeout_seconds": 900,
+      "base_revision": "1321ad5b4d402b0ece770abbc198d072ce83465e",
+      "source_config_sha256": "5817ad372edcbeb49b2f451db8ab9f832d359e78fdafdc45a3cce8dd4b6161fa",
+      "review_status": "source_pinned_pending_replay"
     }
   }
 }

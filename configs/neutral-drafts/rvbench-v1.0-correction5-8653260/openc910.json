@@ -502,6 +502,23 @@
   "elaboration": {
     "top": "ct_top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1364-2005"
+        ]
+      }
+    },
+    "asic": {
+      "flags": {
+        "slang": [
+          "--single-unit"
+        ]
+      }
+    }
+  },
   "license": "Apache-2.0",
   "notes": "T-Head Semiconductor XuanTie C910 (T-head-Semi/openc910), RV64GC, Linux-capable. Real files come from the repo's own smart_run/logical/filelists/ip.fl -> C910_RTL_FACTORY/gen_rtl/filelists/C910_asic_rtl.fl (the ASIC RTL filelist, 485 modules). top_module=ct_top (gen_rtl/cpu/rtl/ct_top.v), the actual CPU core -- not top_golden_port.v/mp_top_golden_port.v, which are simulation harness wrappers instantiating a whole SoC (x_soc/x_cpu_sub_system_axi/...) around one or more ct_top instances, confirmed via smart_run/logical/tb/tb_verilator.v's hierarchical path `CPU_TOP.x_ct_top_0.x_ct_core...`. Two header files (cpu_cfig.h, sysmap.h) from the filelist are resolved via include_dirs rather than listed in files. A previous config for this candidate existed and was deleted in PR #12 ('wrappers_fix') -- it pointed top_module at ct_idu_top (an internal decode-unit submodule) with only 4 files, clearly wrong/incomplete; this config is a fresh attempt from the repo's real filelist.",
   "isa": {

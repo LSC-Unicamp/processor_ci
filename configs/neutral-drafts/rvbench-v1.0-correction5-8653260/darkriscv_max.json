@@ -18,6 +18,16 @@
   "elaboration": {
     "top": "darkriscv"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "description": "Maximal darkriscv configuration: RV32I on the 3-stage pipeline with CSRs, 64-bit performance counters, interrupts, ebreak debug support and the coprocessor interface",
   "notes": "Named v1.3 design preset. Its chosen parameters must be applied and verified by RV-Bench before this configuration is used for measurements.",
   "isa": {

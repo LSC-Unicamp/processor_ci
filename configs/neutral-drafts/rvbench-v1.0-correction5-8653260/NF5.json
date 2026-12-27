@@ -45,9 +45,37 @@
   "elaboration": {
     "top": "Core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "notes": "5-stage pipeline core; top=Core (src/top/Core.v), TbAll.sv (testbench) excluded. files = the repo's OWN committed iverilog-project/filelist.v rebased from the author's absolute paths (/home/zenk/NF5_origin) with the testbench dropped -- filelist order preserved (Define.v first); include_dirs=[iverilog-project] because Mux.v & co. `include \"../src/common/Define.v\" style paths that only resolve with a depth-1 directory as +incdir base -- exactly how the repo runs iverilog (cwd=iverilog-project). Two files (rv32ic_warp.v, alu_ic_dispatcher.v) use SV logic/typedef -> 1800-2017; no vendor cells. march rv32imc: C warp + M warp (rv32ic_warp/rv32m_warp/alu_m_dispatcher) instantiated from EX. Reviewed 2026-09-30, replacing the add-core auto-generated stub. NF5.patch exposes the Core instruction and data memory accesses under SIMULATION, preserving the internal Dcache byte/halfword and load-extension behavior for the wrapper; normal builds retain Dcache.",
   "isa": {
     "claim": "rv32imc",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "d38d19de8cd7c27edff05fd9298e482ddae2366f",
+        "source_config_sha256": "303d5bc160a906c9f76b268e355a8f8a6784204d2b125032b9c9bf79caa7f629",
+        "source_path": "overlay/_repos/NF5/patches/NF5.patch",
+        "diff_sha256": "8222b8d95e4c637ec5b83f4f1df9b3f55f1dcc0bf70e64675b418706a4e42cfe",
+        "diff": "diff --git a/src/top/Core.v b/src/top/Core.v\n--- a/src/top/Core.v\n+++ b/src/top/Core.v\n@@ -9,6 +9,15 @@\n module Core(\n \tinput\t\t\t\t\t\t\t\t\tclk,\n \tinput\t\t\t\t\t\t\t\t\trst_n\n+`ifdef SIMULATION\n+    ,output [31:0] sim_instr_addr,\n+    input [31:0] sim_instr_data,\n+    output [31:0] sim_data_addr,\n+    input [31:0] sim_data_read,\n+    output [31:0] sim_data_write,\n+    output [3:0] sim_data_sel,\n+    output sim_data_we\n+`endif\n );\n \twire\t[`ADDR_WIDTH - 1 : 0]\t\t\tFetch_NextPC;\n \n@@ -373,6 +382,24 @@\n         .Csr_Memflush(Csr_Memflush)//new   \n     ); \t\n \t\n+`ifdef SIMULATION\n+    wire [31:0] sim_read_shifted = sim_data_read >> (8*Mem_DcacheAddr[1:0]);\n+    assign sim_instr_addr = Fetch_NextPC;\n+    assign Icache_Instr = sim_instr_data;\n+    assign sim_data_addr = Mem_DcacheAddr;\n+    assign sim_data_we = Mem_DcacheEn && !Mem_DcacheRd;\n+    assign sim_data_sel = (Mem_DcacheWidth == 2'b00 ? 4'b0001 :\n+                           Mem_DcacheWidth == 2'b01 ? 4'b0011 : 4'b1111)\n+                          << Mem_DcacheAddr[1:0];\n+    assign sim_data_write = EXMem_Rs2Data << (8*Mem_DcacheAddr[1:0]);\n+    assign Dcache_DataRd = !Mem_DcacheEn || !Mem_DcacheRd ? 32'b0 :\n+        Mem_DcacheWidth == 2'b00 ?\n+            (Mem_DcacheSign ? {{24{sim_read_shifted[7]}}, sim_read_shifted[7:0]} :\n+                               {24'b0, sim_read_shifted[7:0]}) :\n+        Mem_DcacheWidth == 2'b01 ?\n+            (Mem_DcacheSign ? {{16{sim_read_shifted[15]}}, sim_read_shifted[15:0]} :\n+                               {16'b0, sim_read_shifted[15:0]}) : sim_data_read;\n+`else\n \tDcache i_Dcache(\n \t\t.clk(clk),\n \t\t.rst_n(rst_n),\n@@ -386,6 +413,7 @@\n \t\t.Icache_NextPC(Fetch_NextPC),\n \t\t.Icache_Instr(Icache_Instr)\n \t);\n+`endif // !SIMULATION\n \t\n \tPipeStage #(\n \t\t.STAGE_WIDTH(`PIPE_MemWb_LEN)\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

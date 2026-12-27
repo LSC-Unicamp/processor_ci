@@ -63,6 +63,77 @@
   "elaboration": {
     "top": "mkCore"
   },
+  "tool_options": {
+    "simulation": {
+      "defines": [
+        "RV64",
+        "ISA_I",
+        "ISA_M",
+        "ISA_A",
+        "ISA_C",
+        "ISA_PRIV_M",
+        "ISA_PRIV_U",
+        "SHIFT_BARREL",
+        "MULT_SYNTH",
+        "Near_Mem_Caches",
+        "FABRIC64",
+        "WATCH_TOHOST"
+      ],
+      "flags": {
+        "verilator": [
+          "--no-timing"
+        ]
+      }
+    },
+    "asic": {
+      "defines": [
+        "RV64",
+        "ISA_I",
+        "ISA_M",
+        "ISA_A",
+        "ISA_C",
+        "ISA_PRIV_M",
+        "ISA_PRIV_U",
+        "SHIFT_BARREL",
+        "MULT_SYNTH",
+        "Near_Mem_Caches",
+        "FABRIC64",
+        "WATCH_TOHOST"
+      ]
+    },
+    "fpga_metrics": {
+      "defines": [
+        "RV64",
+        "ISA_I",
+        "ISA_M",
+        "ISA_A",
+        "ISA_C",
+        "ISA_PRIV_M",
+        "ISA_PRIV_U",
+        "SHIFT_BARREL",
+        "MULT_SYNTH",
+        "Near_Mem_Caches",
+        "FABRIC64",
+        "WATCH_TOHOST"
+      ]
+    },
+    "fpga_hardware": {
+      "defines": [
+        "RV64",
+        "ISA_I",
+        "ISA_M",
+        "ISA_A",
+        "ISA_C",
+        "ISA_PRIV_M",
+        "ISA_PRIV_U",
+        "SHIFT_BARREL",
+        "MULT_SYNTH",
+        "Near_Mem_Caches",
+        "FABRIC64",
+        "WATCH_TOHOST"
+      ]
+    }
+  },
   "description": "Maximum Flute configuration - RV64ACIMU with M and U privilege modes, write-through L1 caches",
   "notes": "Maximum working configuration with 64-bit and ACIMU extensions with write-through L1 caches. Verified working with both Makefile (RV64ACIMU_Flute_bluesim) and direct bsc compilation.",
   "isa": {
@@ -71,7 +142,12 @@
   },
   "preparation": {
     "generator": {
-      "command": "find src_Core src_Testbench -type f -name '*.bo' -delete && find src_Core src_Testbench -type f -name '*.ba' -delete && mkdir -p .processor_ci_bsc/flute_maximum && bsc -verilog -g mkCore -u -bdir .processor_ci_bsc/flute_maximum -aggressive-conditions -demote-errors G0010:G0020:G0023:G0036:G0117 -D RV64 -D ISA_I -D ISA_M -D ISA_A -D ISA_C -D ISA_PRIV_M -D ISA_PRIV_U -D SHIFT_BARREL -D MULT_SYNTH -D Near_Mem_Caches -D FABRIC64 -D WATCH_TOHOST -D ISA_F -D ISA_D -D INCLUDE_FDIV -D INCLUDE_FSQRT -D INCLUDE_GDB_CONTROL -D ISA_PRIV_S -D SV39 -p %/Libraries:src_Core/BSV_Additional_Libs:src_Core/Cache_Config:src_Core/Core:src_Core/CPU:src_Core/Debug_Module:src_Core/ISA:src_Core/Near_Mem_IO:src_Core/Near_Mem_VM_WB_L1:src_Core/PLIC:src_Core/RegFiles:src_Testbench/Fabrics/AXI4:src_Testbench/SoC src_Core/Core/Core.bsv"
+      "command": "find src_Core src_Testbench -type f -name '*.bo' -delete && find src_Core src_Testbench -type f -name '*.ba' -delete && mkdir -p .processor_ci_bsc/flute_maximum && bsc -verilog -g mkCore -u -bdir .processor_ci_bsc/flute_maximum -aggressive-conditions -demote-errors G0010:G0020:G0023:G0036:G0117 -D RV64 -D ISA_I -D ISA_M -D ISA_A -D ISA_C -D ISA_PRIV_M -D ISA_PRIV_U -D SHIFT_BARREL -D MULT_SYNTH -D Near_Mem_Caches -D FABRIC64 -D WATCH_TOHOST -D ISA_F -D ISA_D -D INCLUDE_FDIV -D INCLUDE_FSQRT -D INCLUDE_GDB_CONTROL -D ISA_PRIV_S -D SV39 -p %/Libraries:src_Core/BSV_Additional_Libs:src_Core/Cache_Config:src_Core/Core:src_Core/CPU:src_Core/Debug_Module:src_Core/ISA:src_Core/Near_Mem_IO:src_Core/Near_Mem_VM_WB_L1:src_Core/PLIC:src_Core/RegFiles:src_Testbench/Fabrics/AXI4:src_Testbench/SoC src_Core/Core/Core.bsv",
+      "command_sha256": "773ed68f6ba986f4f26fba973c7bd23d7f6bc248e435791a656a7de9ab41164c",
+      "timeout_seconds": 900,
+      "base_revision": "9b2b056527429e509c719c417a588b3ea594949b",
+      "source_config_sha256": "e0b4b9c4b03bcad448532a26255818e68850e801cc3f4d4977f3aecac42ce77e",
+      "review_status": "source_pinned_pending_replay"
     }
   }
 }

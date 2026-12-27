@@ -38,8 +38,42 @@
   "elaboration": {
     "top": "hazard3_core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "submodules": [
+      {
+        "path": "test/sim/riscv-compliance/riscv-arch-test",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      },
+      {
+        "path": "test/formal/riscv-formal/riscv-formal",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      },
+      {
+        "path": "test/sim/riscv-tests/riscv-tests",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      },
+      {
+        "path": "test/sim/embench/embench-iot",
+        "action": "exclude_from_preparation",
+        "review_status": "source_pinned_pending_replay"
+      }
+    ]
   }
 }

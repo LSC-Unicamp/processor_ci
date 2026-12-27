@@ -41,8 +41,39 @@
   "elaboration": {
     "top": "ibex_top"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-Wno-lint",
+          "-Wno-TIMESCALEMOD",
+          "--timing"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "a15b32788eab5c1f386d8eb8a76979bba4fdb973",
+        "source_config_sha256": "373513fa7da8dfdf1504e111ee5066f61bae9afc9460f11f14f848d5d5d1400e",
+        "source_path": "overlay/_repos/soric_project/patches/soric_project.patch",
+        "diff_sha256": "fd77ab572e1d7815a02b39b7bf0cd1c21873148b60f76ceb9e527f9fa3ebf9c4",
+        "diff": "diff --git a/verilog/rtl/mem/sky130_sram_2kbyte_1rw1r_32x512_8.v b/verilog/rtl/mem/sky130_sram_2kbyte_1rw1r_32x512_8.v\nindex 463cc90..62e0f45 100644\n--- a/verilog/rtl/mem/sky130_sram_2kbyte_1rw1r_32x512_8.v\n+++ b/verilog/rtl/mem/sky130_sram_2kbyte_1rw1r_32x512_8.v\n@@ -99,21 +99,37 @@ reg [DATA_WIDTH-1:0]    mem [0:RAM_DEPTH-1];\n     end\r\n   end\r\n \r\n-  // Memory Read Block Port 0\r\n-  // Read Operation : When web0 = 1, csb0 = 0\r\n-  always @ (negedge clk0)\r\n-  begin : MEM_READ0\r\n-    if (!csb0_reg && web0_reg)\r\n-       dout0 <= #(DELAY) mem[addr0_reg];\r\n-  end\r\n-\r\n-  // Memory Read Block Port 1\r\n-  // Read Operation : When web1 = 1, csb1 = 0\r\n-  always @ (negedge clk1)\r\n-  begin : MEM_READ1\r\n-    if (!csb1_reg)\r\n-       dout1 <= #(DELAY) mem[addr1_reg];\r\n-  end\r\n+  // Memory Read Block Port 0\n+  // Read Operation : When web0 = 1, csb0 = 0\n+`ifdef SIMULATION\n+  always @(*)\n+  begin : MEM_READ0\n+    if (!csb0 && web0)\n+       dout0 = mem[addr0];\n+  end\n+`else\n+  always @ (negedge clk0)\n+  begin : MEM_READ0\n+    if (!csb0_reg && web0_reg)\n+       dout0 <= #(DELAY) mem[addr0_reg];\n+  end\n+`endif\n+\n+  // Memory Read Block Port 1\n+  // Read Operation : When web1 = 1, csb1 = 0\n+`ifdef SIMULATION\n+  always @(*)\n+  begin : MEM_READ1\n+    if (!csb1)\n+       dout1 = mem[addr1];\n+  end\n+`else\n+  always @ (negedge clk1)\n+  begin : MEM_READ1\n+    if (!csb1_reg)\n+       dout1 <= #(DELAY) mem[addr1_reg];\n+  end\n+`endif\n \r\n   function [31:0] readWord;\r\n     /* verilator public */\r\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

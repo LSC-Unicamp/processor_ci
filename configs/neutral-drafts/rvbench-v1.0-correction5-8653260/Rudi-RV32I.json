@@ -25,8 +25,35 @@
   "elaboration": {
     "top": "riscv_cpu"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "ghdl": [
+          "--std=08"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "f3d8bedecdb28088d5455285d8c296c55826deed",
+        "source_config_sha256": "55165f86767486a735668e12676b1635939bbec0a41a8f223d0f523b70b18dd2",
+        "source_path": "overlay/_repos/Rudi-RV32I/patches/Rudi-RV32I.patch",
+        "diff_sha256": "8929bce5e3137d3ff2d923efe1810bd4445b7d71fc2cbc304c024e9bc806fa36",
+        "diff": "diff --git a/src/cpu/program_counter.vhd b/src/cpu/program_counter.vhd\nindex 9772aa7..b6adb41 100644\n--- a/src/cpu/program_counter.vhd\n+++ b/src/cpu/program_counter.vhd\n@@ -72,7 +72,7 @@ architecture Behavioral of program_counter is\n    constant BRANCH_TEST_LTU                    : STD_LOGIC_VECTOR(2 downto 0) := \"110\";\n    constant BRANCH_TEST_GEU                    : STD_LOGIC_VECTOR(2 downto 0) := \"111\";\n \n-   constant RESET_VECTOR                       : STD_LOGIC_VECTOR(31 downto 0) := x\"F0000000\";\n+   constant RESET_VECTOR                       : STD_LOGIC_VECTOR(31 downto 0) := x\"00000000\";\n \n begin\n \n@@ -123,8 +123,8 @@ process(pc_mode, current_pc, a, pc_branch_offset, pc_jump_offset, take_branch, m\n                     when PC_JMP_RELATIVE_CONDITIONAL => next_instr <= current_pc + 4;\n                     when PC_JMP_RELATIVE             => next_instr <= (unsigned(current_pc)  + unsigned(pc_jump_offset)) AND x\"FFFFFFFC\";\n                     when PC_JMP_REG_RELATIVE         => next_instr <= (unsigned(a)           + unsigned(pc_jumpreg_offset)) AND x\"FFFFFFFC\";\n-                    when PC_RESET_STATE              => next_instr <= x\"F0000000\";\n-                    when others                      => next_instr <= x\"F0000000\";\n+                    when PC_RESET_STATE              => next_instr <= unsigned(RESET_VECTOR);\n+                    when others                      => next_instr <= unsigned(RESET_VECTOR);\n                 end case;\n             end if;\n         end if;\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

@@ -36,7 +36,12 @@
   "notes": "Run with Java 17 recommended. Generates `VexRiscv.v` at the repo root. Minimal feature set; may not include debug module.",
   "preparation": {
     "generator": {
-      "command": "sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true \"runMain vexriscv.demo.GenSmallest\""
+      "command": "sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true \"runMain vexriscv.demo.GenSmallest\"",
+      "command_sha256": "777f7a7443fb551ae07d734b267924af6aa88d76b56b89ff82dc307ca4c8d409",
+      "timeout_seconds": 900,
+      "base_revision": "2130484fe93c04edc0f17a4991108fdef9db89b3",
+      "source_config_sha256": "ad41022cb554b0855e67dcd3a0bef48afba563229eb0e247d352bdae35d49a77",
+      "review_status": "source_pinned_pending_replay"
     }
   }
 }

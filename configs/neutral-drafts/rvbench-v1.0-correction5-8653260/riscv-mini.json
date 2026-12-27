@@ -30,6 +30,16 @@
   "elaboration": {
     "top": "Core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "license": "BSD-3-Clause",
   "notes": "UCB-BAR (ucb-bar/riscv-mini), small 3-stage Chisel RV32I. Modern Chisel (6.2.0, circt.stage.ChiselStage) -- src/main/scala/mini/Main.scala is a plain `object Main extends App` with no config ambiguity (a single default MiniConfig()) and no diplomacy dependency, unlike Rift2Core/riscv-boom. pre_script runs `sbt \"runMain mini.Main --target-dir .\"`, which emits Tile.sv with both Tile and Core modules via ChiselStage.emitSystemVerilogFile directly into the working directory. Core is the processor proper, with 32-bit instruction and data ports; Tile adds 64-bit NASTI caches. The wrapper validates Core with a one-word startup address adjustment.",
   "isa": {
@@ -38,7 +48,12 @@
   },
   "preparation": {
     "generator": {
-      "command": "sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true \"runMain mini.Main --target-dir .\""
+      "command": "sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true \"runMain mini.Main --target-dir .\"",
+      "command_sha256": "4f4d610e4434a3a847f53bc7171f9c3797a871a3f847474896422509fd3a6192",
+      "timeout_seconds": 900,
+      "base_revision": "3eda724c437c73f3192fcbaaf76ae93b5eb870b0",
+      "source_config_sha256": "538b9ade5a87be0351457376a7a18c4e7414ffb930b536c78aae19a89672dbec",
+      "review_status": "source_pinned_pending_replay"
     }
   }
 }

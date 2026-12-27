@@ -26,6 +26,19 @@
   "elaboration": {
     "top": "starsea_core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-Wno-PINMISSING",
+          "-Wno-IMPLICIT",
+          "--timing"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"

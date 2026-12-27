@@ -26,6 +26,16 @@
   "elaboration": {
     "top": "Core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "notes": "Chisel 3.4.3 (SFC era -- no firtool). The repo main (cpu.MyCpuDriver) REQUIRES --memoryHexFile and emits Top = Core + hex-loaded Memory (a single-file mini computer); config/comments/riscv32-cpu-chisel.patch adds cpu.RvbEmit elaborating Core alone -- cores, not SoCs. Core keeps the memory requests on its ports (plus riscv-tests toasts: exit/gp/pc outputs). march rv32i (README: riscv-tests rv32ui only, no M/A/C). build.sc (mill) also exists but the CI era of this repo is sbt 1.4.9 (project/build.properties) -- one launcher chosen. Reviewed 2026-09-30, replacing the add-core auto-generated stub.",
   "isa": {
     "claim": "rv32i",
@@ -33,7 +43,28 @@
   },
   "preparation": {
     "generator": {
-      "command": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -batch \"runMain cpu.RvbEmit --target-dir generated\""
-    }
+      "command": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -batch \"runMain cpu.RvbEmit --target-dir generated\"",
+      "command_sha256": "67152d94dc6da7fada38e2832a988157eeffa69656cdb4c1b04a4246adcbb9e1",
+      "timeout_seconds": 3600,
+      "base_revision": "8fbcf8d1433092076998a85637368311793844af",
+      "source_config_sha256": "93649158e8a6c8f713a1db09f9581ac26befdab1a271d15cf5873b2d594c4595",
+      "review_status": "source_pinned_pending_replay"
+    },
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "8fbcf8d1433092076998a85637368311793844af",
+        "source_config_sha256": "93649158e8a6c8f713a1db09f9581ac26befdab1a271d15cf5873b2d594c4595",
+        "source_path": "overlay/_repos/riscv32-cpu-chisel/patches/riscv32-cpu-chisel.patch",
+        "diff_sha256": "8655334e386cb877b1dfe7e57430f1d829c6b485e3e31c5a2c5f5789652f1265",
+        "diff": "diff --git a/src/main/scala/RvbEmit.scala b/src/main/scala/RvbEmit.scala\nnew file mode 100644\nindex 0000000..e196846\n--- /dev/null\n+++ b/src/main/scala/RvbEmit.scala\n@@ -0,0 +1,10 @@\n+package cpu\n+\n+import chisel3.stage.ChiselStage\n+\n+// RV-Bench corpus entry point: elaborate the processor proper (cpu.Core) by\n+// itself. The repo's own MyCpuDriver emits Top, which bolts a hex-loaded\n+// Memory onto the core -- cores, not SoCs.\n+object RvbEmit extends App {\n+  (new ChiselStage).emitVerilog(new Core, args)\n+}\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

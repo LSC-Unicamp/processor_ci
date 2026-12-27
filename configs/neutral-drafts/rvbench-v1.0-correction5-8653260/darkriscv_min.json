@@ -18,6 +18,16 @@
   "elaboration": {
     "top": "darkriscv"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "description": "Minimal darkriscv configuration: RV32E (16 registers) on the 2-stage pipeline, with no CSRs, interrupts, ebreak, threads or coprocessor interface",
   "notes": "Named v1.3 design preset. Its chosen parameters must be applied and verified by RV-Bench before this configuration is used for measurements.",
   "isa": {

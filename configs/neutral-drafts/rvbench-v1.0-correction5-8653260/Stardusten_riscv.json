@@ -43,8 +43,36 @@
   "elaboration": {
     "top": "riscv"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "b2c2582497f6c46e7d2c4b6fb0e3832385c0569d",
+        "source_config_sha256": "528fd7f053cf3865b492624e3d0a53163075597d4f0f81698ad93bc29ddeb36d",
+        "source_path": "overlay/_repos/Stardusten_riscv/patches/Stardusten_riscv.patch",
+        "diff_sha256": "648f240893bf054031b8baae1be1bc2ba785997cac179b903344dc5bf4ee51fb",
+        "diff": "diff --git a/regfile.v b/regfile.v\nindex 6d8ac39..7e9e486 100644\n--- a/regfile.v\n+++ b/regfile.v\n@@ -25,11 +25,6 @@ initial begin\n end\n \n always @(*) begin\n-    // 写\n-    if (rst == `Disabled && we == `Enabled) begin\n-        regs[waddr] <= wdata;\n-    end\n-\n     // 读：如果同时读写同一个寄存器，则先写后读，即令读者读到的是写者要写入的值\n     if (rst == `Enabled) begin\n         rdata1 = `Zero;\n@@ -44,4 +39,11 @@ always @(*) begin\n     end\n end\n \n-endmodule\n\\ No newline at end of file\n+always @(posedge clk) begin\n+    if (rst == `Disabled && we == `Enabled && waddr != `NopRegAddr) begin\n+        regs[waddr] <= wdata;\n+    end\n+    regs[0] <= `Zero;\n+end\n+\n+endmodule\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

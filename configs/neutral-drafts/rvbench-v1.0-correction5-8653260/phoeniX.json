@@ -17,8 +17,36 @@
   "elaboration": {
     "top": "phoeniX"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "19bb1697d56cf5631294f248f13f634d40f37f26",
+        "source_config_sha256": "ea5423f98968dfe4232a34ba3f892725c4e784d81bba564f2b72f670187d4c0a",
+        "source_path": "overlay/_repos/phoeniX/patches/phoeniX.patch",
+        "diff_sha256": "cc8bac1e1c294f100620ad02492eabeb7b2298057394c3265063055bd2d86666",
+        "diff": "diff --git a/Synthesis/OSU018/phoeniX.v b/Synthesis/OSU018/phoeniX.v\nindex ed1ba4c..247f383 100644\n--- a/Synthesis/OSU018/phoeniX.v\n+++ b/Synthesis/OSU018/phoeniX.v\n@@ -847,19 +847,19 @@ module Hazard_Forward_Unit\n \n     always @(*) \n     begin\n-        if (source_index == destination_index_1 && enable_1 == 1'b1)\n+        if (source_index != 0 && source_index == destination_index_1 && enable_1 == 1'b1)\n         begin\n             forward_data <= data_1;\n             forward_enable <= 1'b1;\n         end\n             \n-        else if (source_index == destination_index_2 && enable_2 == 1'b1)\n+        else if (source_index != 0 && source_index == destination_index_2 && enable_2 == 1'b1)\n         begin\n             forward_data <= data_2;\n             forward_enable <= 1'b1;\n         end\n             \n-        else if (source_index == destination_index_3 && enable_3 == 1'b1)\n+        else if (source_index != 0 && source_index == destination_index_3 && enable_3 == 1'b1)\n         begin\n             forward_data <= data_3;\n             forward_enable <= 1'b1;\n@@ -1322,16 +1322,15 @@ module Register_File\n );\n \treg [WIDTH - 1 : 0] Registers [0 : 31];      \n \n-    integer i;    \t\n-    always @(posedge reset)\n+    integer i;\n+    always @(negedge CLK or posedge reset)\n     begin\n-        for (i = 0; i < 32; i = i + 1)\n-            Registers[i] = {WIDTH{1'b0}};\n-    end\n-\t\n-    always @(negedge CLK)\n-    begin\n-        if (write_enable == 1'b1 && write_index != 0)\n+        if (reset)\n+        begin\n+            for (i = 0; i < 32; i = i + 1)\n+                Registers[i] <= {WIDTH{1'b0}};\n+        end\n+        else if (write_enable == 1'b1 && write_index != 0)\n         begin\n             Registers[write_index] <= write_data;\n         end\n@@ -1349,4 +1348,4 @@ module Register_File\n         else\n             read_data_2 <= {WIDTH{1'bz}};\n     end\n-endmodule\n\\ No newline at end of file\n+endmodule\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

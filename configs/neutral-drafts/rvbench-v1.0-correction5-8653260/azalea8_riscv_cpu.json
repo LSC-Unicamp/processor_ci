@@ -28,8 +28,36 @@
   "elaboration": {
     "top": "cpu"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "22fac596adb11a63789e61632d6d63fbc783d010",
+        "source_config_sha256": "032ddc41ced662378553022eb4722968299ee63265489d16190d0d5c01d4464a",
+        "source_path": "overlay/_repos/azalea8_riscv_cpu/patches/azalea8_riscv_cpu.patch",
+        "diff_sha256": "1bcddb1a8c80e50bd54789a56787e37c4a1f24d17073f9a7e67fa0ebd99535d6",
+        "diff": "diff --git a/single_cycle_cpu/design/instruction_mem.v b/single_cycle_cpu/design/instruction_mem.v\nindex 14b5eac..cd28e1e 100644\n--- a/single_cycle_cpu/design/instruction_mem.v\n+++ b/single_cycle_cpu/design/instruction_mem.v\n@@ -9,6 +9,16 @@ reg [31: 0] inst_mem[63: 0];\n assign instruction = inst_mem[pc >> 2];\n \n initial begin\n+`ifdef SIMULATION\n+    string rvbench_memory_hex_file;\n+    integer processorci_init_index;\n+    for (processorci_init_index = 0; processorci_init_index < 64; processorci_init_index = processorci_init_index + 1) begin\n+        inst_mem[processorci_init_index] = 32'b0;\n+    end\n+    if (!$value$plusargs(\"MEMORY_HEX=%s\", rvbench_memory_hex_file))\n+        $fatal(1, \"MEMORY_HEX plusarg is required for verification memory\");\n+    $readmemh(rvbench_memory_hex_file, inst_mem);\n+`else\n     inst_mem[0] =\t32'hfe010113;          \t// addi\tsp,sp,-32\n     inst_mem[1] =\t32'h00812e23;          \t// sw\ts0,28(sp)\n     inst_mem[2] =\t32'h02010413;          \t// addi\ts0,sp,32\n@@ -102,6 +112,7 @@ initial begin\n     // inst_mem[32] = {20'b1, 5'd4, 7'b0010111}; // auipc\n \n     // inst_mem[33] = {12'd4, 5'd0, 3'b000, 5'd4, 7'b1100111}; // jalr\n+`endif\n end\n \n-endmodule\n\\ No newline at end of file\n+endmodule\ndiff --git a/single_cycle_cpu/design/pc.v b/single_cycle_cpu/design/pc.v\nindex 0e1df6a..3f208e8 100644\n--- a/single_cycle_cpu/design/pc.v\n+++ b/single_cycle_cpu/design/pc.v\n@@ -6,8 +6,12 @@ module pc(\n );\n \n always @(posedge clk) begin\n+`ifdef SIMULATION\n+    if(rst) pc <= 32'h0;\n+`else\n     if(rst) pc <= 32'h5c;\n+`endif\n     else pc <= next_pc;\n end\n \n-endmodule\n\\ No newline at end of file\n+endmodule\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

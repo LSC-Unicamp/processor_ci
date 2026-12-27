@@ -30,6 +30,31 @@ class ConfigMigrationTest(unittest.TestCase):
         self.assertEqual(draft["isa"], {"claim": "rv32i", "status": "declared"})
         self.assertEqual(row["qualification"], "not_run")
         self.assertIn("is_simulable", row["unmapped_fields"])
+        self.assertEqual(draft["tool_options"]["simulation"]["flags"]["verilator"],
+                         ["--language", "1800-2017"])
+
+        kianv, _ = migrate_entry(self.catalog.get("KianV"))
+        self.assertEqual(kianv["tool_options"]["simulation"]["defines"],
+                         ["NUM_ENTRIES_ITLB=64", "NUM_ENTRIES_DTLB=64"])
+        self.assertIn("-DNUM_ENTRIES_ITLB=64",
+                      kianv["tool_options"]["simulation"]["flags"]["verilator"])
+
+        patched, row = migrate_entry(self.catalog.get("Anfield"))
+        recipe = patched["preparation"]["reviewed_patches"][0]
+        self.assertEqual(recipe["kind"], "legacy_rvbench_patch")
+        self.assertEqual(recipe["review_status"], "source_pinned_pending_replay")
+        self.assertTrue(row["patch_review_required"])
+        self.assertNotIn("patch", row["unmapped_fields"])
+
+        generated, _ = migrate_entry(self.catalog.get("VexRiscv"))
+        generator = generated["preparation"]["generator"]
+        self.assertEqual(generator["base_revision"], self.catalog.get("VexRiscv").source_revision)
+        self.assertEqual(generator["review_status"], "source_pinned_pending_replay")
+
+        metrics, _ = migrate_entry(self.catalog.get("RISCuinho"))
+        self.assertEqual(metrics["tool_options"]["fpga_metrics"]["defines"], ["SIMULATION"])
+        asic, _ = migrate_entry(self.catalog.get("RS5"))
+        self.assertEqual(asic["tool_options"]["asic"]["flags"]["slang"], ["--single-unit"])
 
         vhdl, _ = migrate_entry(self.catalog.get("NOEL-V"))
         self.assertEqual(vhdl["source_sets"]["files"][0]["library"], "gaisler")

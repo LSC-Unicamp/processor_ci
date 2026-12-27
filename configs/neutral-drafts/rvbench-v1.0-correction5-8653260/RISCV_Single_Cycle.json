@@ -41,8 +41,36 @@
   "elaboration": {
     "top": "cpu"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "04006fbd9e7f535f2103ea30b06c72c84c6a31c8",
+        "source_config_sha256": "ed2f3b3dc2cbe996c1eab7138a7f20f3777979ae5f1432d47b1aa081b3cd725a",
+        "source_path": "overlay/_repos/RISCV_Single_Cycle/patches/RISCV_Single_Cycle.patch",
+        "diff_sha256": "9d504a10788973b328a5ebc3afea0b141b54aa2da2c7fd064856f83e948665af",
+        "diff": "diff --git a/Control_Unit/Main_decoder/Main_decoder.v b/Control_Unit/Main_decoder/Main_decoder.v\nindex fe4d754..f01d1c7 100644\n--- a/Control_Unit/Main_decoder/Main_decoder.v\n+++ b/Control_Unit/Main_decoder/Main_decoder.v\n@@ -14,6 +14,7 @@ module Main_decoder (\n // Instruções possíveis\n localparam lw =     7'b0000011,\n            sw =     7'b0100011,\n+           I_type = 7'b0010011,\n            R_type = 7'b0110011,\n            beq =    7'b1100011;\n \n@@ -40,6 +41,10 @@ always @(*) begin\n             RegWrite = 1'b1;\n             ALUOp = 2'b10;\n         end\n+        I_type: begin\n+            RegWrite = 1'b1;\n+            ALUSrc = 1'b1;\n+        end\n         beq: begin\n             ImmSrc = 2'b10;\n             Branch = 1'b1;\n@@ -48,4 +53,4 @@ always @(*) begin\n     endcase\n end\n \n-endmodule\n\\ No newline at end of file\n+endmodule\ndiff --git a/cpu/cpu.v b/cpu/cpu.v\nindex 6351f2a..8d601d5 100644\n--- a/cpu/cpu.v\n+++ b/cpu/cpu.v\n@@ -1,5 +1,6 @@\n module cpu (\n-    input clk   //!Sinal de clock\n+    input clk,  //!Sinal de clock\n+    input rst   //!Sinal de reset\n );\n \n     /* DECLARAÇÃO DOS WIRES (UTILIZADOS PARA INTERCONEXÃO DOS MÓDULOS) */\n@@ -22,6 +23,7 @@ module cpu (\n     //DATAPATH\n     datapath DATAPATH(\n       .clk(clk),                //!Clock\n+      .rst(rst),                //!Reset\n       .PCSrc(PCSrc),            //!Sinal de seleção do multiplexador MUX_PCNEXT\n       .ResultSrc(ResultSrc),    //!Sinal de seleção do multiplexador MUX_RESULT\n       .MemWrite(MemWrite),      //!Sinal de habilitação de escrita (ativo em 1) de DATA_MEMORY \n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

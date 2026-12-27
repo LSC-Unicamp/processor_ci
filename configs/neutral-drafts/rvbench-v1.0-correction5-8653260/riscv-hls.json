@@ -17,8 +17,37 @@
   "elaboration": {
     "top": "cpu_step"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "ghdl": [
+          "--std=08",
+          "-fsynopsys",
+          "-frelaxed"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "c2d40eb8ff6899b70f81cbb67690039c932a2c42",
+        "source_config_sha256": "373081a3dd2516fed8652928b4814d3200cae9d5cc54a1de73c0e75e4c37f962",
+        "source_path": "overlay/_repos/riscv-hls/patches/riscv-hls.patch",
+        "diff_sha256": "4727bc89becdbe12631fd2f7e9c9264d251b2b6417db80a90969132f1ae3b8b3",
+        "diff": "diff --git a/riscv-core/vivado/nexys4-ddr/nexys4-ddr.srcs/sources_1/bd/toplevel/ipshared/f547/hdl/vhdl/cpu_step.vhd b/riscv-core/vivado/nexys4-ddr/nexys4-ddr.srcs/sources_1/bd/toplevel/ipshared/f547/hdl/vhdl/cpu_step.vhd\nindex 479b259..ef971bd 100755\n--- a/riscv-core/vivado/nexys4-ddr/nexys4-ddr.srcs/sources_1/bd/toplevel/ipshared/f547/hdl/vhdl/cpu_step.vhd\n+++ b/riscv-core/vivado/nexys4-ddr/nexys4-ddr.srcs/sources_1/bd/toplevel/ipshared/f547/hdl/vhdl/cpu_step.vhd\n@@ -992,8 +992,8 @@ begin\n             end if;\n         end if;\n     end process;\n     zext_ln158_reg_2575(63 downto 6) <= \"0000000000000000000000000000000000000000000000000000000000\";\n-    dc_simm_S_reg_2675(4) <= '0';\n+    dc_simm_S_reg_2675(4) <= mem1_q0(3);\n     res_imm_U_reg_2682(11 downto 0) <= \"000000000000\";\n     dc_br_offset_reg_2688(0) <= '0';\n \n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

@@ -21,8 +21,51 @@
   "elaboration": {
     "top": "klessydra_t0_3th_core"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "ghdl": [
+          "--std=08",
+          "-frelaxed",
+          "-Wno-hide",
+          "-fsynopsys",
+          "--latches"
+        ]
+      }
+    },
+    "wrapper_validation": {
+      "flags": {
+        "ghdl": [
+          "--std=08",
+          "-frelaxed",
+          "-Wno-hide",
+          "-fsynopsys",
+          "--latches",
+          "-DPIPELINED_WISHBONE"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "f6b4de64de1e0299f833197690ca3522f5ced6dd",
+        "source_config_sha256": "693fefe7f0045504d99a132bfdd245fc0470851ae1e9b6ab339a525a043c0ba6",
+        "source_path": "overlay/_repos/T03x/patches/T03x.patch",
+        "diff_sha256": "6d3a17f9fd6df7b2f8c79c9f4b386b109da15bd2429cc3c9618c5fc3bb56c62f",
+        "diff": "diff --git a/klessydra-t0-3th/RTL-CSR_Unit.vhd b/klessydra-t0-3th/RTL-CSR_Unit.vhd\nindex 91b8c9b..ce18e46 100755\n--- a/klessydra-t0-3th/RTL-CSR_Unit.vhd\n+++ b/klessydra-t0-3th/RTL-CSR_Unit.vhd\n@@ -121,7 +121,7 @@ begin\n                                           to_unsigned(harc_IE, THREAD_ID_SIZE), 32));\r\n \r\n     MIRQ(h) <= \"0000000000000000000000000\" & irq_id_i & \"00\";\r\n-\tpc_IE_replicated(harc_IE) <= pc_IE;\r\n+\tpc_IE_replicated(h) <= pc_IE when harc_IE = h else (others => '0');\n     csr_instr_req_replicated(h) <= '1' when csr_instr_req = '1' and harc_to_csr = h else '0';\r\n     trap_hndlr(h)               <= '1' when pc_IE_replicated(h) = MTVEC_RESET_VALUE(h)  else '0' when (pc_IE_replicated(h) = MEPC_internal(h)) or (pc_IE_replicated(h) = std_logic_vector(unsigned(MEPC_internal(h)) + 4));\r\n \r\ndiff --git a/klessydra-t0-3th/RTL-Processing_Pipeline.vhd b/klessydra-t0-3th/RTL-Processing_Pipeline.vhd\nindex 0894877..4987de4 100755\n--- a/klessydra-t0-3th/RTL-Processing_Pipeline.vhd\n+++ b/klessydra-t0-3th/RTL-Processing_Pipeline.vhd\n@@ -171,8 +171,9 @@ begin\n   store_err <= data_gnt_i and data_err_i and data_we_o_wire;\r\n \r\n   data_addr_o <= data_addr_internal_wire(31 downto 2) & \"00\";\r\n-  data_be_o <= to_stdlogicvector(to_bitvector(data_be_internal) sll\r\n-                                 to_integer(unsigned(data_addr_internal_wire(1 downto 0))));\r\n+  data_be_o <= std_logic_vector(shift_left(\n+    unsigned(data_be_internal),\n+    to_integer(unsigned(data_addr_internal_wire(1 downto 0)))));\n \r\n   instr_addr_o <= pc_IF;\r\n \r\n@@ -255,9 +256,22 @@ begin\n   end process;\r\n   instr_rvalid_ID <= (instr_rvalid_i or instr_rvalid_state);\r\n \r\n-  instr_word_ID_lat  <= instr_rdata_i when instr_rvalid_i = '1';\r\n-  pc_ID_lat          <= pc_ID         when instr_rvalid_ID = '1' else (others => '0') when rst_ni = '0';\r\n-  harc_ID_lat        <= harc_ID_wire  when instr_rvalid_ID = '1' else 0 when rst_ni = '0';\r\n+  decode_latches : process(clk_i, rst_ni)\n+  begin\n+    if rst_ni = '0' then\n+      instr_word_ID_lat <= (others => '0');\n+      pc_ID_lat         <= (others => '0');\n+      harc_ID_lat       <= 0;\n+    elsif rising_edge(clk_i) then\n+      if instr_rvalid_i = '1' then\n+        instr_word_ID_lat <= instr_rdata_i;\n+      end if;\n+      if instr_rvalid_ID = '1' then\n+        pc_ID_lat   <= pc_ID;\n+        harc_ID_lat <= harc_ID_wire;\n+      end if;\n+    end if;\n+  end process decode_latches;\n \r\n \r\n \r\n@@ -578,11 +592,13 @@ begin\n \r\n \r\n \r\n-  fsm_IE_sync : process(clk_i, rst_ni)\r\n-\r\n-    variable row : line;\r\n-\r\n-  begin\r\n+  fsm_IE_sync : process(clk_i, rst_ni)\n+\n+    -- pragma translate_off\n+    variable row : line;\n+    -- pragma translate_on\n+\n+  begin\n     if rst_ni = '0' then\r\n       WB_RD <= std_logic_vector(to_unsigned(0, 32));\r\n       WB_RD_EN            <= '0';\r\n@@ -665,23 +681,23 @@ begin\n \r\n             if decoded_instruction_IE(SLLI_bit_position) = '1' then\r\n               WB_RD_EN <= '1';\r\n-              WB_RD <=\r\n-                to_stdlogicvector(to_bitvector(RS1_Data_IE)\r\n-                                  sll to_integer(unsigned(SHAMT(instr_word_IE_wire))));\r\n+              WB_RD <= std_logic_vector(\n+                shift_left(unsigned(RS1_Data_IE),\n+                           to_integer(unsigned(SHAMT(instr_word_IE_wire)))));\n             end if;\r\n \r\n             if decoded_instruction_IE(SRLI7_bit_position) = '1' then\r\n               WB_RD_EN <= '1';\r\n-              WB_RD <=\r\n-                to_stdlogicvector(to_bitvector(RS1_Data_IE)\r\n-                                  srl to_integer(unsigned(SHAMT(instr_word_IE_wire))));\r\n+              WB_RD <= std_logic_vector(\n+                shift_right(unsigned(RS1_Data_IE),\n+                            to_integer(unsigned(SHAMT(instr_word_IE_wire)))));\n             end if;\r\n \r\n             if decoded_instruction_IE(SRAI7_bit_position) = '1' then\r\n               WB_RD_EN <= '1';\r\n-              WB_RD <=\r\n-                to_stdlogicvector(to_bitvector(RS1_Data_IE)\r\n-                                  sra to_integer(unsigned(SHAMT(instr_word_IE_wire))));\r\n+              WB_RD <= std_logic_vector(\n+                shift_right(signed(RS1_Data_IE),\n+                            to_integer(unsigned(SHAMT(instr_word_IE_wire)))));\n             end if;\r\n \r\n             if decoded_instruction_IE(LUI_bit_position) = '1' then\r\n@@ -742,25 +758,22 @@ begin\n \r\n             if decoded_instruction_IE(SLLL_bit_position) = '1' then\r\n               WB_RD_EN <= '1';\r\n-              WB_RD <=\r\n-                to_stdlogicvector(to_bitvector(RS1_Data_IE)\r\n-                                  sll to_integer(unsigned(RS2_Data_IE\r\n-                                                          (4 downto 0))));\r\n+              WB_RD <= std_logic_vector(\n+                shift_left(unsigned(RS1_Data_IE),\n+                           to_integer(unsigned(RS2_Data_IE(4 downto 0)))));\n             end if;\r\n             if decoded_instruction_IE(SRLL7_bit_position) = '1' then\r\n               WB_RD_EN <= '1';\r\n-              WB_RD <=\r\n-                to_stdlogicvector(to_bitvector(RS1_Data_IE)\r\n-                                  srl to_integer(unsigned(RS2_Data_IE\r\n-                                                          (4 downto 0))));\r\n+              WB_RD <= std_logic_vector(\n+                shift_right(unsigned(RS1_Data_IE),\n+                            to_integer(unsigned(RS2_Data_IE(4 downto 0)))));\n             end if;\r\n \r\n             if decoded_instruction_IE(SRAA7_bit_position) = '1' then\r\n               WB_RD_EN <= '1';\r\n-              WB_RD <=\r\n-                to_stdlogicvector(to_bitvector(RS1_Data_IE)\r\n-                                  sra to_integer(unsigned(RS2_Data_IE\r\n-                                                          (4 downto 0))));\r\n+              WB_RD <= std_logic_vector(\n+                shift_right(signed(RS1_Data_IE),\n+                            to_integer(unsigned(RS2_Data_IE(4 downto 0)))));\n             end if;\r\n \r\n             if decoded_instruction_IE(JAL_bit_position) = '1' or decoded_instruction_IE(JALR_bit_position) = '1' then\r\ndiff --git a/klessydra-t0-3th/RTL-Program_Counter_unit.vhd b/klessydra-t0-3th/RTL-Program_Counter_unit.vhd\nindex c55b8e5..c972b56 100755\n--- a/klessydra-t0-3th/RTL-Program_Counter_unit.vhd\n+++ b/klessydra-t0-3th/RTL-Program_Counter_unit.vhd\n@@ -134,8 +134,10 @@ begin\n   taken_branch_pc_lat      <= taken_branch_pc_lat_internal;\r\n   incremented_pc           <= incremented_pc_internal;\r\n   taken_branch_pending     <= taken_branch_pending_internal;\r\n-  except_condition_pending <= except_condition_pending_internal;\r\n-  irq_pending              <= irq_pending_internal;\r\n+  except_condition_pending <= except_condition_pending_internal;\n+  irq_pending              <= irq_pending_internal;\n+  served_except_condition_lat <= served_except_condition(harc_IF_internal)\n+                                 when rst_ni = '1' else '0';\n \r\n   hardware_context_counter : process(all)\r\n   begin\r\n@@ -150,7 +152,7 @@ begin\n \r\n   pc_IF <= pc(harc_IF_internal);\r\n \r\n-  boot_pc                               <= boot_addr_i(31 downto 8) & std_logic_vector(to_unsigned(128, 8));\r\n+  boot_pc                               <= boot_addr_i;\n   mepc_incremented_pc_internal(harc_IE) <= MEPC(harc_IE);\r\n   mepc_interrupt_pc_internal(harc_IE)   <= MEPC(harc_IE) when MCAUSE(harc_IE)(30) = '0' else std_logic_vector(unsigned(MEPC(harc_IE)) + 4);\r\n   pc_update_logic : for h in harc_range generate\r\n@@ -197,10 +199,8 @@ begin\n         wfi_condition_pending(h)         <= '0';\r\n         served_except_condition(h)       <= '0';\r\n         served_mret_condition(h)         <= '0';\r\n-        served_except_condition_lat      <= '0';\r\n-      elsif rising_edge(clk_i) then\r\n-        served_except_condition_lat <= served_except_condition(h);\r\n-        if reset_state = '1' then\r\n+      elsif rising_edge(clk_i) then\n+        if reset_state = '1' then\n           pc(h) <= boot_pc;\r\n         else\r\n           pc_update(MTVEC(h), instr_gnt_i, taken_branch_replicated(h), wfi_condition_pending(h), set_wfi_condition_replicated(h), taken_branch_pending_internal(h),\r\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }

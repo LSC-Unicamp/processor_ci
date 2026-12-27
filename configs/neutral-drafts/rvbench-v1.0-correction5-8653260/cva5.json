@@ -110,8 +110,45 @@
   "elaboration": {
     "top": "cva5"
   },
+  "tool_options": {
+    "simulation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017"
+        ]
+      }
+    },
+    "wrapper_validation": {
+      "flags": {
+        "verilator": [
+          "--language",
+          "1800-2017",
+          "-DPIPELINED_WISHBONE"
+        ]
+      }
+    }
+  },
   "isa": {
     "claim": "rv32i",
     "status": "declared"
+  },
+  "preparation": {
+    "reviewed_patches": [
+      {
+        "kind": "legacy_rvbench_patch",
+        "review_status": "source_pinned_pending_replay",
+        "base_revision": "2acf79fa87a94869eb8650c9b5805f14a7d3d9f8",
+        "source_config_sha256": "f09a3483e62ed325307018ed061e1b2a0b35ca756ca37df2d54edbabd90fa786",
+        "source_path": "overlay/_repos/cva5/patches/cva5.patch",
+        "diff_sha256": "facab3f4734ad7c5d52e6bacae0953e269b4b9a6b42d7614ed0718c58efcfb9d",
+        "diff": "diff --git a/core/execution_units/gc_unit.sv b/core/execution_units/gc_unit.sv\nindex 01887d3..4a34f21 100644\n--- a/core/execution_units/gc_unit.sv\n+++ b/core/execution_units/gc_unit.sv\n@@ -377,7 +377,6 @@ generate if (CONFIG.MODES != BARE) begin : gen_gc_m_mode\n     assign gc.exception.code = exception_code[exception_source];\n     assign gc.exception.tval = exception_tval[exception_source];\n     assign gc.exception.pc = |exception_valid ? exception_pc[exception_source] : issue_stage.pc;\n-    assign gc.exception.valid = |exception_valid;\n     assign gc.exception.source = exception_valid;\n \n     assign interrupt_taken = interrupt_pending & (state == WAIT_INTERRUPT) & (next_state == PRE_ISSUE_FLUSH) & ~gc.exception.valid & ~csr_frontend_flush;\n",
+        "patch_subdir": null,
+        "apply_options": [
+          "--binary",
+          "--ignore-space-change"
+        ]
+      }
+    ]
   }
 }
