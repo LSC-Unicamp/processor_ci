@@ -45,6 +45,33 @@ RTL test failures. None has a current `fully_qualified` public receipt. The
 passing direct replays do not become admitted `adapter/.../transaction-v1`
 receipts just because they exercise comparable transactions.
 
+### Shared frontend-input correction and public retry
+
+Later on 2026-12-27, Wrapper was updated to pass a finite set of selected
+GHDL and Verilator options to port observation and candidate compilation.
+GHDL routes `--latches` only to synthesis; defaulted top generics use their
+source defaults. Verilator accepts one selected `--language` version and pins
+all files in selected include directories before observation, staging, and
+compilation. A direct synthetic fixture reached candidate compilation with
+GHDL options, and another reached it with Verilator language and an included
+header. The public imported-bundle workflow was then rerun for all four:
+
+| Config | Interface observation | Next public step | Final public verdict |
+| --- | --- | --- | --- |
+| `leaf` | pass with selected GHDL options and default generic | `detect-bus` cannot classify its noncanonical Wishbone names | unsupported |
+| `potato` | unsupported at record-typed `test_context_out` | none | unsupported |
+| `Grande-Risco-5_complete` | pass with selected Verilator language and pinned include files | `detect-bus` cannot classify its noncanonical Wishbone names | unsupported |
+| `Grande-Risco-5_max` | pass with the same frontend inputs | same detector boundary | unsupported |
+
+The later result supersedes the initial `inspect-interface` blocker above;
+the initial attempts remain retained as the before-correction observation.
+No public candidate compile or workload ran on the four archived bundles, so
+the direct replay results in the first table remain diagnostic only. Potato's
+record output is flattened by GHDL into two generated Verilog ports; treating
+it as a scalar without a typed binding would be unsound. The detector and
+record-port limits require separate source-backed changes before any of these
+bundles can earn a public qualification receipt.
+
 To test diagnostic sensitivity without changing an original wrapper, a private
 copy of potato's VHDL wrapper in
 `/tmp/processorci-potato-ack-mutation-20261227` tied the processor's Wishbone
