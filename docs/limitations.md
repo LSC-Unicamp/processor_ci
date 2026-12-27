@@ -49,9 +49,10 @@
   `profile-run` batches exact admitted versions and preserves separate run
   receipts; it does not automatically revalidate them for new upstream commits.
 - `--workload-package` snapshots and preflights a user sparse package against
-  the selected ISA and checked target facts. The current core-specific RTL
-  executors accept only their reviewed directed images, so a custom package
-  with no matching executor is retained as blocked, never reported as passed.
+  the selected ISA and checked target facts. The Controller/Communication
+  serial executor currently has one reviewed PicoRV32 profile with 4096-byte
+  unified RAM. Other target profiles remain blocked until their reset PC,
+  memory map, wrapper and transport are checked. Preflight is never an RTL pass.
 - Inspector's checked ISA handoff is deferred. The admitted ISA profile drives
   test selection, and unverified cases remain blocked.
 - The execution-target proposal probe covers one pinned VexRiscv direct-memory

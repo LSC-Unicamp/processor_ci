@@ -43,6 +43,10 @@ from processorci.rtl_target import (
     materialize_vex_basic_harness, probe_vex_basic_target,
     vex_basic_applicability, vex_basic_fact_claims,
 )
+from processorci.serial_workload_target import (
+    materialize_pico_serial_harness, package_word_writes, pico_serial_fact_claims,
+    run_pico_serial_workload,
+)
 from processorci.stage_configs import publish_perf_stage_config
 from processorci.test_profiles import select_test_isa_profile
 from processorci.target_facts import build_target_fact_receipt
@@ -825,6 +829,14 @@ def onboard(
                                   and isa_profile is not None
                                   and isa_profile.provenance == "source_backed_assumption"
                                   and case.case_id == PICO_TEST_CASE_ID), None)
+                serial_package_error = None
+                if (custom_workload is not None
+                        and revision.url == "https://github.com/yosyshq/picorv32.git"
+                        and revision.sha == PICO_CORE_REVISION):
+                    try:
+                        package_word_writes(custom_workload.document)
+                    except ValueError as exc:
+                        serial_package_error = str(exc)
                 direct_files = None
                 direct_pins = None
                 if direct_case is not None:
@@ -907,6 +919,44 @@ def onboard(
                     )
                     for name in ("tb.sv", "processor_ci_defines.vh", "program.hex",
                                  "wrapper.sv", "target_profile.json"):
+                        store.record_artifact(run_id, "target_facts", harness_root / name)
+                elif (custom_workload is not None
+                      and serial_package_error is None
+                      and revision.url == "https://github.com/yosyshq/picorv32.git"
+                      and revision.sha == PICO_CORE_REVISION
+                      and wrapper_result.candidate_sha256 == PICO_WRAPPER_CANDIDATE_SHA256
+                      and isa_profile is not None
+                      and isa_profile.provenance == "source_backed_assumption"):
+                    harness_root = work_root / "tests" / "pico-serial-harness"
+                    materialize_pico_serial_harness(
+                        output_root=harness_root, handoff=wrapper_result,
+                        document=custom_workload.document,
+                        package_path=custom_workload.path,
+                        package_sha256=custom_workload.sha256,
+                    )
+                    claims = pico_serial_fact_claims(
+                        harness_root=harness_root, document=custom_workload.document,
+                        communication_serial_sha256=_checked_component_digest(
+                            communication_root, "core/serial.py"),
+                    )
+                    target_facts = build_target_fact_receipt(
+                        wrapper_handoff=wrapper_result,
+                        controller_root=controller_root,
+                        communication_root=communication_root,
+                        claims=claims,
+                        expected_controller_revision=selected_pins["controller"],
+                        expected_communication_revision=selected_pins["communication"],
+                        source_root=revision.checkout, source_paths=("picorv32.v",),
+                        **({"discover_report_path": report,
+                            "discover_report_sha256": hashlib.sha256(report.read_bytes()).hexdigest()}
+                           if admitted_profile is None else {}),
+                        evidence_root=harness_root,
+                        evidence_paths=("tb.sv", "processor_ci_defines.vh",
+                                        "wrapper.sv", "package.json",
+                                        "target_profile.json"),
+                    )
+                    for name in ("tb.sv", "processor_ci_defines.vh", "wrapper.sv",
+                                 "package.json", "target_profile.json"):
                         store.record_artifact(run_id, "target_facts", harness_root / name)
                 else:
                     target_facts = build_target_fact_receipt(
@@ -993,9 +1043,44 @@ def onboard(
                             except ValueError as exc:
                                 outcome["status"] = "blocked"
                                 outcome["reasons"] = [f"target:{exc}"]
+                        elif (custom_workload is not None
+                              and selected_case.case_id == custom_workload.case_id
+                              and revision.url == "https://github.com/yosyshq/picorv32.git"):
+                            case_root = work_root / "tests" / "pico-serial-run"
+                            try:
+                                executed = run_pico_serial_workload(
+                                    handoff=wrapper_result,
+                                    document=custom_workload.document,
+                                    package_path=custom_workload.path,
+                                    package_sha256=custom_workload.sha256,
+                                    source_root=revision.checkout,
+                                    controller_root=controller_root,
+                                    communication_root=communication_root,
+                                    output_root=case_root,
+                                )
+                                outcome["status"] = executed["status"]
+                                outcome["execution"] = executed
+                                (case_root / "result.json").write_text(
+                                    json.dumps(executed, indent=2, sort_keys=True) + "\n")
+                                for name in ("result.json", "tb.sv", "package.json",
+                                             "processor_ci_defines.vh", "wrapper.sv",
+                                             "target_profile.json",
+                                             "compile.stdout.log", "compile.stderr.log",
+                                             "run.stdout.log", "run.stderr.log"):
+                                    path = case_root / name
+                                    if path.is_file():
+                                        store.record_artifact(run_id, "tests_case", path)
+                            except ValueError as exc:
+                                outcome["status"] = "blocked"
+                                outcome["reasons"] = [f"target:{exc}"]
                         else:
                             outcome["status"] = "blocked"
                             outcome["reasons"] = ["target:no_selected_executor"]
+                    if (outcome["status"] == "blocked" and custom_workload is not None
+                            and serial_package_error is not None
+                            and selected_case.case_id == custom_workload.case_id):
+                        outcome["reasons"] = [f"target:{serial_package_error}",
+                                              *outcome["reasons"]]
                     if outcome["status"] == "blocked" and outcome["reasons"]:
                         outcome["first_diagnostic"] = outcome["reasons"][0]
                     elif outcome["status"] == "failed":

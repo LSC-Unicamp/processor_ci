@@ -9,6 +9,7 @@ from processorci.pico_target import (
     _rv32i_source_assumption, materialize_pico_basic_harness,
     select_pico_rv32i_pilot,
 )
+from processorci.serial_workload_target import package_word_writes, render_serial_bench
 
 
 def test_pilot_assumption_requires_selected_core_parameters() -> None:
@@ -39,3 +40,31 @@ def test_unqualified_pico_never_materializes_or_selects_target(tmp_path: Path) -
         materialize_pico_basic_harness(output_root=root, handoff=handoff,
                                        case=SimpleNamespace(), tests_root=tmp_path)
     assert not root.exists()
+
+
+def test_custom_serial_plan_uses_controller_and_communication_commands() -> None:
+    package = {
+        "isa": "rv32i",
+        "entry": 0,
+        "segments": [
+            {"address": 0, "file_size": 4, "memory_size": 4,
+             "hex": "93001000"},
+            {"address": 60, "file_size": 0, "memory_size": 8, "hex": ""},
+        ],
+        "oracle": {"address": 60},
+        "completion": {"max_cycles": 3000},
+    }
+    assert package_word_writes(package) == ((0, 0x00100093),)
+    bench = render_serial_bench(package)
+    for command in ("8'h53", "8'h52", "send_command(8'h57, 24'd0)",
+                    "send_word(32'h00100093)", "send_command(8'h44, 24'd15)",
+                    "send_command(8'h54, 24'd3000)", "send_command(8'h75, 24'd0)",
+                    "send_command(8'h4c, 24'd15)", "send_command(8'h4c, 24'd16)"):
+        assert command in bench
+    package["entry"] = 4
+    with pytest.raises(ValueError, match="reset PC"):
+        package_word_writes(package)
+    package["entry"] = 0
+    package["segments"][1]["address"] = 4092
+    with pytest.raises(ValueError, match="exceeds Controller RAM"):
+        package_word_writes(package)

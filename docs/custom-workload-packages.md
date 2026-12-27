@@ -27,8 +27,17 @@ in the manifest, so an ELF path alone is insufficient.
 
 ProcessorCI checks the exact package bytes, ISA fit, memory map, image loading,
 reset PC, clocks, timeouts, and completion observer. It saves the selected
-package and preflight outcome with the run. Current RTL executors accept only
-their reviewed directed images; a custom package without a matching executor
-is reported as blocked. Package validation or preflight never counts as an RTL
-pass. Existing commands without `--workload-package` keep their full compatible
-Tests selection.
+package and preflight outcome with the run. A compatible RTL target uses the
+Controller and Communication UART contract: stop and reset the core, write
+the sparse program words, set the tohost address and timeout, execute, and read
+back both status words. The selected generated wrapper connects the core to
+that Controller. No workload-specific core RTL is required.
+
+The first executable target is the reviewed PicoRV32 32-bit serial profile:
+reset PC 0, unified 4096-byte Controller memory, aligned tohost, and at most
+256 nonzero UART word writes. Its source, wrapper and Controller/Communication
+pins must match the reviewed profile. Other wrappers and packages outside
+those limits remain blocked pending a checked target profile; this does not
+imply their RTL is incorrect. A preflight pass never counts as an RTL pass.
+Existing commands without `--workload-package` keep their compatible Tests
+selection.
