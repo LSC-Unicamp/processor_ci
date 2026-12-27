@@ -54,10 +54,10 @@
   profiles, each with 4096-byte banks and a 256-write load limit. The exact
   selected core and qualified Wrapper bytes must match the reviewed pins.
   Other target profiles remain blocked until their reset PC, memory map,
-  wrapper and transport are checked. The dual-memory UART bench passed one
-  local VexRiscv variant with the retained candidate, but the exact pinned
-  VexRiscv URL job has not been rerun with a custom package. Preflight is
-  never an RTL pass.
+  wrapper and transport are checked. The exact pinned VexRiscv URL job passed
+  one custom RV32I package through the dual-memory Controller UART path;
+  other core/config profiles still need their own checked target facts.
+  Preflight is never an RTL pass.
 - Inspector's checked ISA handoff is deferred. The admitted ISA profile drives
   test selection, and unverified cases remain blocked.
 - The execution-target proposal probe covers one pinned VexRiscv direct-memory

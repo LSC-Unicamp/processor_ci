@@ -93,7 +93,7 @@ def parser() -> argparse.ArgumentParser:
     add.add_argument("--wrapper-bundle", type=Path,
                      help="HDL wrapper bundle, including helper sources, to import and qualify")
     add.add_argument("--source-revision",
-                     help="exact source commit for a supplied config or wrapper bundle")
+                     help="pin an initial URL job or replay an observed source commit")
     add.add_argument("--family", choices=("directed_basic", "directed_advanced",
                                            "act4", "riscv_dv"))
     add.add_argument("--extension", help="select cases for one extension of the admitted ISA")
@@ -279,8 +279,6 @@ def main(argv: list[str] | None = None) -> int:
     state = args.state_root.resolve()
     try:
         if args.command == "add":
-            if args.source_revision and args.config is None and args.wrapper_bundle is None:
-                raise ValueError("--source-revision requires a supplied config or wrapper bundle")
             selected_input = (prepare_inputs(
                 url=args.url, state_root=state, config_path=args.config,
                 wrapper_bundle=args.wrapper_bundle,

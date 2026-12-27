@@ -7,7 +7,8 @@ for review rather than used as runtime inputs.
 - Intake and target: [URL onboarding](url-onboarding-checkpoint.md),
   [PicoRV32 investigation](i1-pico-target-investigation.md),
   [RTL target investigation](i1-rtl-target-investigation.md),
-  [I1 URL target](i1-url-target-checkpoint.md)
+  [I1 URL target](i1-url-target-checkpoint.md),
+  [exact Vex custom serial run](vex-custom-serial-url-checkpoint.md)
 - Identity and binding: [target identity](i2-target-identity-checkpoint.md),
   [workflow binding](i2-workflow-binding-checkpoint.md),
   [result identity](i2-result-identity-checkpoint.md)

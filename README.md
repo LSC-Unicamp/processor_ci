@@ -132,8 +132,9 @@ unqualified. `--family`,
 inventory after Wrapper qualifies. The receipt identifies focused coverage
 separately from the default full compatible selection.
 
-For a supplied input tied to a known commit, add `--source-revision SHA`;
-the ordinary URL-only command continues to follow the current branch head.
+Use `add URL --source-revision SHA` to pin an initial URL job or replay an
+already observed commit, with or without a supplied config or wrapper. The
+ordinary URL-only command continues to follow the current branch head.
 
 For an interactive workflow, start
 `python -m processorci.mcp_server --state-root STATE`. It exposes the same

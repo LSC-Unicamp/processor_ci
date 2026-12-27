@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "test_source": "basic",
+  "test_id": "vex-serial-tohost-1",
+  "isa": "rv32i",
+  "entry": 2147483648,
+  "core_requirements": {},
+  "segments": [
+    {
+      "address": 2147483648,
+      "file_size": 20,
+      "memory_size": 20,
+      "hex": "93051000130000001300000013000000232eb002"
+    },
+    {
+      "address": 60,
+      "file_size": 0,
+      "memory_size": 8,
+      "hex": ""
+    }
+  ],
+  "oracle": {
+    "type": "selfcheck_tohost",
+    "address": 60,
+    "pass_value": 1,
+    "failure_rule": "odd value greater than 1"
+  },
+  "completion": {
+    "type": "tohost_write",
+    "max_cycles": 3000
+  }
+}

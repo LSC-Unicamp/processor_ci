@@ -18,6 +18,25 @@ from processorci.test_execution import CasePreflight, TestPreflight as Preflight
 from processorci.workflow import _case_package_digests, onboard
 
 
+def test_cli_accepts_exact_url_revision_with_custom_package(tmp_path, monkeypatch, capsys):
+    from processorci import cli
+
+    calls = []
+    monkeypatch.setattr(cli, "onboard", lambda *args, **kwargs: (
+        calls.append((args, kwargs)) or {"status": "passed", "run_id": "pinned"}))
+    package = tmp_path / "package.json"
+    package.write_text("{}\n")
+    revision = "a" * 40
+    assert cli.main(["--state-root", str(tmp_path / "state"), "add",
+                     "https://github.com/SpinalHDL/VexRiscv",
+                     "--source-revision", revision,
+                     "--workload-package", str(package)]) == 0
+    assert calls[0][1]["source_sha"] == revision
+    assert calls[0][1]["allow_locked_initial"] is True
+    assert calls[0][1]["custom_workload_path"] == package
+    assert '"run_id": "pinned"' in capsys.readouterr().out
+
+
 def test_case_identity_uses_inputs_not_execution_outcome():
     case = SimpleNamespace(
         family="directed_basic", case_id="RV32I/basic/000-addi",
