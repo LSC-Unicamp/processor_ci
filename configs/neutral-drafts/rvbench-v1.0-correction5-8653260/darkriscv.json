@@ -1,0 +1,25 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "darkriscv",
+  "name": "darkriscv",
+  "folder": "darkriscv",
+  "repository": "https://github.com/darklife/darkriscv",
+  "source_revision": "c9ae63f758e356457896dc1b7a2eb9d80a2287ed",
+  "source_sets": {
+    "files": [
+      "rtl/darkspi.v",
+      "rtl/darkriscv.v"
+    ],
+    "include_dirs": [
+      "rtl"
+    ]
+  },
+  "elaboration": {
+    "top": "darkriscv"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

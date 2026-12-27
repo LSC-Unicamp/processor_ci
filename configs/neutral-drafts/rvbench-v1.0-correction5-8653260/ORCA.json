@@ -1,0 +1,45 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "ORCA",
+  "name": "ORCA",
+  "folder": "ORCA",
+  "repository": "https://github.com/UBC-ORCA/orca-public",
+  "source_revision": "0117900aefe71c1faf6d55d4d791b49a21aa32db",
+  "source_sets": {
+    "files": [
+      "ip/orca/hdl/utils.vhd",
+      "ip/orca/hdl/constants_pkg.vhd",
+      "ip/orca/hdl/components.vhd",
+      "ip/orca/hdl/register_file.vhd",
+      "ip/orca/hdl/alu.vhd",
+      "ip/orca/hdl/branch_unit.vhd",
+      "ip/orca/hdl/load_store_unit.vhd",
+      "ip/orca/hdl/sys_call.vhd",
+      "ip/orca/hdl/vcp_handler.vhd",
+      "ip/orca/hdl/instruction_fetch.vhd",
+      "ip/orca/hdl/decode.vhd",
+      "ip/orca/hdl/execute.vhd",
+      "ip/orca/hdl/orca_core.vhd",
+      "ip/orca/hdl/bram_sdp_write_first.vhd",
+      "ip/orca/hdl/oimm_throttler.vhd",
+      "ip/orca/hdl/oimm_register.vhd",
+      "ip/orca/hdl/cache.vhd",
+      "ip/orca/hdl/cache_controller.vhd",
+      "ip/orca/hdl/a4l_master.vhd",
+      "ip/orca/hdl/axi_master.vhd",
+      "ip/orca/hdl/cache_mux.vhd",
+      "ip/orca/hdl/memory_interface.vhd",
+      "ip/orca/hdl/orca.vhd"
+    ]
+  },
+  "elaboration": {
+    "top": "orca"
+  },
+  "license": "BSD-3-Clause",
+  "notes": "Auto-generated config - review required (2026-09-14); Dependency discovery applied before validation",
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

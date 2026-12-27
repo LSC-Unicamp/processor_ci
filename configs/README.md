@@ -25,10 +25,18 @@ the pinned Infrastructure contract, and writes `migration-report.json` beside
 the drafts. It refuses to overwrite an existing output directory or alter the
 sealed import.
 
-The report lists blocked entries and every flat field without a direct neutral
-mapping. In the current catalog, 21 differing simulation source lists need an
-evidenced stage selection and one duplicated source list needs correction.
-Drafts retain the locked upstream revision, but do not reconstruct historical
+The complete run is saved under
+[`neutral-drafts/rvbench-v1.0-correction5-8653260/`](neutral-drafts/rvbench-v1.0-correction5-8653260/),
+with its [migration report](neutral-drafts/rvbench-v1.0-correction5-8653260/migration-report.json).
+
+The report lists every flat field without a direct neutral mapping. The 21
+different simulation source lists are reproduced with exact stage deltas and
+order metadata tied to the sealed flat config SHA. Sargantana's identical
+repeated source entry is collapsed, with both original positions recorded in
+the report. This changes the source occurrence count and requires a fresh
+compile check before qualification. All 202 catalog entries produce drafts.
+Drafts retain the locked
+upstream revision, but do not reconstruct historical
 patches, run source preparation, validate HDL, or qualify a wrapper. Review
 those gaps and obtain a Discover validation receipt before using a draft as an
 operational core configuration.

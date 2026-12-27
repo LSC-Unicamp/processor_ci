@@ -1,0 +1,32 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "Fede997_RISCV-PROCESSOR",
+  "name": "RISCV-PROCESSOR",
+  "folder": "Fede997_RISCV-PROCESSOR",
+  "repository": "https://github.com/Fede997/RISCV-PROCESSOR",
+  "source_revision": "4a27436dc7b35ceb8c6b7b73bc162a883cafd784",
+  "source_sets": {
+    "files": [
+      "cpuRISCV-cpu_test.v"
+    ],
+    "include_dirs": [],
+    "stages": {
+      "simulation": {
+        "exclude": [
+          "cpuRISCV-cpu_test.v"
+        ],
+        "include": [
+          "cpuRISCV-cpu_summation.v"
+        ]
+      }
+    }
+  },
+  "elaboration": {
+    "top": "core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

@@ -1,0 +1,462 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "ReonV",
+  "name": "ReonV",
+  "folder": "ReonV",
+  "repository": "https://github.com/lcbcFoo/ReonV",
+  "source_revision": "c529828eae1b134a5f8d462a8c73644e5e63eaef",
+  "source_sets": {
+    "files": [
+      {
+        "file": "lib/gaisler/arith/arith.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/cmvalidbits.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/grlib/modgen/leaves.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/modgen/multlib.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/sparc/sparc.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/stdlib/config_types.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/stdlib/config.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/stdlib/stdio.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/stdlib/version.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/techmap/maps/allmem.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/techmap/maps/allmul.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/techmap/maps/alltap.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/techmap/gencomp/gencomp.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/techmap/inferred/ddr_inferred.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/techmap/inferred/ddrphy_datapath.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/techmap/inferred/lpddr2_phy_inferred.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/gaisler/misc/rstgen.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/grlib/stdlib/stdlib.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/stdlib/testlib.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/techmap/inferred/ddr_phy_inferred.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/techmap/inferred/memory_inferred.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/techmap/inferred/sim_pll.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/gaisler/arith/div32.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/arith/mul32.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/regfile_3p_l3.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/charrom_package.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/charrom.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/srmmu/mmuconfig.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/grlib/amba/amba.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/amba/apbctrldp.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/amba/apbctrlsp.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/amba/apbctrl.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/amba/defmst.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/amba/devices.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/amba/dma2ahb_pkg.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/amba/dma2ahb_tp.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/amba/dma2ahb.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/sparc/sparc_disas.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/techmap/gencomp/netcomp.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/grlib/util/util.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/techmap/maps/techmult.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/techmap/maps/syncram.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/techmap/maps/syncram_2p.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/techmap/maps/syncram_dp.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/techmap/maps/syncram64.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/techmap/maps/regfile_3p.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/techmap/maps/leon3_net.vhd",
+        "library": "techmap"
+      },
+      {
+        "file": "lib/gaisler/leon3/leon3.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/dsu3_mb.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/dsu3.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/dsu3x.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/l3stat.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/leon3cg.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/leon3sh.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/leon3s.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/libfpu.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/libiu.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/tbufmem_2p.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/tbufmem.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/ahbdpram.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/ahbmmux.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/ahbram.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/ahbsmux.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/ahbtrace_mmb.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/apb3cdc.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/grgprbank.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/logan.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/misc.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/svgactrl.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/srmmu/mmuiface.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/srmmu/mmulrue.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/srmmu/mmulru.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/grlib/amba/ahbctrl.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/amba/ahbmst.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/amba/amba_tp.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/amba/apbctrlx.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/grlib/sparc/cpu_disas.vhd",
+        "library": "grlib"
+      },
+      {
+        "file": "lib/gaisler/leon3/cpu_disasx.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3/grfpushwx.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/iu3.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/libcache.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/libleon3.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/mmu_acache.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/mmu_icache.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/proc3.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/ahbdma.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/ahb_mst_iface.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/ahbstat.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/ahbtrace_mb.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/ahbtrace.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/apbps2.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/apbvga.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/gptimer.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/gracectrl.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/grgpio.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/grgpreg.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/misc/grsysmon.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/srmmu/libmmu.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/srmmu/mmutlbcam.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/srmmu/mmutlb.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/srmmu/mmutw.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/srmmu/mmu.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/cachemem.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/grfpwxsh.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/grfpwx.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/grlfpwx.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/leon3x.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/mmu_cache.vhd",
+        "library": "gaisler"
+      },
+      {
+        "file": "lib/gaisler/leon3v3/mmu_dcache.vhd",
+        "library": "gaisler"
+      }
+    ],
+    "include_dirs": [],
+    "vhdl": {
+      "default_library": "gaisler"
+    }
+  },
+  "elaboration": {
+    "top": "leon3x"
+  },
+  "license": "GPL-3.0",
+  "notes": "ReonV (lcbcFoo/ReonV): LEON3 fork whose IU was rewritten as a 7-stage RV32I pipeline (iu3.vhd) -- the core lives under its original GRLIB names, so extraction = GRLIB's library structure, not a flat filelist. top_module=leon3x (lib/gaisler/leon3v3): proc3(IU+MMU caches) + regfile_3p_l3 + cachemem + tracebuf = the CPU boundary GRLIB designs hang off an AHB bus; NOT the designs/leon3-* SoCs (peripherals, memctl). Closure: 98 files across the grlib/gaisler/techmap GHDL libraries (config carries per-file 'library'; order is a valid sequential dependency order, packages first -- the file list order MATTERS for this core). lib/grlib/sparc + lib/gaisler/srmmu are needed transitively (grlib.sparc_disas, gaisler.mmuconfig). Excluded: *_tb.vhd, *.in.vhd (xconfig instantiation templates, not standalone units), lib/techmap/inferred/{mul,fifo}_inferred.vhd (need -fsynopsys and an absent gen_mult_pipe; NOT in the leon3x closure -- elaboration verified without them). The -Wbinding warnings (techmult, syncram*, regfile_3p, leon3_net, FPU nets) are GRLIB-normal: memory/multiplier cells bind to a techmap library at design/synthesis time (xconfig), and the FPU/DSU leaves are not instantiated at the default generics; GHDL elaborates clean (exit 0) with them as declaration-only components -- they become real cells in the per-tech flows, exactly as upstream intends. GPL (GRLIB, ok under D11 -- no RTL redistribution). RV32I per README.md:2. Wrapper signature validation passes with receipt-verified GHDL 6.0.0; the wrapper adapts AHB records to the diagnostic memory bus.",
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

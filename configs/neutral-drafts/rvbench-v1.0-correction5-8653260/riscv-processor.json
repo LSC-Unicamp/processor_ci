@@ -1,0 +1,70 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "riscv-processor",
+  "name": "riscv-processor",
+  "folder": "mmxsrup_riscv-processor",
+  "repository": "https://github.com/mmxsrup/riscv-processor",
+  "source_revision": "1bce33736f11a235c5cf2428a9375c833bcb1bc4",
+  "source_sets": {
+    "files": [
+      "modules/core/pkg/type_pkg.sv",
+      "modules/core/pkg/pc_mux_pkg.sv",
+      "modules/core/pkg/csr_addr_pkg.sv",
+      "modules/core/pkg/alu_op_pkg.sv",
+      "modules/core/pkg/src_a_mux_pkg.sv",
+      "modules/core/pkg/src_b_mux_pkg.sv",
+      "modules/core/lsu.sv",
+      "modules/core/src_a_mux.sv",
+      "modules/core/alu.sv",
+      "modules/core/regfile.sv",
+      "modules/core/decode.sv",
+      "modules/core/control.sv",
+      "modules/core/pc_mux.sv",
+      "modules/core/fetch.sv",
+      "modules/core/writeback.sv",
+      "modules/core/csr_file.sv",
+      "modules/core/src_b_mux.sv",
+      "modules/core/execute.sv",
+      "modules/core/decode_execute.sv",
+      "modules/core/datapath.sv",
+      "modules/core/core.sv"
+    ],
+    "include_dirs": [
+      "modules/core",
+      "modules/core/pkg"
+    ],
+    "stages": {
+      "simulation": {
+        "exclude": [
+          "modules/core/pkg/pc_mux_pkg.sv",
+          "modules/core/pkg/csr_addr_pkg.sv",
+          "modules/core/pkg/alu_op_pkg.sv",
+          "modules/core/pkg/src_a_mux_pkg.sv",
+          "modules/core/pkg/src_b_mux_pkg.sv",
+          "modules/core/lsu.sv",
+          "modules/core/src_a_mux.sv",
+          "modules/core/alu.sv",
+          "modules/core/regfile.sv",
+          "modules/core/decode.sv",
+          "modules/core/control.sv",
+          "modules/core/pc_mux.sv",
+          "modules/core/fetch.sv",
+          "modules/core/writeback.sv",
+          "modules/core/csr_file.sv",
+          "modules/core/src_b_mux.sv",
+          "modules/core/execute.sv",
+          "modules/core/decode_execute.sv",
+          "modules/core/datapath.sv"
+        ]
+      }
+    }
+  },
+  "elaboration": {
+    "top": "core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

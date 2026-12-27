@@ -1,0 +1,29 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "RudolV",
+  "name": "RudolV",
+  "folder": "RudolV",
+  "repository": "https://github.com/bobbl/rudolv",
+  "source_revision": "a0817dc11c2964279b28472a8e4344e6211c569a",
+  "source_sets": {
+    "files": [
+      "pipeline.v",
+      "src/csr.v",
+      "src/memory.v",
+      "src/regset.v"
+    ],
+    "include_dirs": [
+      "src"
+    ]
+  },
+  "elaboration": {
+    "top": "Pipeline"
+  },
+  "license": "ISC",
+  "notes": "Auto-generated config - review required (2026-09-14); Dependency discovery applied before validation",
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

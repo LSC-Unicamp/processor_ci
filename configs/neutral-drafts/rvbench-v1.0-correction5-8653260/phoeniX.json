@@ -1,0 +1,24 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "phoeniX",
+  "name": "phoeniX",
+  "folder": "phoeniX",
+  "repository": "https://github.com/phoeniX-Digital-Design/phoeniX",
+  "source_revision": "19bb1697d56cf5631294f248f13f634d40f37f26",
+  "source_sets": {
+    "files": [
+      "Synthesis/OSU018/phoeniX.v"
+    ],
+    "include_dirs": [
+      "Synthesis/OSU018"
+    ]
+  },
+  "elaboration": {
+    "top": "phoeniX"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

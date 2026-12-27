@@ -1,0 +1,43 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "zero-riscy",
+  "name": "zero-riscy",
+  "folder": "zero-riscy",
+  "repository": "https://github.com/tom01h/zero-riscy",
+  "source_revision": "6f5711fa7020e9306c322afb9acec6c12a68fdf6",
+  "source_sets": {
+    "files": [
+      "include/zeroriscy_defines.sv",
+      "zeroriscy_tracer_verilator.sv",
+      "zeroriscy_core.sv",
+      "cluster_clock_gating.sv",
+      "zeroriscy_cs_registers.sv",
+      "zeroriscy_debug_unit.sv",
+      "zeroriscy_ex_block.sv",
+      "zeroriscy_id_stage.sv",
+      "zeroriscy_if_stage.sv",
+      "zeroriscy_load_store_unit.sv",
+      "zeroriscy_mmult.sv",
+      "zeroriscy_multdiv_fast.sv",
+      "zeroriscy_alu.sv",
+      "zeroriscy_compressed_decoder.sv",
+      "zeroriscy_controller.sv",
+      "zeroriscy_decoder.sv",
+      "zeroriscy_fetch_fifo.sv",
+      "zeroriscy_int_controller.sv",
+      "zeroriscy_prefetch_buffer.sv",
+      "zeroriscy_register_file.sv"
+    ],
+    "include_dirs": [
+      "include"
+    ]
+  },
+  "elaboration": {
+    "top": "zeroriscy_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

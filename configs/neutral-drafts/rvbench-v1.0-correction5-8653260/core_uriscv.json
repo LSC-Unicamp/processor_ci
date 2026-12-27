@@ -1,0 +1,29 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "core_uriscv",
+  "name": "core_uriscv",
+  "folder": "core_uriscv",
+  "repository": "https://github.com/ultraembedded/core_uriscv.git",
+  "source_revision": "a6dc9bee3a99f693ba9f2ec526f41c54b4e191a2",
+  "source_sets": {
+    "files": [
+      "src_v/riscv_core.v",
+      "src_v/uriscv_alu.v",
+      "src_v/uriscv_branch.v",
+      "src_v/uriscv_csr.v",
+      "src_v/uriscv_lsu.v",
+      "src_v/uriscv_muldiv.v"
+    ],
+    "include_dirs": [
+      "src_v"
+    ]
+  },
+  "elaboration": {
+    "top": "riscv_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

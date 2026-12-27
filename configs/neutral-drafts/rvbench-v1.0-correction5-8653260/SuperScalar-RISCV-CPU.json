@@ -1,0 +1,34 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "SuperScalar-RISCV-CPU",
+  "name": "SuperScalar-RISCV-CPU",
+  "folder": "SuperScalar-RISCV-CPU",
+  "repository": "https://github.com/risclite/SuperScalar-RISCV-CPU",
+  "source_revision": "fbfb8bd033a5731f98c0b1d0412bf283f8b124af",
+  "source_sets": {
+    "files": [
+      "rtl/mul.v",
+      "rtl/predictor.v",
+      "rtl/alu.v",
+      "rtl/lsu.v",
+      "rtl/membuf.v",
+      "rtl/schedule.v",
+      "rtl/instrbits.v",
+      "rtl/instrman.v",
+      "rtl/sys_csr.v",
+      "rtl/mprf.v",
+      "rtl/ssrv_top.v"
+    ],
+    "include_dirs": [
+      "rtl"
+    ]
+  },
+  "elaboration": {
+    "top": "ssrv_top"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

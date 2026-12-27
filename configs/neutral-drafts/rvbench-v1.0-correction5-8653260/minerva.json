@@ -1,0 +1,52 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "minerva",
+  "name": "minerva",
+  "folder": "minerva",
+  "repository": "https://github.com/lambdaconcept/minerva",
+  "source_revision": "6109879ea78c7f026ef42dc8ad7ae7780ab95ca1",
+  "source_sets": {
+    "files": [
+      "minerva_cpu.v"
+    ],
+    "source_files": [
+      "minerva/__init__.py",
+      "minerva/arbiter.py",
+      "minerva/cache.py",
+      "minerva/core.py",
+      "minerva/csr/__init__.py",
+      "minerva/csr/action.py",
+      "minerva/csr/reg.py",
+      "minerva/gpr.py",
+      "minerva/isa.py",
+      "minerva/stage.py",
+      "minerva/units/__init__.py",
+      "minerva/units/adder.py",
+      "minerva/units/compare.py",
+      "minerva/units/decoder.py",
+      "minerva/units/divider.py",
+      "minerva/units/exception.py",
+      "minerva/units/fetch.py",
+      "minerva/units/loadstore.py",
+      "minerva/units/logic.py",
+      "minerva/units/multiplier.py",
+      "minerva/units/predict.py",
+      "minerva/units/rvficon.py",
+      "minerva/units/shifter.py"
+    ]
+  },
+  "elaboration": {
+    "top": "minerva_cpu"
+  },
+  "notes": "Amaranth-HDL generator (first generator-out-of-scope candidate unblocked 2026-09-28): the core IS the Python design; pre_script builds it from the separate, locked generator environment at config/generators/minerva/ (amaranth==0.5.10 and amaranth-soc at git SHA 3e3d8b7); cli.py --with-muldiv generates minerva_cpu.v (march rv32im; caches off, the wishbone-bus core as generated). Amaranth's Verilog backend needs Yosys >=0.40; the pre_script uses the managed oss-cad-suite path and requires uv. minerva.patch fixes class annotation lookup on Python 3.14. Top module minerva_cpu from cli.py main(name=...). Generated .v uses escaped dotted submodules (\\minerva_cpu.a) -- Verilator 5.053 handles them cleanly (55 modules, lint-only passes). pre_script runs in the materialised copy, cores/ untouched; the previously committed auto-generated config ('EDIT_ME.v', 'review required') replaced.",
+  "isa": {
+    "claim": "rv32im",
+    "status": "declared"
+  },
+  "preparation": {
+    "generator": {
+      "command": "set -e; test -n \"${RVBENCH_ROOT:-}\"; command -v uv >/dev/null; test -x \"$RVBENCH_ROOT/toolchain/python-3.13/bin/python3.13\"; export PYTHONDONTWRITEBYTECODE=1 UV_PROJECT_ENVIRONMENT=\"$PWD/.venv\"; uv sync --locked --no-managed-python --python \"$RVBENCH_ROOT/toolchain/python-3.13/bin/python3.13\" --project \"$RVBENCH_ROOT/config/generators/minerva\"; export PATH=\"$RVBENCH_ROOT/toolchain/oss-cad-suite/bin:$PATH\"; .venv/bin/python cli.py --with-muldiv generate minerva_cpu.v; PYTHONPATH=\"$RVBENCH_ROOT/src\" .venv/bin/python -m rv_bench.generators.generator_output minerva_cpu.v \"$PWD\""
+    }
+  }
+}

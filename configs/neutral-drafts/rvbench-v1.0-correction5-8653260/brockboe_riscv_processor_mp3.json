@@ -1,0 +1,109 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "brockboe_riscv_processor_mp3",
+  "name": "riscv_processor_mp3",
+  "folder": "brockboe_RISCV-Processor",
+  "repository": "https://github.com/brockboe/RISCV-Processor",
+  "source_revision": "b8d885e9c16fcbb710e291d42696ee13f8cedebc",
+  "source_sets": {
+    "files": [
+      "mp3/hdl/rv32i_mux_types.sv",
+      "mp3/hdl/rv32i_types.sv",
+      "mp3/hdl/muldiv/mult_precomputed.sv",
+      "mp3/hdl/btb_col.sv",
+      "mp3/hdl/cache/l2_control.sv",
+      "mp3/hdl/cache/pLRU_tree.sv",
+      "mp3/hdl/btb.sv",
+      "mp3/hdl/cache/data_array.sv",
+      "mp3/hdl/pc_reg.sv",
+      "mp3/hdl/regfile.sv",
+      "mp3/hdl/cache/cache_arbiter.sv",
+      "mp3/hdl/alu.sv",
+      "mp3/hdl/cache/bus_adapter.sv",
+      "mp3/hdl/cache/ewb.sv",
+      "mp3/hdl/control_itf.sv",
+      "mp3/hdl/cmp_module.sv",
+      "mp3/hdl/control_rom.sv",
+      "mp3/hdl/register.sv",
+      "mp3/hdl/cache/array.sv",
+      "mp3/hdl/cache/l2_datapath.sv",
+      "mp3/hdl/cache/l2_cache.sv",
+      "mp3/hdl/cache/cache_datapath.sv",
+      "mp3/hdl/cache/cache_control.sv",
+      "mp3/hdl/forwarding/forwarding_itf.sv",
+      "mp3/hdl/forwarding/forwarding.sv",
+      "mp3/hdl/datapath.sv",
+      "mp3/hdl/cache/cacheline_adaptor.sv",
+      "mp3/hdl/cache/cache.sv",
+      "mp3/hdl/cache/mp3_cache.sv",
+      "mp3/hdl/execute_controller.sv",
+      "mp3/hdl/mp3.sv",
+      "mp3/hdl/muldiv/multiplier.sv",
+      "mp3/hdl/bht.sv",
+      "mp3/hdl/ir.sv",
+      "mp3/hdl/muldiv/divider.sv"
+    ],
+    "include_dirs": [
+      "mp3/hdl",
+      "mp3/hdl/cache",
+      "mp3/hdl/forwarding",
+      "mp3/hdl/muldiv"
+    ],
+    "stages": {
+      "simulation": {
+        "exclude": [
+          "mp3/hdl/cache/pLRU_tree.sv",
+          "mp3/hdl/cache/mp3_cache.sv"
+        ],
+        "ordered_override": {
+          "files": [
+            "mp3/hdl/rv32i_types.sv",
+            "mp3/hdl/rv32i_mux_types.sv",
+            "mp3/hdl/control_itf.sv",
+            "mp3/hdl/forwarding/forwarding_itf.sv",
+            "mp3/hdl/register.sv",
+            "mp3/hdl/ir.sv",
+            "mp3/hdl/pc_reg.sv",
+            "mp3/hdl/regfile.sv",
+            "mp3/hdl/alu.sv",
+            "mp3/hdl/cmp_module.sv",
+            "mp3/hdl/control_rom.sv",
+            "mp3/hdl/bht.sv",
+            "mp3/hdl/btb.sv",
+            "mp3/hdl/btb_col.sv",
+            "mp3/hdl/execute_controller.sv",
+            "mp3/hdl/forwarding/forwarding.sv",
+            "mp3/hdl/muldiv/multiplier.sv",
+            "mp3/hdl/muldiv/mult_precomputed.sv",
+            "mp3/hdl/muldiv/divider.sv",
+            "mp3/hdl/cache/array.sv",
+            "mp3/hdl/cache/data_array.sv",
+            "mp3/hdl/cache/bus_adapter.sv",
+            "mp3/hdl/cache/cache_datapath.sv",
+            "mp3/hdl/cache/cache_control.sv",
+            "mp3/hdl/cache/cache.sv",
+            "mp3/hdl/cache/ewb.sv",
+            "mp3/hdl/cache/l2_datapath.sv",
+            "mp3/hdl/cache/l2_control.sv",
+            "mp3/hdl/cache/l2_cache.sv",
+            "mp3/hdl/cache/cache_arbiter.sv",
+            "mp3/hdl/cache/cacheline_adaptor.sv",
+            "mp3/hdl/datapath.sv",
+            "mp3/hdl/mp3.sv"
+          ],
+          "reason": "Preserve the sealed flat sim_files compilation order",
+          "evidence_ref": "configs/rvbench-v1.0-correction5-8653260/cores/brockboe_riscv_processor_mp3.json#sha256=6d97bdc672f92539e79100bcc74b8370d42f2df8e74181310ca1a771d1e0fd66;field=sim_files",
+          "review_target": "simulation"
+        }
+      }
+    }
+  },
+  "elaboration": {
+    "top": "mp3"
+  },
+  "isa": {
+    "claim": "rv32imc",
+    "status": "declared"
+  }
+}

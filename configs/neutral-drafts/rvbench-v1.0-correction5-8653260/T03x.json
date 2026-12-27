@@ -1,0 +1,28 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "T03x",
+  "name": "T03x",
+  "folder": "T03x",
+  "repository": "https://github.com/klessydra/T03x",
+  "source_revision": "f6b4de64de1e0299f833197690ca3522f5ced6dd",
+  "source_sets": {
+    "files": [
+      "klessydra-t0-3th/PKG_RiscV_Klessydra_thread_parameters.vhd",
+      "klessydra-t0-3th/PKG_RiscV_Klessydra.vhd",
+      "klessydra-t0-3th/RTL-Program_Counter_unit.vhd",
+      "klessydra-t0-3th/RTL-Processing_Pipeline.vhd",
+      "klessydra-t0-3th/RTL-CSR_Unit.vhd",
+      "klessydra-t0-3th/STR-Klessydra_top.vhd",
+      "klessydra-t0-3th/RTL-Debug_Unit.vhd"
+    ],
+    "include_dirs": []
+  },
+  "elaboration": {
+    "top": "klessydra_t0_3th_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

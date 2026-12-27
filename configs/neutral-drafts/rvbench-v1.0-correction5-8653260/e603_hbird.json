@@ -1,0 +1,54 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "e603_hbird",
+  "name": "e603_hbird",
+  "folder": "e603_hbird",
+  "repository": "https://github.com/Nuclei-Software/e603_hbird",
+  "source_revision": "b246aaa5343b195c0e73ab0776871a3a60b29e0d",
+  "source_sets": {
+    "files": [
+      "design/tech/e603_hand_mux_bit.v",
+      "design/tech/e603_gnrl_tech_ram.v",
+      "design/tech/e603_gnrl_tech_sync.v",
+      "design/tech/e603_gnrl_tech_clkgate.v",
+      "design/core/e603_core_wrapper.v",
+      "syn/techlib/library/std_lvt/verilog/std_lvt.v",
+      "design/core/e603_core_rams.v",
+      "design/soc/e603_soc_misc.v"
+    ],
+    "include_dirs": [
+      "design/core",
+      "design/tech",
+      "design/soc"
+    ],
+    "stages": {
+      "simulation": {
+        "exclude": [
+          "design/tech/e603_gnrl_tech_ram.v",
+          "design/tech/e603_gnrl_tech_sync.v",
+          "design/tech/e603_gnrl_tech_clkgate.v",
+          "design/core/e603_core_wrapper.v",
+          "syn/techlib/library/std_lvt/verilog/std_lvt.v"
+        ],
+        "ordered_override": {
+          "files": [
+            "design/core/e603_core_rams.v",
+            "design/tech/e603_hand_mux_bit.v",
+            "design/soc/e603_soc_misc.v"
+          ],
+          "reason": "Preserve the sealed flat sim_files compilation order",
+          "evidence_ref": "configs/rvbench-v1.0-correction5-8653260/cores/e603_hbird.json#sha256=c9e70b6632c675b7543211b4c01cdf096f2ae030646d3d23e125c6b79192d05f;field=sim_files",
+          "review_target": "simulation"
+        }
+      }
+    }
+  },
+  "elaboration": {
+    "top": "e603_core_rams"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

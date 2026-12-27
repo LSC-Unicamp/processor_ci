@@ -1,0 +1,28 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "yarvi",
+  "name": "yarvi",
+  "folder": "yarvi",
+  "repository": "https://github.com/tommythorn/yarvi",
+  "source_revision": "1fa4014267b0628be37e3ec0b71c4627456c9acb",
+  "source_sets": {
+    "files": [
+      "rtl/yarvi.v",
+      "rtl/yarvi_dec_reg_usage.v",
+      "rtl/alu.v",
+      "rtl/yarvi_st_align.v",
+      "rtl/yarvi_ld_align.v"
+    ],
+    "include_dirs": [
+      "rtl"
+    ]
+  },
+  "elaboration": {
+    "top": "yarvi"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

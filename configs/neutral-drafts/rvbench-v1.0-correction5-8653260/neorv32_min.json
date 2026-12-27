@@ -1,0 +1,46 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "neorv32_min",
+  "name": "neorv32_min",
+  "folder": "neorv32",
+  "repository": "https://github.com/stnolting/neorv32.git",
+  "source_revision": "352535060d629fe2d268020e85b7959b83774581",
+  "source_sets": {
+    "files": [
+      "rtl/core/neorv32_package.vhd",
+      "rtl/core/neorv32_prim.vhd",
+      "rtl/core/neorv32_cpu_decompressor.vhd",
+      "rtl/core/neorv32_cpu_frontend.vhd",
+      "rtl/core/neorv32_cpu_control.vhd",
+      "rtl/core/neorv32_cpu_hwtrig.vhd",
+      "rtl/core/neorv32_cpu_counters.vhd",
+      "rtl/core/neorv32_cpu_regfile.vhd",
+      "rtl/core/neorv32_cpu_alu_shifter.vhd",
+      "rtl/core/neorv32_cpu_alu_muldiv.vhd",
+      "rtl/core/neorv32_cpu_alu_bitmanip.vhd",
+      "rtl/core/neorv32_cpu_alu_fpu.vhd",
+      "rtl/core/neorv32_cpu_alu_cfu.vhd",
+      "rtl/core/neorv32_cpu_alu_cond.vhd",
+      "rtl/core/neorv32_cpu_alu_crypto.vhd",
+      "rtl/core/neorv32_cpu_alu.vhd",
+      "rtl/core/neorv32_cpu_lsu.vhd",
+      "rtl/core/neorv32_cpu_pmp.vhd",
+      "rtl/core/neorv32_cpu_trace.vhd",
+      "rtl/core/neorv32_cpu.vhd"
+    ],
+    "include_dirs": [],
+    "vhdl": {
+      "default_library": "neorv32"
+    }
+  },
+  "elaboration": {
+    "top": "neorv32_cpu"
+  },
+  "description": "Minimal NEORV32 CPU configuration: rv32e (16 registers, Zicsr/Zifencei only) with the iterative shifter, no compressed, multiply, atomic, bit-manipulation, counter or user-mode extensions",
+  "notes": "Named v1.3 design preset. Its chosen parameters must be applied and verified by RV-Bench before this configuration is used for measurements.",
+  "isa": {
+    "claim": "rv32e",
+    "status": "declared"
+  }
+}

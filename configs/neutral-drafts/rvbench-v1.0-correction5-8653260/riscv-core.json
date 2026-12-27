@@ -1,0 +1,24 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "riscv-core",
+  "name": "riscv-core",
+  "folder": "riscv-core",
+  "repository": "https://github.com/ombhilare999/riscv-core",
+  "source_revision": "b255c567dd5f242a3edad7746a7c20c5820510c2",
+  "source_sets": {
+    "files": [
+      "src/rv32.v"
+    ],
+    "include_dirs": [
+      "src"
+    ]
+  },
+  "elaboration": {
+    "top": "rv32"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

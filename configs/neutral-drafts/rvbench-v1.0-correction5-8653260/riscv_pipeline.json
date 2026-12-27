@@ -1,0 +1,53 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "riscv_pipeline",
+  "name": "riscv_pipeline",
+  "folder": "riscv_pipeline",
+  "repository": "https://github.com/Crzax/riscv_pipeline",
+  "source_revision": "f511e8751506fe2766a52e5ae14de06c62906fa5",
+  "source_sets": {
+    "files": [
+      "vivado/xgriscv_regfile.v",
+      "modelsim/xgriscv_mem.v",
+      "vivado/xgriscv_ctl.v",
+      "vivado/xgriscv_alu.v",
+      "vivado/xgriscv_muxs.v",
+      "vivado/xgriscv_cpu.v",
+      "vivado/xgriscv_pp.v"
+    ],
+    "include_dirs": [
+      "modelsim",
+      "vivado"
+    ],
+    "stages": {
+      "simulation": {
+        "include": [
+          "vivado/xgriscv_mem.v"
+        ],
+        "ordered_override": {
+          "files": [
+            "vivado/xgriscv_pp.v",
+            "vivado/xgriscv_mem.v",
+            "vivado/xgriscv_cpu.v",
+            "vivado/xgriscv_ctl.v",
+            "modelsim/xgriscv_mem.v",
+            "vivado/xgriscv_regfile.v",
+            "vivado/xgriscv_muxs.v",
+            "vivado/xgriscv_alu.v"
+          ],
+          "reason": "Preserve the sealed flat sim_files compilation order",
+          "evidence_ref": "configs/rvbench-v1.0-correction5-8653260/cores/riscv_pipeline.json#sha256=5ed1bfe7b778e4579728a3aaf750876e63ae90e1e8c0e156d75c28c44996082c;field=sim_files",
+          "review_target": "simulation"
+        }
+      }
+    }
+  },
+  "elaboration": {
+    "top": "xgriscv_480"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

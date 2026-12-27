@@ -1,0 +1,22 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "picorv32",
+  "name": "picorv32",
+  "folder": "picorv32",
+  "repository": "https://github.com/YosysHQ/picorv32",
+  "source_revision": "87c89acc18994c8cf9a2311e871818e87d304568",
+  "source_sets": {
+    "files": [
+      "picorv32.v"
+    ],
+    "include_dirs": []
+  },
+  "elaboration": {
+    "top": "picorv32"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

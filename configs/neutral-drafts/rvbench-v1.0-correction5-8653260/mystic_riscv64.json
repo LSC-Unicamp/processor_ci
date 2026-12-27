@@ -1,0 +1,32 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "mystic_riscv64",
+  "name": "mystic_riscv64",
+  "folder": "mystic_riscv64",
+  "repository": "https://github.com/muhammedkocaoglu/mystic_riscv64",
+  "source_revision": "76dd8cd3f9e7f5b26e0a858a69c7c9b2647f56c9",
+  "source_sets": {
+    "files": [
+      "src/mystic_riscv.v",
+      "src/mystic_compressed_decoder.v",
+      "src/mystic_main_decoder.v",
+      "src/mystic_zicsr.v",
+      "src/mystic_regfile.v",
+      "src/mystic_PC_controller.v",
+      "src/mystic_alu.v",
+      "src/mystic_multiplier.v",
+      "src/mystic_divider.v"
+    ],
+    "include_dirs": [
+      "src"
+    ]
+  },
+  "elaboration": {
+    "top": "mystic_riscv"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

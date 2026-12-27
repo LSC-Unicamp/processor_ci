@@ -1,0 +1,34 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "riscv_cpu",
+  "name": "riscv_cpu",
+  "folder": "riscv_cpu",
+  "repository": "https://github.com/yang-le/riscv_cpu",
+  "source_revision": "7df6bd7acae2475bc3bf458289a0a0e05509a75c",
+  "source_sets": {
+    "files": [
+      "rtl/cpu.v",
+      "rtl/lsu.v",
+      "rtl/pipeline_regs.v",
+      "rtl/decode.v",
+      "rtl/mem.v",
+      "rtl/pc.v",
+      "rtl/hazard.v",
+      "rtl/forward.v",
+      "rtl/alu.v",
+      "rtl/csr.v",
+      "rtl/gpr.v"
+    ],
+    "include_dirs": [
+      "rtl"
+    ]
+  },
+  "elaboration": {
+    "top": "cpu"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

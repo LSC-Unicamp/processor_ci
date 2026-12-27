@@ -1,0 +1,25 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "soft_riscv",
+  "name": "soft_riscv",
+  "folder": "soft_riscv",
+  "repository": "https://github.com/AEW2015/soft_riscv",
+  "source_revision": "ca78a228650392ba91b5a0cb4150474ea44e9336",
+  "source_sets": {
+    "files": [
+      "rtl/typePack.v",
+      "rtl/cpu_top.v"
+    ],
+    "include_dirs": [
+      "rtl"
+    ]
+  },
+  "elaboration": {
+    "top": "cpu_top"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

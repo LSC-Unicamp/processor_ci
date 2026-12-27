@@ -1,0 +1,32 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "riscv-atom",
+  "name": "riscv-atom",
+  "folder": "riscv-atom",
+  "repository": "https://github.com/saursin/riscv-atom.git",
+  "source_revision": "8596cc01c497ae10f303031f5c359c594df80db3",
+  "source_sets": {
+    "files": [
+      "rtl/core/Alu.v",
+      "rtl/core/RegisterFile.v",
+      "rtl/core/CSR_Unit.v",
+      "rtl/core/RVC_Decoder.v",
+      "rtl/core/RVC_Aligner.v",
+      "rtl/core/Decode.v",
+      "rtl/core/AtomRV.v",
+      "rtl/core/AtomRV_wb.v"
+    ],
+    "include_dirs": [
+      "rtl/core",
+      "rtl/common"
+    ]
+  },
+  "elaboration": {
+    "top": "AtomRV_wb"
+  },
+  "isa": {
+    "claim": "rv32ic",
+    "status": "declared"
+  }
+}

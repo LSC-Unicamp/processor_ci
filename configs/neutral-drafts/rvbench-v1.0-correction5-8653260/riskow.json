@@ -1,0 +1,29 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "riskow",
+  "name": "riskow",
+  "folder": "riskow",
+  "repository": "https://github.com/racerxdl/riskow",
+  "source_revision": "6f3d9dc02185e17dcb20f515687386c7c724cad8",
+  "source_sets": {
+    "files": [
+      "cpu/register_bank.v",
+      "cpu/instruction_decoder.v",
+      "cpu/program_counter.v",
+      "cpu/alu.v",
+      "cpu/cpu.v",
+      "cpu/comp.v"
+    ],
+    "include_dirs": [
+      "cpu"
+    ]
+  },
+  "elaboration": {
+    "top": "CPU"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

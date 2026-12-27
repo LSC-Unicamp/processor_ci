@@ -1,0 +1,36 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "homemade-riscv",
+  "name": "homemade-riscv",
+  "folder": "homemade-riscv",
+  "repository": "https://github.com/horie-t/homemade-riscv",
+  "source_revision": "166b3c969b288d7055e899f617a6abfa08297c06",
+  "source_sets": {
+    "files": [
+      "chap07/01_PencilRocketII/generated/PencilRocketII.v"
+    ],
+    "include_dirs": [],
+    "source_files": [
+      "chap07/01_PencilRocketII/build.sbt",
+      "chap07/01_PencilRocketII/src/main/scala/NegEdge.scala",
+      "chap07/01_PencilRocketII/src/main/scala/PencilRocket.scala",
+      "chap07/01_PencilRocketII/src/main/scala/ShiftRegister.scala",
+      "chap07/01_PencilRocketII/src/main/scala/Synchronizer.scala",
+      "chap07/01_PencilRocketII/src/main/scala/Uart.scala"
+    ]
+  },
+  "elaboration": {
+    "top": "PencilRocketII"
+  },
+  "notes": "Support repo of the Japanese book on building a RISC-V microcontroller on FPGA (FPGAによるRISC-Vマイコンの作り方); chap07/01_PencilRocketII is the book's final CPU chapter. Chisel 3.1.+ / Scala 2.11.12 (build.sbt) -- old but resolvable from Maven Central, verified. config/comments/homemade-riscv.patch adds object PencilRocketCorpus, pins sbt 1.9.6, and enables SW through the existing 32-bit data path so the signature program can run. The book's own main emits Chiba, the Nexys board SoC wrapper; the patch emits the processor proper, class PencilRocketII, whose ports expose separate instruction and data memories. pre_script runs sbt inside the chapter dir (one sbt project per chapter; the repo root is a book index). The validated wrapper maps the high instruction reset base to the program image and leaves low data addresses unchanged.",
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  },
+  "preparation": {
+    "generator": {
+      "command": "set -e; cd chap07/01_PencilRocketII && sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -Dchisel3Version=3.1.8 -Dchisel-iotestersVersion=1.2.10 -J-Xmx2G -J-XX:ActiveProcessorCount=4 -batch \"runMain PencilRocketCorpus --target-dir generated\""
+    }
+  }
+}

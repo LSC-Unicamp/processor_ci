@@ -1,0 +1,32 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "Rudi-RV32I",
+  "name": "Rudi-RV32I",
+  "folder": "Rudi-RV32I",
+  "repository": "https://github.com/hamsternz/Rudi-RV32I",
+  "source_revision": "f3d8bedecdb28088d5455285d8c296c55826deed",
+  "source_sets": {
+    "files": [
+      "src/cpu/alu.vhd",
+      "src/cpu/data_bus_mux_b.vhd",
+      "src/cpu/register_file.vhd",
+      "src/cpu/decode.vhd",
+      "src/cpu/sign_extender.vhd",
+      "src/cpu/shifter.vhd",
+      "src/cpu/data_bus_mux_a.vhd",
+      "src/cpu/riscv_cpu.vhd",
+      "src/cpu/program_counter.vhd",
+      "src/cpu/result_bus_mux.vhd",
+      "src/cpu/branch_test.vhd"
+    ],
+    "include_dirs": []
+  },
+  "elaboration": {
+    "top": "riscv_cpu"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "RS5_max",
+  "name": "RS5_max",
+  "folder": "RS5",
+  "repository": "https://github.com/gaph-pucrs/RS5",
+  "source_revision": "b2351f0e8377318f62b6298bfe55740d451cb055",
+  "source_sets": {
+    "files": [
+      "RingBuffer/rtl/RingBuffer.sv",
+      "rtl/aes/riscv_crypto_sbox_inv_mid.sv",
+      "rtl/aes/riscv_crypto_sbox_aes_top.sv",
+      "rtl/aes/riscv_crypto_sbox_aes_out.sv",
+      "rtl/aes/riscv_crypto_aes_fwd_sbox.sv",
+      "rtl/aes_unit.sv",
+      "rtl/vector/vectorReductionTree.sv",
+      "rtl/vector/vectorReductions.sv",
+      "rtl/vector/vectorSlide.sv",
+      "rtl/vector/vectorLane.sv",
+      "rtl/vector/vectorCSRs.sv",
+      "rtl/vector/vectorALU.sv",
+      "rtl/vector/vectorLSU.sv",
+      "rtl/vector/vectorRegbank.sv",
+      "rtl/vectorUnit.sv",
+      "rtl/amo.sv",
+      "rtl/CSRBank.sv",
+      "rtl/decode.sv",
+      "rtl/decompresser.sv",
+      "rtl/div.sv",
+      "rtl/execute.sv",
+      "rtl/fetch.sv",
+      "rtl/lrsc.sv",
+      "rtl/mmu.sv",
+      "rtl/mulNbits.sv",
+      "rtl/mul.sv",
+      "rtl/plic.sv",
+      "rtl/regbank.sv",
+      "rtl/retire.sv",
+      "rtl/RS5.sv",
+      "rtl/rtc.sv"
+    ],
+    "include_dirs": [
+      "rtl",
+      "rtl/vector",
+      "RingBuffer/rtl"
+    ]
+  },
+  "elaboration": {
+    "top": "RS5"
+  },
+  "description": "Maximal RS5 configuration: rv32imac with Zicond, Zcb, Zkne, Xosvm, performance counters and the vector unit (VLEN 512, 256-bit data bus), branch prediction, forwarding and an 8-entry instruction queue",
+  "notes": "Named v1.3 design preset. Its chosen parameters must be applied and verified by RV-Bench before this configuration is used for measurements.",
+  "isa": {
+    "claim": "rv32imac",
+    "status": "declared"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "Ridecore",
+  "name": "Ridecore",
+  "folder": "Ridecore",
+  "repository": "https://github.com/ridecore/ridecore",
+  "source_revision": "200c6a663e01cb2231004bb2543e7ce8b1c92cca",
+  "source_sets": {
+    "files": [
+      "src/fpga/alloc_issue_ino.v",
+      "src/fpga/alu.v",
+      "src/fpga/arf.v",
+      "src/fpga/brimm_gen.v",
+      "src/fpga/btb.v",
+      "src/fpga/decoder.v",
+      "src/fpga/dmem.v",
+      "src/fpga/dualport_ram.v",
+      "src/fpga/exunit_alu.v",
+      "src/fpga/exunit_branch.v",
+      "src/fpga/exunit_ldst.v",
+      "src/fpga/exunit_mul.v",
+      "src/fpga/gshare.v",
+      "src/fpga/imem.v",
+      "src/fpga/imem_outa.v",
+      "src/fpga/imm_gen.v",
+      "src/fpga/mpft.v",
+      "src/fpga/multiplier.v",
+      "src/fpga/pipeline_if.v",
+      "src/fpga/pipeline.v",
+      "src/fpga/prioenc.v",
+      "src/fpga/ram_sync_nolatch.v",
+      "src/fpga/ram_sync.v",
+      "src/fpga/reorderbuf.v",
+      "src/fpga/rrf_freelistmanager.v",
+      "src/fpga/rrf.v",
+      "src/fpga/rs_alu.v",
+      "src/fpga/rs_branch.v",
+      "src/fpga/rs_ldst.v",
+      "src/fpga/rs_mul.v",
+      "src/fpga/rs_reqgen.v",
+      "src/fpga/src_manager.v",
+      "src/fpga/srcopr_manager.v",
+      "src/fpga/srcsel.v",
+      "src/fpga/tag_generator.v",
+      "src/fpga/oldest_finder.v",
+      "src/fpga/storebuf.v",
+      "src/fpga/search_be.v",
+      "src/fpga/topsim.v"
+    ],
+    "include_dirs": [
+      "src/fpga"
+    ]
+  },
+  "elaboration": {
+    "top": "pipeline"
+  },
+  "license": "BSD-3-Clause",
+  "notes": "File list taken from src/test/ridecore/sim/Makefile's OBJS. top_module=pipeline is the processor module, rather than topsim's test harness. The two-memory wrapper refills each 128-bit instruction line from four 32-bit memory reads while holding the core clock, and connects the core's data memory port directly. Its expected-signature wrapper simulation passes.",
+  "isa": {
+    "claim": "rv32im",
+    "status": "declared"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "riscv-simple",
+  "name": "riscv-simple",
+  "folder": "riscv-simple",
+  "repository": "https://github.com/arthurbeggs/riscv-simple",
+  "source_revision": "e02a6efa6c1f1c33d1a57323f858c8544e48bd4b",
+  "source_sets": {
+    "files": [
+      "core/risc_v/CPU.v",
+      "core/risc_v/Datapath_PIPEM.v",
+      "core/risc_v/Control_PIPEM.v",
+      "core/risc_v/ALU.v",
+      "core/risc_v/BranchControl.v",
+      "core/risc_v/CSRegisters.v",
+      "core/risc_v/ExceptionControl.v",
+      "core/risc_v/FwdHazardUnitM.v",
+      "core/risc_v/ImmGen.v",
+      "core/risc_v/Registers.v",
+      "core/memory/CodeMemory_Interface.v",
+      "core/memory/DataMemory_Interface.v",
+      "core/memory/MemLoad.v",
+      "core/memory/MemStore.v",
+      "core/memory/Memory_Interface.v",
+      "core/memory/cyclone_v/text_memory.v",
+      "core/memory/cyclone_v/data_memory.v",
+      "core/memory/altsyncram_behav.v"
+    ],
+    "include_dirs": [
+      "core",
+      "core/risc_v"
+    ],
+    "source_files": [
+      "core/memory/CodeMemory_Interface.v",
+      "core/memory/DataMemory_Interface.v",
+      "core/memory/MemLoad.v",
+      "core/memory/MemStore.v",
+      "core/memory/Memory_Interface.v",
+      "core/memory/cyclone_v/data_memory.v",
+      "core/memory/cyclone_v/text_memory.v",
+      "core/risc_v/ALU.v",
+      "core/risc_v/BranchControl.v",
+      "core/risc_v/CPU.v",
+      "core/risc_v/CSRegisters.v",
+      "core/risc_v/Control_PIPEM.v",
+      "core/risc_v/Datapath_PIPEM.v",
+      "core/risc_v/ExceptionControl.v",
+      "core/risc_v/FwdHazardUnitM.v",
+      "core/risc_v/ImmGen.v",
+      "core/risc_v/Registers.v"
+    ]
+  },
+  "elaboration": {
+    "top": "CPU"
+  },
+  "notes": "uCHARLES (Arthalabe lineage). Variant PIPELINE+RV32IM: config.comments/riscv-simple.patch flips core/config.v from the repo's shipped RV32IMF default to RV32IM (the repo's own make.sh builds all 9 combinations, so this is a selection the project itself supports) -- the F variant is unbuildable outside Quartus because FPULA/ is Altera cyclone_v gate-level .vo + dspba VHDL IP. The memory leaves (cyclone_v text/data_memory, the same ones the repo's own de1_soc_rtl.do sim list uses) are Quartus wrappers around the altsyncram megafunction (vendor-megafunction-memory): the patch adds core/memory/altsyncram_behav.v, an inferred single-port RAM shim whose defparam'd widthad_a/width_a/numwords_a follow each instance; init_file is accepted but not read at lint. top=CPU (core/risc_v/CPU.v); fpga_top.v (DE1-SoC board: HPS bridge, uart, vga, audio) stays out -- cores, not SoCs. -Wno-ASSIGNIN: CPU.v drives an input net in the single-cycle path (drim-s precedent). 383 width-class warnings are upstream's own. Reviewed 2026-10-01, replacing the auto-generated stub that listed cyclone_v VHDL IP with an invalid language_version=2008 (GHDL: unknown standard). For wrapper simulation, riscv-simple.patch exposes the existing CPU instruction bus and bypasses the internal vendor-backed instruction/data memories under SIMULATION; the wrapper connects both buses to the signature harness.",
+  "isa": {
+    "claim": "rv32im",
+    "status": "declared"
+  }
+}

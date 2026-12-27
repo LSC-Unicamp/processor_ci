@@ -1,0 +1,48 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "sodor_2stage",
+  "name": "Sodor_2stage",
+  "folder": "Sodor",
+  "repository": "https://github.com/ucb-bar/riscv-sodor",
+  "source_revision": "e5638c39e5750ea98527547fbc3f9d269c451f3a",
+  "source_sets": {
+    "files": [
+      "Top.v",
+      "vsrc/AsyncReadMem.sv"
+    ],
+    "source_files": [
+      "src/common/abstract_commands.scala",
+      "src/common/configurations.scala",
+      "src/common/consts.scala",
+      "src/common/csr.scala",
+      "src/common/debug.scala",
+      "src/common/dm_registers.scala",
+      "src/common/instructions.scala",
+      "src/common/memory.scala",
+      "src/common/package.scala",
+      "src/common/util.scala",
+      "src/rv32_2stage/consts.scala",
+      "src/rv32_2stage/core.scala",
+      "src/rv32_2stage/cpath.scala",
+      "src/rv32_2stage/dpath.scala",
+      "src/rv32_2stage/package.scala",
+      "src/rv32_2stage/tile.scala",
+      "src/rv32_2stage/top.scala"
+    ]
+  },
+  "elaboration": {
+    "top": "Core"
+  },
+  "license": "BSD-3-Clause",
+  "notes": "ucb-bar/riscv-sodor, sodor-old branch. Sibling of sodor_1stage/3stage/5stage, same folder=Sodor, same graduated-family rationale and Chisel-version pin -- see sodor_1stage.json's notes for the full explanation, not repeated per file.",
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  },
+  "preparation": {
+    "generator": {
+      "command": "sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -Dchisel3Version=3.4.3 \"project rv32_2stage\" \"set Compile / run / fork := true\" \"run -td .\""
+    }
+  }
+}

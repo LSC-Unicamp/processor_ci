@@ -1,0 +1,22 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "clarvi",
+  "name": "clarvi",
+  "folder": "clarvi",
+  "repository": "https://github.com/ucam-comparch/clarvi",
+  "source_revision": "2b4cb959c98d0b039e1a69cac05b50a8ed8eb89d",
+  "source_sets": {
+    "files": [
+      "clarvi.sv"
+    ],
+    "include_dirs": []
+  },
+  "elaboration": {
+    "top": "clarvi"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

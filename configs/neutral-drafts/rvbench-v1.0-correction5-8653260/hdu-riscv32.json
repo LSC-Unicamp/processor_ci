@@ -1,0 +1,35 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "hdu-riscv32",
+  "name": "hdu-riscv32",
+  "folder": "hdu-riscv32",
+  "repository": "https://github.com/jking412/hdu-riscv32",
+  "source_revision": "999128bd4b0d63f5a99bb850a0ee442e47d48ba8",
+  "source_sets": {
+    "files": [
+      "lab-10/code/alu.v",
+      "lab-10/code/decoder_top.v",
+      "lab-10/code/memory.v",
+      "lab-10/code/register.v",
+      "lab-10/code/ram_models.v",
+      "lab-10/code/top.v"
+    ],
+    "include_dirs": [],
+    "source_files": [
+      "lab-10/code/alu.v",
+      "lab-10/code/decoder_top.v",
+      "lab-10/code/memory.v",
+      "lab-10/code/register.v",
+      "lab-10/code/top.v"
+    ]
+  },
+  "elaboration": {
+    "top": "top"
+  },
+  "notes": "Repo is a course in lab-1..lab-10 increments; lab-10/code is the final single-cycle CPU (top). top_test.v is the testbench. The earlier labs duplicate modules with the same names, so only lab-10 is listed. Reviewed 2026-09-30, replacing auto-generated config that mixed modules from five different labs. The simulation-only patch exposes the lab-10 instruction and data RAM signals to the wrapper. The instruction address is moved back one word because the core advances PC when it samples the instruction register.",
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

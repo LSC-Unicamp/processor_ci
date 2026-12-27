@@ -1,0 +1,26 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "RVCoreP",
+  "name": "RVCoreP",
+  "folder": "RVCoreP",
+  "repository": "https://github.com/kisek/rvcore_chip2",
+  "source_revision": "ad909ffde741a2e757f43e0428c26c589569f442",
+  "source_sets": {
+    "files": [
+      "verilog/rtl/main.v"
+    ],
+    "include_dirs": [
+      "verilog/rtl"
+    ]
+  },
+  "elaboration": {
+    "top": "RVCore"
+  },
+  "license": "Apache-2.0",
+  "notes": "Auto-generated config - review required (2026-09-14); Dependency discovery applied before validation",
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

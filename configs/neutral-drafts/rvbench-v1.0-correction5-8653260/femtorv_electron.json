@@ -1,0 +1,26 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "femtorv_electron",
+  "name": "femtorv_electron",
+  "folder": "FemtoRV",
+  "repository": "https://github.com/BrunoLevy/learn-fpga",
+  "source_revision": "5c08c870315c09ccd9ec64ccde20ab3375b3f273",
+  "source_sets": {
+    "files": [
+      "FemtoRV/RTL/PROCESSOR/femtorv32_electron.v"
+    ],
+    "include_dirs": [
+      "FemtoRV/RTL/PROCESSOR"
+    ]
+  },
+  "elaboration": {
+    "top": "FemtoRV32"
+  },
+  "license": "BSD-3-Clause",
+  "notes": "RV32IM step of the graduated FemtoRV family, see femtorv_quark for the shared-folder rationale. Single self-contained file, module FemtoRV32.",
+  "isa": {
+    "claim": "rv32im",
+    "status": "declared"
+  }
+}

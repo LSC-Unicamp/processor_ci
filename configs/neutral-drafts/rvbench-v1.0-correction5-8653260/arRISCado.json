@@ -1,0 +1,42 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "arRISCado",
+  "name": "arRISCado",
+  "folder": "arRISCado",
+  "repository": "https://github.com/arRISCado/arRISCado",
+  "source_revision": "ae4999382f32e10ce5298437f4fd1b9c51facece",
+  "source_sets": {
+    "files": [
+      "project/top.v",
+      "project/peripheral/buttons.v",
+      "project/cpu/register_bank.v",
+      "project/uart.v",
+      "project/cpu/decode.v",
+      "project/cpu/writeback.v",
+      "project/ram.v",
+      "project/cpu/fetch.v",
+      "project/cpu/divider.v",
+      "project/cpu/alu.v",
+      "project/cpu/execute.v",
+      "project/cpu/memory.v",
+      "project/peripheral/pwm_port.v",
+      "project/peripheral/peripheral_manager.v",
+      "project/mmu.v",
+      "project/cpu.v",
+      "project/rom.v"
+    ],
+    "include_dirs": [
+      "project/peripheral",
+      "project",
+      "project/cpu"
+    ]
+  },
+  "elaboration": {
+    "top": "cpu"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

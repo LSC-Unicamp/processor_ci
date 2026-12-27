@@ -1,0 +1,45 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "RS5_min",
+  "name": "RS5_min",
+  "folder": "RS5",
+  "repository": "https://github.com/gaph-pucrs/RS5",
+  "source_revision": "b2351f0e8377318f62b6298bfe55740d451cb055",
+  "source_sets": {
+    "files": [
+      "RingBuffer/rtl/RingBuffer.sv",
+      "rtl/aes_unit.sv",
+      "rtl/amo.sv",
+      "rtl/CSRBank.sv",
+      "rtl/decode.sv",
+      "rtl/decompresser.sv",
+      "rtl/div.sv",
+      "rtl/execute.sv",
+      "rtl/fetch.sv",
+      "rtl/lrsc.sv",
+      "rtl/mmu.sv",
+      "rtl/mulNbits.sv",
+      "rtl/mul.sv",
+      "rtl/plic.sv",
+      "rtl/regbank.sv",
+      "rtl/retire.sv",
+      "rtl/rtc.sv",
+      "rtl/vectorUnit.sv",
+      "rtl/RS5.sv"
+    ],
+    "include_dirs": [
+      "rtl",
+      "RingBuffer/rtl"
+    ]
+  },
+  "elaboration": {
+    "top": "RS5"
+  },
+  "description": "Minimal RS5 configuration: rv32i with no multiply, atomic or compressed extensions, no branch prediction and no forwarding",
+  "notes": "Named v1.3 design preset. Its chosen parameters must be applied and verified by RV-Bench before this configuration is used for measurements.",
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

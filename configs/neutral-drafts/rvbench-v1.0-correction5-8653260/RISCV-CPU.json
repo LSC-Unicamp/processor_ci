@@ -1,0 +1,24 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "RISCV-CPU",
+  "name": "RISCV-CPU",
+  "folder": "RISCV-CPU",
+  "repository": "https://github.com/woshiyyya/RISCV-CPU",
+  "source_revision": "478dbe4bbb32e967f3d49cedc93573be3aac016e",
+  "source_sets": {
+    "files": [
+      "CPU_with_2-way-assocative_cache/openmips_min_sopc.v"
+    ],
+    "include_dirs": [
+      "CPU_with_2-way-assocative_cache"
+    ]
+  },
+  "elaboration": {
+    "top": "openmips_min_sopc"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

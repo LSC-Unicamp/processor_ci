@@ -1,0 +1,33 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "Pequeno-Risco-5",
+  "name": "Pequeno-Risco-5",
+  "folder": "Pequeno-Risco-5",
+  "repository": "https://github.com/JN513/Pequeno-Risco-5",
+  "source_revision": "27b7a9561618504e1465d2707973e8efaf507f6e",
+  "source_sets": {
+    "files": [
+      "src/registers.v",
+      "src/immediate_generator.v",
+      "src/alu_control.v",
+      "src/pc.v",
+      "src/instruction_memory.v",
+      "src/mux.v",
+      "src/data_memory.v",
+      "src/control_unit.v",
+      "src/alu.v",
+      "src/core.v"
+    ],
+    "include_dirs": [
+      "src"
+    ]
+  },
+  "elaboration": {
+    "top": "Core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

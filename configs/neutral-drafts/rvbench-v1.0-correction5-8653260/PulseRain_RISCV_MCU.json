@@ -1,0 +1,45 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "PulseRain_RISCV_MCU",
+  "name": "PulseRain_RISCV_MCU",
+  "folder": "PulseRain_RISCV_MCU",
+  "repository": "https://github.com/PulseRain/PulseRain_RISCV_MCU",
+  "source_revision": "516bfad1f05d9812ee2a1afda787c6e76016efdb",
+  "source_sets": {
+    "files": [
+      "submodules/FRV2100/source/PulseRain_Reindeer_core.sv",
+      "submodules/FRV2100/source/Reindeer_CSR.sv",
+      "submodules/FRV2100/source/Reindeer_controller.sv",
+      "submodules/FRV2100/source/Reindeer_data_access.sv",
+      "submodules/FRV2100/source/Reindeer_execution_unit.sv",
+      "submodules/FRV2100/source/Reindeer_fetch_instruction.sv",
+      "submodules/FRV2100/source/Reindeer_instruction_decode.sv",
+      "submodules/FRV2100/source/Reindeer_machine_timer.sv",
+      "submodules/FRV2100/source/Reindeer_memory.sv",
+      "submodules/FRV2100/source/Reindeer_mm_reg.sv",
+      "submodules/FRV2100/source/Reindeer_reg_file.sv",
+      "submodules/FRV2100/source/mul_div/absolute_value.sv",
+      "submodules/FRV2100/source/mul_div/long_slow_div_denom_reg.sv",
+      "submodules/FRV2100/source/mul_div/mul_div_32.sv",
+      "common/MachXO3D_breakout/config.vh",
+      "common/master_platform/config.vh",
+      "common/common.vh",
+      "memory/Intel/cyclone10_LP/dual_port_ram.v"
+    ],
+    "include_dirs": [
+      "memory/Intel/cyclone10_LP",
+      "common/master_platform",
+      "common/MachXO3D_breakout",
+      "common",
+      "submodules/FRV2100/source"
+    ]
+  },
+  "elaboration": {
+    "top": "PulseRain_Reindeer_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

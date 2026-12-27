@@ -1,0 +1,24 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "RISCV_Single_Cycle_Core",
+  "name": "RISCV_Single_Cycle_Core",
+  "folder": "RISCV_Single_Cycle_Core",
+  "repository": "https://github.com/merldsu/RISCV_Single_Cycle_Core",
+  "source_revision": "d7238be3d8d9f840e4a251730e38ab48f16ffcff",
+  "source_sets": {
+    "files": [
+      "src/Single_Cycle_Top.v"
+    ],
+    "include_dirs": [
+      "src"
+    ]
+  },
+  "elaboration": {
+    "top": "Single_Cycle_Top"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

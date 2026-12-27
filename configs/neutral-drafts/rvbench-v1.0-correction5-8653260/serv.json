@@ -1,0 +1,35 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "serv",
+  "name": "serv",
+  "folder": "serv",
+  "repository": "https://github.com/olofk/serv",
+  "source_revision": "64e475c40c473666f53389e308929fb737fc7d84",
+  "source_sets": {
+    "files": [
+      "rtl/serv_bufreg.v",
+      "rtl/serv_bufreg2.v",
+      "rtl/serv_debug.v",
+      "rtl/serv_immdec.v",
+      "rtl/serv_alu.v",
+      "rtl/serv_top.v",
+      "rtl/serv_csr.v",
+      "rtl/serv_ctrl.v",
+      "rtl/serv_decode.v",
+      "rtl/serv_mem_if.v",
+      "rtl/serv_rf_if.v",
+      "rtl/serv_state.v"
+    ],
+    "include_dirs": [
+      "rtl"
+    ]
+  },
+  "elaboration": {
+    "top": "serv_top"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

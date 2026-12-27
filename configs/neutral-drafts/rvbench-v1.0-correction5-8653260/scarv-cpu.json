@@ -1,0 +1,113 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "scarv-cpu",
+  "name": "scarv-cpu",
+  "folder": "scarv-cpu",
+  "repository": "https://github.com/scarv/scarv-cpu",
+  "source_revision": "123606ff372c39992928222a360aedc06b68b63f",
+  "source_sets": {
+    "files": [
+      "external/xcrypto/rtl/xc_malu/xc_malu_mul.v",
+      "rtl/core/frv_lsu.v",
+      "rtl/core/frv_csrs.v",
+      "external/xcrypto/rtl/xc_malu/xc_malu_long.v",
+      "external/xcrypto/rtl/xc_malu/xc_malu_divrem.v",
+      "rtl/core/frv_pipeline_writeback.v",
+      "rtl/core/frv_rngif.v",
+      "external/xcrypto/rtl/p_addsub/p_addsub.v",
+      "external/xcrypto/rtl/xc_aesmix/xc_aesmix.v",
+      "external/xcrypto/rtl/xc_malu/xc_malu_pmul.v",
+      "rtl/core/frv_leak.v",
+      "external/xcrypto/rtl/b_lut/b_lut.v",
+      "external/xcrypto/rtl/xc_sha3/xc_sha3.v",
+      "rtl/core/frv_interrupts.v",
+      "external/xcrypto/rtl/xc_malu/xc_malu_muldivrem.v",
+      "external/xcrypto/rtl/xc_malu/xc_malu.v",
+      "external/xcrypto/rtl/xc_aessub/xc_aessub_sbox.v",
+      "external/xcrypto/rtl/xc_aessub/xc_aessub.v",
+      "rtl/core/frv_counters.v",
+      "rtl/core/frv_core_fetch_buffer.v",
+      "rtl/core/frv_pipeline_fetch.v",
+      "external/xcrypto/rtl/xc_sha256/xc_sha256.v",
+      "rtl/core/frv_asi.v",
+      "external/xcrypto/rtl/b_bop/b_bop.v",
+      "rtl/core/frv_bitwise.v",
+      "rtl/core/frv_pipeline_register.v",
+      "rtl/core/frv_pipeline_memory.v",
+      "external/xcrypto/rtl/p_shfrot/p_shfrot.v",
+      "rtl/core/frv_alu.v",
+      "rtl/core/frv_pipeline_execute.v",
+      "rtl/core/frv_pipeline_decode.v",
+      "rtl/core/frv_gprs.v",
+      "rtl/core/frv_pipeline.v",
+      "rtl/core/frv_core.v"
+    ],
+    "include_dirs": [
+      "rtl/core",
+      "external/xcrypto/rtl/xc_aessub",
+      "external/xcrypto/rtl/b_bop",
+      "external/xcrypto/rtl/p_shfrot",
+      "external/xcrypto/rtl/xc_aesmix",
+      "external/xcrypto/rtl/xc_malu",
+      "external/xcrypto/rtl/b_lut",
+      "external/xcrypto/rtl/p_addsub",
+      "external/xcrypto/rtl/xc_sha3",
+      "external/xcrypto/rtl/xc_sha256"
+    ],
+    "stages": {
+      "simulation": {
+        "exclude": [
+          "external/xcrypto/rtl/xc_malu/xc_malu_mul.v",
+          "rtl/core/frv_lsu.v",
+          "rtl/core/frv_csrs.v",
+          "external/xcrypto/rtl/xc_malu/xc_malu_long.v",
+          "external/xcrypto/rtl/xc_malu/xc_malu_divrem.v",
+          "rtl/core/frv_pipeline_writeback.v",
+          "rtl/core/frv_rngif.v",
+          "external/xcrypto/rtl/xc_malu/xc_malu_pmul.v",
+          "rtl/core/frv_leak.v",
+          "external/xcrypto/rtl/xc_malu/xc_malu_muldivrem.v",
+          "external/xcrypto/rtl/xc_aessub/xc_aessub_sbox.v",
+          "rtl/core/frv_counters.v",
+          "rtl/core/frv_core_fetch_buffer.v",
+          "rtl/core/frv_pipeline_fetch.v",
+          "rtl/core/frv_asi.v",
+          "rtl/core/frv_bitwise.v",
+          "rtl/core/frv_pipeline_register.v",
+          "rtl/core/frv_pipeline_memory.v",
+          "rtl/core/frv_alu.v",
+          "rtl/core/frv_pipeline_execute.v",
+          "rtl/core/frv_pipeline_decode.v",
+          "rtl/core/frv_gprs.v",
+          "rtl/core/frv_pipeline.v"
+        ],
+        "ordered_override": {
+          "files": [
+            "rtl/core/frv_core.v",
+            "external/xcrypto/rtl/xc_sha256/xc_sha256.v",
+            "external/xcrypto/rtl/xc_malu/xc_malu.v",
+            "external/xcrypto/rtl/b_lut/b_lut.v",
+            "external/xcrypto/rtl/b_bop/b_bop.v",
+            "external/xcrypto/rtl/p_addsub/p_addsub.v",
+            "rtl/core/frv_interrupts.v",
+            "external/xcrypto/rtl/xc_sha3/xc_sha3.v",
+            "external/xcrypto/rtl/xc_aessub/xc_aessub.v",
+            "external/xcrypto/rtl/p_shfrot/p_shfrot.v",
+            "external/xcrypto/rtl/xc_aesmix/xc_aesmix.v"
+          ],
+          "reason": "Preserve the sealed flat sim_files compilation order",
+          "evidence_ref": "configs/rvbench-v1.0-correction5-8653260/cores/scarv-cpu.json#sha256=d3755f3d7cf40a3f4a183237d8f5f2a63935d2bece96afca04c0c61d6fb5ac00;field=sim_files",
+          "review_target": "simulation"
+        }
+      }
+    }
+  },
+  "elaboration": {
+    "top": "frv_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

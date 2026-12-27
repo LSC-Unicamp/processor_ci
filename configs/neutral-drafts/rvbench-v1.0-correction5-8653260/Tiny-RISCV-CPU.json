@@ -1,0 +1,26 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "Tiny-RISCV-CPU",
+  "name": "Tiny-RISCV-CPU",
+  "folder": "Tiny-RISCV-CPU",
+  "repository": "https://github.com/hushon/Tiny-RISCV-CPU",
+  "source_revision": "270863e4e8376fe8723f5152a9a4b16b8d158067",
+  "source_sets": {
+    "files": [
+      "RISC-V_SingleCycleCPU-lab/RISCV_TOP.v",
+      "RISC-V_SingleCycleCPU-lab/ALUControl.v",
+      "RISC-V_SingleCycleCPU-lab/Control.v"
+    ],
+    "include_dirs": [
+      "RISC-V_SingleCycleCPU-lab"
+    ]
+  },
+  "elaboration": {
+    "top": "RISCV_TOP"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

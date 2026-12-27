@@ -1,0 +1,33 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "MagiCore",
+  "name": "MagiCore",
+  "folder": "MagiCore",
+  "repository": "https://github.com/losfair/MagiCore",
+  "source_revision": "1d519f8ed98c86234b53add4a36bfdad29214977",
+  "source_sets": {
+    "files": [
+      "generated/CorpusMagiCore.v"
+    ],
+    "include_dirs": [],
+    "source_files": [
+      "build.sbt",
+      "src/main/scala/magicore/isa/riscv/RiscvProcessor.scala",
+      "src/main/scala/magicore/control/Machine.scala"
+    ]
+  },
+  "elaboration": {
+    "top": "CorpusMagiCore"
+  },
+  "notes": "SpinalHDL 1.6.4 OoO core via the repo's CI route (build.sbt + sbt, java8-era code; the build.sc/mill pin to 1.6.0 is stale -- CI uses sbt). RiscvProcessor is an Area, not a Component (MagiSoC wires it onto an AXI crossbar + bootrom + PLIC + uart), so config/comments/MagiCore.patch adds CorpusMagiCore.scala: a minimal Component shell re-exposing the processor's own iBus/dBus AXI masters + interrupt lines and a GenCorpusMagi main (repo's own Gen_* pattern) -- cores, not SoCs; the committed validation/magisoc_rv64ima/Top.v is the SoC and stays unused. Config matches the shipped MagiSoC_T1 (rv32, amo, no C -- compressed RV32 explicitly rejected by RiscvProcessor.scala:22). is_simulable=false (AXI masters). Verified: generate + verilator lint clean modulo width warnings (upstream's own cocotb flow passes -Wno-WIDTH too). Reviewed 2026-09-30, replacing the add-core auto-generated stub.",
+  "isa": {
+    "claim": "rv32ima",
+    "status": "declared"
+  },
+  "preparation": {
+    "generator": {
+      "command": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -batch \"runMain magicore.isa.riscv.GenCorpusMagi\""
+    }
+  }
+}

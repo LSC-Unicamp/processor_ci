@@ -1,0 +1,24 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "RISCV_Verilog",
+  "name": "RISCV_Verilog",
+  "folder": "RISCV_Verilog",
+  "repository": "https://github.com/ytliu74/RISCV_Verilog",
+  "source_revision": "97ea98c56025b86e36ccf723ca482a275cf58b95",
+  "source_sets": {
+    "files": [
+      "single/riscv.v"
+    ],
+    "include_dirs": [
+      "single"
+    ]
+  },
+  "elaboration": {
+    "top": "riscv"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

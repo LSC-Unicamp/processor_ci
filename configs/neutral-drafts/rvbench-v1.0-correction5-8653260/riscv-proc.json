@@ -1,0 +1,46 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "riscv-proc",
+  "name": "riscv-proc",
+  "folder": "riscv-proc",
+  "repository": "https://github.com/NAvi349/riscv-proc",
+  "source_revision": "a6bb3f68cb9072944d748c3113d94028b95ddaef",
+  "source_sets": {
+    "files": [
+      "source/top.sv",
+      "source/riscv_pip_27.sv",
+      "source/imem.sv",
+      "source/dmem.sv",
+      "source/controller.sv",
+      "source/hazardunit.sv",
+      "source/datapath.sv",
+      "source/maindec.sv",
+      "source/aludec.sv",
+      "source/c_ID_IEx.sv",
+      "source/c_IEx_IM.sv",
+      "source/c_IM_IW.sv",
+      "source/mux2.sv",
+      "source/flopenr.sv",
+      "source/adder.sv",
+      "source/IF_ID.sv",
+      "source/regfile.sv",
+      "source/extend.sv",
+      "source/ID_IEx.sv",
+      "source/mux3.sv",
+      "source/alu.sv",
+      "source/IEx_IMem.sv",
+      "source/IMem_IW.sv"
+    ],
+    "include_dirs": [
+      "source"
+    ]
+  },
+  "elaboration": {
+    "top": "riscv_pip_27"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

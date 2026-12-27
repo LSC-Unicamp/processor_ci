@@ -1,0 +1,28 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "T02x",
+  "name": "T02x",
+  "folder": "T02x",
+  "repository": "https://github.com/klessydra/T02x",
+  "source_revision": "9eee6d732b2fd023d5fc3b99d77a9c500b0d2750",
+  "source_sets": {
+    "files": [
+      "klessydra-t0-2th/PKG_RiscV_Klessydra_thread_parameters.vhd",
+      "klessydra-t0-2th/PKG_RiscV_Klessydra.vhd",
+      "klessydra-t0-2th/STR-Klessydra_top.vhd",
+      "klessydra-t0-2th/RTL-Processing_Pipeline.vhd",
+      "klessydra-t0-2th/RTL-Program_Counter_unit.vhd",
+      "klessydra-t0-2th/RTL-CSR_Unit.vhd",
+      "klessydra-t0-2th/RTL-Debug_Unit.vhd"
+    ],
+    "include_dirs": []
+  },
+  "elaboration": {
+    "top": "klessydra_t0_2th_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

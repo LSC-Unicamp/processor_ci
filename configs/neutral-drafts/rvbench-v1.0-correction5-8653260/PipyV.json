@@ -1,0 +1,38 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "PipyV",
+  "name": "PipyV",
+  "folder": "PipyV",
+  "repository": "https://github.com/fstqwq/PipyV",
+  "source_revision": "86310b8edb70fa7bc78afa9a5007b8530a51261b",
+  "source_sets": {
+    "files": [
+      "src/cpu.v",
+      "src/if.v",
+      "src/if_id.v",
+      "src/id.v",
+      "src/id_ex.v",
+      "src/ex.v",
+      "src/ex_mem.v",
+      "src/mem.v",
+      "src/mem_wb.v",
+      "src/mem_ctrl.v",
+      "src/pc_reg.v",
+      "src/predictor.v",
+      "src/regfiles.v",
+      "src/stall.v"
+    ],
+    "include_dirs": [
+      "src"
+    ]
+  },
+  "elaboration": {
+    "top": "cpu"
+  },
+  "notes": "Toy 5-stage pipeline (README). Repo keeps three copies of the RTL (src = latest, Source_Version1 = old snapshot, tmp = scratch) -- mixing them would define modules twice (two different 'module mem'), so only src is listed (graduated-family-shares-one-folder's same-folder caution, applied to snapshots). top=cpu (src/cpu.v) with memory-side ports; riscv_top wraps it with ram/uart/hci (SoC, excluded -- cores, not SoCs). defines.v reached via include_dirs. Reviewed 2026-09-30, replacing the add-core auto-generated stub.",
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "Fahad-Habib_RISC-V-Single-Cycle-Processor",
+  "name": "Fahad-Habib_RISC-V-Single-Cycle-Processor",
+  "folder": "Fahad-Habib_RISC-V-Single-Cycle-Processor",
+  "repository": "https://github.com/Fahad-Habib/RISC-V-Single-Cycle-Processor.git",
+  "source_revision": "91cfa5634c079463241401e3be38c703513e9066",
+  "source_sets": {
+    "files": [
+      "DataMemory.sv",
+      "Add4.sv",
+      "PC.sv",
+      "Mux2.sv",
+      "WriteBack.sv",
+      "Controller.sv",
+      "ALU.sv",
+      "BranchCondition.sv",
+      "ImmediateGenerator.sv",
+      "RegisterFile.sv",
+      "Processor.sv"
+    ],
+    "include_dirs": [],
+    "source_files": [
+      "DataMemory.sv",
+      "Add4.sv",
+      "PC.sv",
+      "Mux2.sv",
+      "WriteBack.sv",
+      "Controller.sv",
+      "ALU.sv",
+      "BranchCondition.sv",
+      "InstructionMemory.sv",
+      "ImmediateGenerator.sv",
+      "RegisterFile.sv",
+      "Processor.sv"
+    ],
+    "stages": {
+      "simulation": {
+        "exclude": [
+          "DataMemory.sv",
+          "Add4.sv",
+          "PC.sv",
+          "Mux2.sv",
+          "WriteBack.sv",
+          "Controller.sv",
+          "ALU.sv",
+          "BranchCondition.sv",
+          "ImmediateGenerator.sv",
+          "RegisterFile.sv"
+        ]
+      }
+    }
+  },
+  "elaboration": {
+    "top": "Processor"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

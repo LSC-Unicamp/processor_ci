@@ -1,0 +1,24 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "RISC-V-Pipelined-Processor",
+  "name": "RISC-V-Pipelined-Processor",
+  "folder": "RISC-V-Pipelined-Processor",
+  "repository": "https://github.com/AkeelMedina22/RISC-V-Pipelined-Processor",
+  "source_revision": "15e878fc24cbd5c67049bb7b00a2e9c13d82ecb7",
+  "source_sets": {
+    "files": [
+      "RISC-V Pipelined Processor/RISC-V/design.sv"
+    ],
+    "include_dirs": [
+      "RISC-V Pipelined Processor/RISC-V"
+    ]
+  },
+  "elaboration": {
+    "top": "RISC_V_Processor"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

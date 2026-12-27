@@ -1,0 +1,27 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "darkriscv_min",
+  "name": "darkriscv_min",
+  "folder": "darkriscv",
+  "repository": "https://github.com/darklife/darkriscv",
+  "source_revision": "c9ae63f758e356457896dc1b7a2eb9d80a2287ed",
+  "source_sets": {
+    "files": [
+      "rtl/darkspi.v",
+      "rtl/darkriscv.v"
+    ],
+    "include_dirs": [
+      "rtl"
+    ]
+  },
+  "elaboration": {
+    "top": "darkriscv"
+  },
+  "description": "Minimal darkriscv configuration: RV32E (16 registers) on the 2-stage pipeline, with no CSRs, interrupts, ebreak, threads or coprocessor interface",
+  "notes": "Named v1.3 design preset. Its chosen parameters must be applied and verified by RV-Bench before this configuration is used for measurements.",
+  "isa": {
+    "claim": "rv32e",
+    "status": "declared"
+  }
+}

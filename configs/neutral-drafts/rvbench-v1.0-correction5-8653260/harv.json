@@ -1,0 +1,34 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "harv",
+  "name": "harv",
+  "folder": "harv",
+  "repository": "https://github.com/xarc/harv",
+  "source_revision": "ed04d617bc6644639b4800527655fad611c38d7a",
+  "source_sets": {
+    "files": [
+      "hdl/ft_components/hamming_pkg.vhd",
+      "hdl/harv_pkg.vhd",
+      "hdl/alu.vhd",
+      "hdl/ft_components/alu_tmr.vhd",
+      "hdl/ft_components/hamming_encoder.vhd",
+      "hdl/ft_components/hamming_decoder.vhd",
+      "hdl/regfile.vhd",
+      "hdl/ft_components/hamming_register.vhd",
+      "hdl/instr_fetch.vhd",
+      "hdl/csr.vhd",
+      "hdl/control.vhd",
+      "hdl/ft_components/control_tmr.vhd",
+      "hdl/harv.vhd"
+    ],
+    "include_dirs": []
+  },
+  "elaboration": {
+    "top": "harv"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

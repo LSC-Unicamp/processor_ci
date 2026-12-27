@@ -1,0 +1,59 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "RV12",
+  "name": "RV12",
+  "folder": "RV12",
+  "repository": "https://github.com/roalogic/RV12",
+  "source_revision": "526bd14da6f6eb0bf04460d5d50519f61bcbc84a",
+  "source_sets": {
+    "files": [
+      "rtl/verilog/pkg/riscv_rv12_pkg.sv",
+      "rtl/verilog/pkg/riscv_state_20240411_pkg.sv",
+      "rtl/verilog/pkg/riscv_opcodes_pkg.sv",
+      "rtl/verilog/pkg/biu_constants_pkg.sv",
+      "rtl/verilog/pkg/riscv_du_pkg.sv",
+      "rtl/verilog/core/riscv_wb.sv",
+      "rtl/verilog/core/ex/riscv_lsu.sv",
+      "rtl/verilog/core/ex/riscv_alu.sv",
+      "rtl/verilog/core/riscv_id.sv",
+      "rtl/verilog/core/riscv_state_20240411.sv",
+      "submodules/memory/rtl/verilog/rl_ram_1r1w_easic_n3xs.sv",
+      "rtl/verilog/core/riscv_rf.sv",
+      "rtl/verilog/core/riscv_rsb.sv",
+      "submodules/memory/rtl/verilog/rl_ram_1r1w_generic.sv",
+      "submodules/memory/rtl/verilog/rl_ram_1rw_easic_n3x.sv",
+      "rtl/verilog/core/riscv_mem.sv",
+      "rtl/verilog/core/riscv_du.sv",
+      "submodules/memory/rtl/verilog/rl_ram_1r1w_lattice.sv",
+      "rtl/verilog/core/ex/riscv_bu.sv",
+      "rtl/verilog/core/riscv_dwb.sv",
+      "submodules/memory/rtl/verilog/rl_ram_1rw_generic.sv",
+      "rtl/verilog/core/riscv_parcel_queue.sv",
+      "rtl/verilog/core/riscv_if.sv",
+      "rtl/verilog/core/riscv_pd.sv",
+      "submodules/memory/rtl/verilog/rl_ram_1r1w_easic_n3x.sv",
+      "submodules/memory/rtl/verilog/rl_ram_1r1w.sv",
+      "rtl/verilog/core/riscv_bp.sv",
+      "rtl/verilog/core/ex/riscv_mul.sv",
+      "rtl/verilog/core/ex/riscv_div.sv",
+      "rtl/verilog/core/riscv_ex.sv",
+      "submodules/memory/rtl/verilog/rl_queue.sv",
+      "submodules/memory/rtl/verilog/rl_ram_1rw.sv",
+      "rtl/verilog/core/riscv_core.sv"
+    ],
+    "include_dirs": [
+      "rtl/verilog/pkg",
+      "rtl/verilog/core",
+      "rtl/verilog/core/ex",
+      "submodules/memory/rtl/verilog"
+    ]
+  },
+  "elaboration": {
+    "top": "riscv_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

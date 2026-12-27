@@ -1,0 +1,45 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "potato",
+  "name": "potato",
+  "folder": "potato",
+  "repository": "https://github.com/skordal/potato",
+  "source_revision": "404e6bb26f38931d6c6982ba4631dc7724f15409",
+  "source_sets": {
+    "files": [
+      "src/pp_types.vhd",
+      "src/pp_constants.vhd",
+      "src/pp_wb_arbiter.vhd",
+      "src/pp_utilities.vhd",
+      "src/pp_comparator.vhd",
+      "src/pp_fetch.vhd",
+      "src/pp_counter.vhd",
+      "src/pp_alu_control_unit.vhd",
+      "src/pp_imm_decoder.vhd",
+      "src/pp_register_file.vhd",
+      "src/pp_alu.vhd",
+      "src/pp_csr.vhd",
+      "src/pp_csr_alu.vhd",
+      "src/pp_control_unit.vhd",
+      "src/pp_decode.vhd",
+      "src/pp_memory.vhd",
+      "src/pp_wb_adapter.vhd",
+      "src/pp_alu_mux.vhd",
+      "src/pp_execute.vhd",
+      "src/pp_icache.vhd",
+      "src/pp_writeback.vhd",
+      "src/pp_csr_unit.vhd",
+      "src/pp_core.vhd",
+      "src/pp_potato.vhd"
+    ],
+    "include_dirs": []
+  },
+  "elaboration": {
+    "top": "pp_potato"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "femtorv_petitbateau",
+  "name": "femtorv_petitbateau",
+  "folder": "FemtoRV",
+  "repository": "https://github.com/BrunoLevy/learn-fpga",
+  "source_revision": "5c08c870315c09ccd9ec64ccde20ab3375b3f273",
+  "source_sets": {
+    "files": [
+      "FemtoRV/RTL/PROCESSOR/femtorv32_petitbateau.v"
+    ],
+    "include_dirs": [
+      "FemtoRV/RTL/PROCESSOR"
+    ]
+  },
+  "elaboration": {
+    "top": "FemtoRV32"
+  },
+  "license": "BSD-3-Clause",
+  "notes": "Largest/top step of the graduated FemtoRV family (RV32IMFC+irq), see femtorv_quark for the shared-folder rationale. `` `include \"petitbateau.v\" `` (the softfloat FPU, not a standalone module) is resolved via include_dirs, not listed in files.",
+  "isa": {
+    "claim": "rv32imfc",
+    "status": "declared"
+  }
+}

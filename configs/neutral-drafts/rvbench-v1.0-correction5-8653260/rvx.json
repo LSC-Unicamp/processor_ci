@@ -1,0 +1,24 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "rvx",
+  "name": "rvx",
+  "folder": "rvx",
+  "repository": "https://github.com/rafaelcalcada/rvx",
+  "source_revision": "38bdee0ef8da0b606b7024f85934898e99963756",
+  "source_sets": {
+    "files": [
+      "hardware/rvx_core.v"
+    ],
+    "include_dirs": [
+      "hardware"
+    ]
+  },
+  "elaboration": {
+    "top": "rvx_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

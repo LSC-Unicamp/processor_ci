@@ -1,0 +1,41 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "super-riscv",
+  "name": "super-riscv",
+  "folder": "super-riscv",
+  "repository": "https://github.com/dominiksalvet/super-riscv",
+  "source_revision": "f1f022779ccfe43a6bcff8a34627b622c4507abe",
+  "source_sets": {
+    "files": [
+      "rtl/include/srv_defs.sv",
+      "rtl/include/riscv_defs.sv",
+      "rtl/super_riscv.sv",
+      "rtl/dec/fwd_init.sv",
+      "rtl/dec/dec.sv",
+      "rtl/dec/gpr.sv",
+      "rtl/dec/inst_dec.sv",
+      "rtl/ifu/ifb.sv",
+      "rtl/ifu/ifu.sv",
+      "rtl/exu/alu.sv",
+      "rtl/exu/exu.sv",
+      "rtl/exu/bru.sv",
+      "rtl/lsu.sv"
+    ],
+    "include_dirs": [
+      "rtl",
+      "rtl/dec",
+      "rtl/exu",
+      "rtl/ifu",
+      "rtl/include"
+    ]
+  },
+  "elaboration": {
+    "top": "super_riscv"
+  },
+  "notes": "Auto-generated config - review required (2026-09-24); Dependency discovery applied before validation FIXED 2026-09-26: language_version 1800-2017 -- the sources are SystemVerilog (packages, typedef struct packed, .*). The add-core default (2005) worked during discovery only because +1364-2005ext+ with an empty extension matches no suffix, leaving .sv files on their SV default; validate_core's --language 1364-2005 has no such escape (it overrides the suffix), so the same file set failed there. Same class as the vhdl-2008-language-version-value strategy. FIXED 2026-09-26: top_module super_riscv (module in rtl/super_riscv.sv) -- the add-core top guess fell back to the core name with a hyphen (module super-riscv does not exist).",
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

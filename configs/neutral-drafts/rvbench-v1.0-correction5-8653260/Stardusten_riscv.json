@@ -1,0 +1,50 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "Stardusten_riscv",
+  "name": "Stardusten_riscv",
+  "folder": "Stardusten_riscv",
+  "repository": "https://github.com/Stardusten/riscv",
+  "source_revision": "b2c2582497f6c46e7d2c4b6fb0e3832385c0569d",
+  "source_sets": {
+    "files": [
+      "ex_mem.v",
+      "br_pred.v",
+      "id_ex.v",
+      "if_id.v",
+      "id.v",
+      "mem_wb.v",
+      "stall_ctl.v",
+      "regfile.v",
+      "ex.v",
+      "mem.v",
+      "pc.v",
+      "riscv.v"
+    ],
+    "include_dirs": [],
+    "stages": {
+      "simulation": {
+        "exclude": [
+          "ex_mem.v",
+          "br_pred.v",
+          "id_ex.v",
+          "if_id.v",
+          "id.v",
+          "mem_wb.v",
+          "stall_ctl.v",
+          "regfile.v",
+          "ex.v",
+          "mem.v",
+          "pc.v"
+        ]
+      }
+    }
+  },
+  "elaboration": {
+    "top": "riscv"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

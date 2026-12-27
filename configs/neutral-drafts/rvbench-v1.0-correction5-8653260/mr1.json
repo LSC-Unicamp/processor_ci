@@ -1,0 +1,32 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "mr1",
+  "name": "mr1",
+  "folder": "mr1",
+  "repository": "https://github.com/tomverbeure/mr1",
+  "source_revision": "801f0433fa49274eb94683df0f1a51c0540355c8",
+  "source_sets": {
+    "files": [
+      "MR1.v"
+    ],
+    "source_files": [
+      "src/main/scala/mr1/Decode.scala",
+      "src/main/scala/mr1/Execute.scala",
+      "src/main/scala/mr1/Fetch.scala",
+      "src/main/scala/mr1/MR1.scala",
+      "src/main/scala/mr1/RegFile.scala",
+      "src/main/scala/mr1/TopMR1.scala",
+      "src/main/scala/mr1/TopPicoRV32.scala",
+      "src/main/scala/mr1/Writeback.scala"
+    ]
+  },
+  "elaboration": {
+    "top": "MR1"
+  },
+  "preparation": {
+    "generator": {
+      "command": "set -e; sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-legacy.repositories}\" -Dsbt.override.build.repos=true \"runMain mr1.MR1Verilog\"; sed -i '/Date      :/d' MR1.v"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "soric_project",
+  "name": "soric_project",
+  "folder": "soric_project",
+  "repository": "https://github.com/phthinh/soric_project",
+  "source_revision": "a15b32788eab5c1f386d8eb8a76979bba4fdb973",
+  "source_sets": {
+    "files": [
+      "verilog/rtl/cores/ibex_top.v",
+      "verilog/rtl/cores/ibex_core.v",
+      "verilog/rtl/cores/ibex_register_file_ff.v",
+      "verilog/rtl/cores/ibex_if_stage.v",
+      "verilog/rtl/cores/ibex_id_stage.v",
+      "verilog/rtl/cores/ibex_ex_block.v",
+      "verilog/rtl/cores/ibex_load_store_unit.v",
+      "verilog/rtl/cores/ibex_wb_stage.v",
+      "verilog/rtl/cores/ibex_cs_registers.v",
+      "verilog/rtl/cores/ibex_prefetch_buffer.v",
+      "verilog/rtl/cores/ibex_compressed_decoder.v",
+      "verilog/rtl/cores/ibex_decoder.v",
+      "verilog/rtl/cores/ibex_controller.v",
+      "verilog/rtl/cores/ibex_alu.v",
+      "verilog/rtl/cores/ibex_zk.v",
+      "verilog/rtl/cores/ibex_eFPGA.v",
+      "verilog/rtl/cores/ibex_multdiv_fast.v",
+      "verilog/rtl/cores/ibex_csr.v",
+      "verilog/rtl/cores/ibex_counter.v",
+      "verilog/rtl/cores/ibex_fetch_fifo.v",
+      "verilog/rtl/cores/ibex_poly16_mul.v",
+      "verilog/rtl/cores/ibex_aes_sbox.v",
+      "verilog/rtl/cores/prim_clock_gating.v"
+    ],
+    "include_dirs": [
+      "verilog/rtl/mem",
+      "verilog/rtl/cores",
+      "verilog/rtl/soric"
+    ]
+  },
+  "elaboration": {
+    "top": "ibex_top"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

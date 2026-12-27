@@ -1,0 +1,39 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "VexRiscv",
+  "name": "VexRiscv",
+  "folder": "VexRiscv",
+  "repository": "https://github.com/SpinalHDL/VexRiscv",
+  "source_revision": "2130484fe93c04edc0f17a4991108fdef9db89b3",
+  "source_sets": {
+    "files": [
+      "VexRiscv.v"
+    ],
+    "source_files": [
+      "doc/gcdPeripheral/src/main/scala/vexriscv/periph/gcd/Apb3GCDCtrl.scala",
+      "doc/gcdPeripheral/src/main/scala/vexriscv/periph/gcd/GCDCtrl.scala",
+      "doc/gcdPeripheral/src/main/scala/vexriscv/periph/gcd/GCDData.scala",
+      "doc/gcdPeripheral/src/main/scala/vexriscv/periph/gcd/GCDTop.scala",
+      "src/main/scala/vexriscv/VexRiscv.scala",
+      "src/main/scala/vexriscv/demo/Briey.scala",
+      "src/main/scala/vexriscv/demo/MuraxUtiles.scala",
+      "src/main/scala/vexriscv/demo/MuraxUtiles.scala",
+      "src/main/scala/vexriscv/ip/InstructionCache.scala",
+      "src/main/scala/vexriscv/ip/DataCache.scala",
+      "src/main/scala/vexriscv/plugin/PmpPluginNapot.scala"
+    ]
+  },
+  "elaboration": {
+    "top": "VexRiscv"
+  },
+  "isa": {
+    "claim": "rv32im",
+    "status": "declared"
+  },
+  "preparation": {
+    "generator": {
+      "command": "sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true \"runMain vexriscv.demo.VexRiscvCachedWishboneForSim\""
+    }
+  }
+}

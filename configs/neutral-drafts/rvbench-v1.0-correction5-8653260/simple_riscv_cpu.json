@@ -1,0 +1,42 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "simple_riscv_cpu",
+  "name": "simple_riscv_cpu",
+  "folder": "simple_riscv_cpu",
+  "repository": "https://github.com/damdoy/simple_riscv_cpu",
+  "source_revision": "23ea00be48f2d8848385988c99a310bc27f1f497",
+  "source_sets": {
+    "files": [
+      "simple_cpu/register_file/register_file.v",
+      "simple_cpu/alu/alu.v",
+      "simple_cpu/simple_cpu.v"
+    ],
+    "include_dirs": [
+      "simple_cpu",
+      "simple_cpu/alu",
+      "simple_cpu/register_file"
+    ],
+    "stages": {
+      "simulation": {
+        "ordered_override": {
+          "files": [
+            "simple_cpu/simple_cpu.v",
+            "simple_cpu/alu/alu.v",
+            "simple_cpu/register_file/register_file.v"
+          ],
+          "reason": "Preserve the sealed flat sim_files compilation order",
+          "evidence_ref": "configs/rvbench-v1.0-correction5-8653260/cores/simple_riscv_cpu.json#sha256=30c4dcf56ec1a75de0aa7fc4cd144ecda2d1090e18b8bdf98733d143eb725548;field=sim_files",
+          "review_target": "simulation"
+        }
+      }
+    }
+  },
+  "elaboration": {
+    "top": "simple_cpu"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

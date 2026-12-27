@@ -1,0 +1,24 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "riscv-hls",
+  "name": "riscv-hls",
+  "folder": "riscv-hls",
+  "repository": "https://github.com/sderrien/riscv-hls",
+  "source_revision": "c2d40eb8ff6899b70f81cbb67690039c932a2c42",
+  "source_sets": {
+    "files": [
+      "riscv-core/vivado/nexys4-ddr/nexys4-ddr.srcs/sources_1/bd/toplevel/ipshared/f547/hdl/vhdl/cpu_step_csr.vhd",
+      "riscv-core/vivado/nexys4-ddr/nexys4-ddr.srcs/sources_1/bd/toplevel/ipshared/f547/hdl/vhdl/cpu_step.vhd",
+      "riscv-core/vivado/nexys4-ddr/nexys4-ddr.srcs/sources_1/bd/toplevel/ipshared/f547/hdl/vhdl/write_reg.vhd"
+    ],
+    "include_dirs": []
+  },
+  "elaboration": {
+    "top": "cpu_step"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

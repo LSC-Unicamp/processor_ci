@@ -1,0 +1,46 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "RISCVPipelinedProcessor",
+  "name": "RISCVPipelinedProcessor",
+  "folder": "RISCVPipelinedProcessor",
+  "repository": "https://github.com/avikram2/RISCVPipelinedProcessor",
+  "source_revision": "19f2d165ebc325b386088c20e5f9d248d734633e",
+  "source_sets": {
+    "files": [
+      "pkg/rv32i_mux_types.sv",
+      "pkg/rv32i_types.sv",
+      "hdl/cpu/cpu.sv",
+      "hdl/cpu/pc_reg.sv",
+      "hdl/cpu/alu.sv",
+      "hdl/cpu/bht.sv",
+      "hdl/cpu/btb.sv",
+      "hdl/cpu/cmp.sv",
+      "hdl/cpu/control_rom.sv",
+      "hdl/cpu/ex_mem_reg.sv",
+      "hdl/cpu/forward_control_unit.sv",
+      "hdl/cpu/ghr.sv",
+      "hdl/cpu/id_ex_reg.sv",
+      "hdl/cpu/if_id_reg.sv",
+      "hdl/cpu/immediate_gen.sv",
+      "hdl/cpu/mask_gen.sv",
+      "hdl/cpu/mem_wb_reg.sv",
+      "hdl/cpu/perf_counter.sv",
+      "hdl/cpu/pht.sv",
+      "hdl/cpu/regfile.sv",
+      "hdl/cpu/stall_control_unit.sv",
+      "hdl/cpu/btb_array.sv"
+    ],
+    "include_dirs": [
+      "hdl/cpu",
+      "pkg"
+    ]
+  },
+  "elaboration": {
+    "top": "cpu"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

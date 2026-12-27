@@ -1,0 +1,38 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "SprintRV",
+  "name": "SprintRV",
+  "folder": "SprintRV",
+  "repository": "https://github.com/CastoHu/SprintRV.git",
+  "source_revision": "518ad91f2fbaf7106b4f46903d58bf87e78bf6c8",
+  "source_sets": {
+    "files": [
+      "rtl/core/ifu/ifu.v",
+      "rtl/core/ifu/if_id.v",
+      "rtl/core/ifu/bp.v",
+      "rtl/core/dec/id.v",
+      "rtl/core/dec/id_ex.v",
+      "rtl/core/exu/ex.v",
+      "rtl/core/exu/ex_mem.v",
+      "rtl/core/exu/div.v",
+      "rtl/core/lsu/mem.v",
+      "rtl/core/lsu/mem_wb.v",
+      "rtl/core/wb/csr.v",
+      "rtl/core/wb/gpr.v",
+      "rtl/core/ctrl/ctrl.v",
+      "rtl/core/core_top.v"
+    ],
+    "include_dirs": [
+      "rtl/core",
+      "rtl/core/include"
+    ]
+  },
+  "elaboration": {
+    "top": "core_top"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "Zhulong-RISCV-CPU",
+  "name": "Zhulong-RISCV-CPU",
+  "folder": "Zhulong-RISCV-CPU",
+  "repository": "https://github.com/peilin-chen/Zhulong-RISCV-CPU",
+  "source_revision": "7ac032af60ad30fcd3ae60ff503231adc4ec525c",
+  "source_sets": {
+    "files": [
+      "src/TOP_RISCV.v",
+      "src/CHECK.v",
+      "src/CLINT.v",
+      "src/CSR_REGS.v",
+      "src/CTRL.v",
+      "src/Divider.v",
+      "src/EX.v",
+      "src/EX_MEM.v",
+      "src/ID.v",
+      "src/ID_EX.v",
+      "src/IF.v",
+      "src/IF_ID.v",
+      "src/MEM.v",
+      "src/MEM_WB.v",
+      "src/Multiplier.v",
+      "src/PC.v",
+      "src/REGS.v",
+      "src/WB.v",
+      "src/DFF_SET.v"
+    ],
+    "include_dirs": [
+      "modelsim_simulation_win11/rtl",
+      "src"
+    ],
+    "stages": {
+      "simulation": {
+        "exclude": [
+          "src/CHECK.v",
+          "src/CLINT.v",
+          "src/CSR_REGS.v",
+          "src/CTRL.v",
+          "src/Divider.v",
+          "src/EX.v",
+          "src/EX_MEM.v",
+          "src/ID.v",
+          "src/ID_EX.v",
+          "src/IF.v",
+          "src/IF_ID.v",
+          "src/MEM.v",
+          "src/MEM_WB.v",
+          "src/Multiplier.v",
+          "src/PC.v",
+          "src/REGS.v",
+          "src/WB.v",
+          "src/DFF_SET.v"
+        ]
+      }
+    }
+  },
+  "elaboration": {
+    "top": "TOP_RISCV"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

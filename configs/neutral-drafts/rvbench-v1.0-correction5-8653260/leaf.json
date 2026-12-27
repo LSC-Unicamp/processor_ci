@@ -1,0 +1,38 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "leaf",
+  "name": "leaf",
+  "folder": "leaf",
+  "repository": "https://github.com/daniel-santos-7/leaf",
+  "source_revision": "6ecd2ee4e26aa7f1dcc3e02b8e260bfb67033da9",
+  "source_sets": {
+    "files": [
+      "cpu/rtl/core_pkg.vhdl",
+      "cpu/rtl/imm_gen.vhdl",
+      "cpu/rtl/br_detector.vhdl",
+      "cpu/rtl/int_strg.vhdl",
+      "cpu/rtl/lsu.vhdl",
+      "cpu/rtl/if_stage.vhdl",
+      "cpu/rtl/main_ctrl.vhdl",
+      "cpu/rtl/id_block.vhdl",
+      "cpu/rtl/alu_ctrl.vhdl",
+      "cpu/rtl/alu.vhdl",
+      "cpu/rtl/ex_block.vhdl",
+      "cpu/rtl/id_ex_stage.vhdl",
+      "cpu/rtl/core.vhdl",
+      "cpu/rtl/wb_ctrl.vhdl",
+      "cpu/rtl/csrs.vhdl",
+      "cpu/rtl/reg_file.vhdl",
+      "cpu/rtl/leaf.vhdl"
+    ],
+    "include_dirs": []
+  },
+  "elaboration": {
+    "top": "leaf"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "undefined01_riscv",
+  "name": "undefined01_riscv",
+  "folder": "undefined01_riscv",
+  "repository": "https://github.com/Undefined01/riscv",
+  "source_revision": "6576f0bee3d48bbb6135319c7b7137ae746a40f3",
+  "source_sets": {
+    "files": [
+      "fpga/src/core/id_ex.v",
+      "fpga/src/core/ex.v",
+      "fpga/src/core/id.v",
+      "fpga/src/core/ex_mem_wb.v",
+      "fpga/src/core/gprs.v",
+      "fpga/src/core/riscv_core.v"
+    ],
+    "include_dirs": [
+      "fpga/src/core"
+    ],
+    "stages": {
+      "simulation": {
+        "exclude": [
+          "fpga/src/core/id_ex.v",
+          "fpga/src/core/ex.v",
+          "fpga/src/core/id.v",
+          "fpga/src/core/ex_mem_wb.v",
+          "fpga/src/core/gprs.v"
+        ]
+      }
+    }
+  },
+  "elaboration": {
+    "top": "riscv_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

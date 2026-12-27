@@ -1,0 +1,29 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "Baby-Risco-5",
+  "name": "Baby-Risco-5",
+  "folder": "Baby-Risco-5",
+  "repository": "https://github.com/JN513/Baby-Risco-5",
+  "source_revision": "d1528b789bbc314b9b6410f4d142c16c1653387d",
+  "source_sets": {
+    "files": [
+      "src/core/alu_control.v",
+      "src/core/control_unit.v",
+      "src/core/immediate_generator.v",
+      "src/core/alu.v",
+      "src/core/registers.v",
+      "src/core/core.v"
+    ],
+    "include_dirs": [
+      "src/core"
+    ]
+  },
+  "elaboration": {
+    "top": "Core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

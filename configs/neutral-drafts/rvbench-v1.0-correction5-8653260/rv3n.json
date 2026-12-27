@@ -1,0 +1,36 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "rv3n",
+  "name": "rv3n",
+  "folder": "rv3n",
+  "repository": "https://github.com/risclite/rv3n",
+  "source_revision": "530ad45d17eeb1c4acbdc95188e35500d131813e",
+  "source_sets": {
+    "files": [
+      "rtl/rv3n_predictor.v",
+      "rtl/rv3n_chain_manager.v",
+      "rtl/rv3n_func_muldiv.v",
+      "rtl/rv3n_top.v",
+      "rtl/rv3n_csr.v",
+      "rtl/rv3n_func_jcond.v",
+      "rtl/rv3n_func_lsu.v",
+      "rtl/rv3n_func_op.v",
+      "rtl/rv3n_gsr.v",
+      "rtl/rv3n_stage_ch.v",
+      "rtl/rv3n_stage_dc.v",
+      "rtl/rv3n_stage_id.v",
+      "rtl/rv3n_stage_if.v"
+    ],
+    "include_dirs": [
+      "rtl"
+    ]
+  },
+  "elaboration": {
+    "top": "rv3n_top"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

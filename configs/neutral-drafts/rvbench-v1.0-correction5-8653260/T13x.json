@@ -1,0 +1,39 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "T13x",
+  "name": "T13x",
+  "folder": "T13x",
+  "repository": "https://github.com/klessydra/T13x",
+  "source_revision": "c2c62163123aba5bcf4b10ce2d863321ef7eb391",
+  "source_sets": {
+    "files": [
+      "klessydra-t1-3th/PKG_RiscV_Klessydra.vhd",
+      "klessydra-t1-3th/RTL-Scratchpad_Memory_Interface.vhd",
+      "klessydra-t1-3th/RTL-Registerfile.vhd",
+      "klessydra-t1-3th/RTL-IE_STAGE.vhd",
+      "klessydra-t1-3th/STR-Klessydra_top.vhd",
+      "klessydra-t1-3th/RTL-ID_STAGE.vhd",
+      "klessydra-t1-3th/RTL-Scratchpad_Memory.vhd",
+      "klessydra-t1-3th/RTL-Program_Counter_unit.vhd",
+      "klessydra-t1-3th/RTL-Debug_Unit.vhd",
+      "klessydra-t1-3th/RTL-Load_Store_Unit.vhd",
+      "klessydra-t1-3th/RTL-DSP_Unit.vhd",
+      "klessydra-t1-3th/RTL-CSR_Unit.vhd",
+      "klessydra-t1-3th/RTL-Processing_Pipeline.vhd",
+      "klessydra-t1-3th/RTL-IF_STAGE.vhd",
+      "klessydra-t1-3th/RTL-Accumulator.vhd"
+    ],
+    "include_dirs": [],
+    "vhdl": {
+      "default_library": "work"
+    }
+  },
+  "elaboration": {
+    "top": "klessydra_t1_3th_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

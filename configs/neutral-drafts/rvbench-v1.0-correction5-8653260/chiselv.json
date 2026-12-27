@@ -1,0 +1,48 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "chiselv",
+  "name": "chiselv",
+  "folder": "chiselv",
+  "repository": "https://github.com/carlosedp/chiselv",
+  "source_revision": "01305a20f80bd09281ffb7053d7c85d0725bdc96",
+  "source_sets": {
+    "files": [
+      "generated/RegisterBank.sv",
+      "generated/ProgramCounter.sv",
+      "generated/ALU.sv",
+      "generated/Decoder.sv",
+      "generated/MemoryIOManager.sv",
+      "generated/extern_modules.sv",
+      "generated/GPIO.sv",
+      "generated/Timer.sv",
+      "generated/CPUSingleCycle.sv",
+      "generated/GPIOInOut.v"
+    ],
+    "include_dirs": [],
+    "source_files": [
+      "build.sc",
+      ".mill-version",
+      "chiselv/src/ALU.scala",
+      "chiselv/src/Constants.scala",
+      "chiselv/src/CPUSingleCycle.scala",
+      "chiselv/src/Decoder.scala",
+      "chiselv/src/MemoryIOManager.scala",
+      "chiselv/src/ProgramCounter.scala",
+      "chiselv/src/RegisterBank.scala"
+    ]
+  },
+  "elaboration": {
+    "top": "CPUSingleCycle"
+  },
+  "notes": "Chisel 6.7.0 via mill (repo .mill-version 0.11.7). Generator route: config/comments/chiselv.patch adds chiselv/src/CorpusCpuEmit.scala, a corpus entry point elaborating CPUSingleCycle alone (the processor proper, instantiated by SOC.scala:50) instead of the board Toplevel (PLL + SoC peripherals) the repo's own main emits. The patch also maps low data-memory addresses to RAM for the corpus test; the normal high-address mapping remains. top_module=CPUSingleCycle; its separate instruction and data memory ports are connected by the two-memory wrapper. march rv32i per README and ALU/Constants (no M/C datapath). Reviewed 2026-09-30, replacing auto-generated config that listed only board PLL blackbox files with top 'chiselv' (no such module).",
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  },
+  "preparation": {
+    "generator": {
+      "command": "set -e; FIRTOOL=\"${RVB_FIRTOOL:-$RVBENCH_ROOT/toolchain/firtool-1.62.1/bin/firtool}\"; test -x \"$FIRTOOL\"; export PATH=\"$(dirname \"$FIRTOOL\"):$PATH\"; mill -i chiselv.runMain chiselv.CorpusCpuEmit --target-dir generated --split-verilog"
+    }
+  }
+}

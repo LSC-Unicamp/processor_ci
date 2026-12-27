@@ -1,0 +1,33 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "Risco-5",
+  "name": "Risco-5",
+  "folder": "Risco-5",
+  "repository": "https://github.com/JN513/Risco-5.git",
+  "source_revision": "12a570c7124f5f78f2c9513248f8e6bd85137068",
+  "source_sets": {
+    "files": [
+      "src/core/immediate_generator.v",
+      "src/core/mux.v",
+      "src/core/alu_control.v",
+      "src/core/mdu.v",
+      "src/core/pc.v",
+      "src/core/csr_unit.v",
+      "src/core/alu.v",
+      "src/core/control_unit.v",
+      "src/core/registers.v",
+      "src/core/core.v"
+    ],
+    "include_dirs": [
+      "src/core"
+    ]
+  },
+  "elaboration": {
+    "top": "Core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

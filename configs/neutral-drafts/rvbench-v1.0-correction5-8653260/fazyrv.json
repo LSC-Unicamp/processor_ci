@@ -1,0 +1,45 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "fazyrv",
+  "name": "fazyrv",
+  "folder": "fazyrv",
+  "repository": "https://github.com/meiniKi/FazyRV",
+  "source_revision": "c8d9c7971b91c0c166aef6c236f1134b2c6ac1a1",
+  "source_sets": {
+    "files": [
+      "rtl/fazyrv_top.sv",
+      "rtl/fazyrv_core.sv",
+      "rtl/fazyrv_align.sv",
+      "rtl/fazyrv_alu.sv",
+      "rtl/fazyrv_cntrl.sv",
+      "rtl/fazyrv_csr.sv",
+      "rtl/fazyrv_decode.sv",
+      "rtl/fazyrv_decode_mem1.sv",
+      "rtl/fazyrv_pc.sv",
+      "rtl/fazyrv_ram_dp.sv",
+      "rtl/fazyrv_ram_sp.sv",
+      "rtl/fazyrv_rf.sv",
+      "rtl/fazyrv_rf_lut.sv",
+      "rtl/fazyrv_rvc.sv",
+      "rtl/fazyrv_shftreg.sv",
+      "rtl/fazyrv_spm_a.sv",
+      "rtl/fazyrv_spm_d.sv",
+      "rtl/fazyrv_cmp.v",
+      "rtl/fazyrv_fadd.v",
+      "rtl/fazyrv_hadd.v"
+    ],
+    "include_dirs": [
+      "rtl"
+    ]
+  },
+  "elaboration": {
+    "top": "fazyrv_top"
+  },
+  "license": "MIT",
+  "notes": "Auto-generated config - review required (2026-09-14); Dependency discovery applied before validation",
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

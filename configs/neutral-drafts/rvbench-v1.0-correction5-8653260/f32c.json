@@ -1,0 +1,28 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "f32c",
+  "name": "f32c",
+  "folder": "f32c",
+  "repository": "https://github.com/f32c/f32c",
+  "source_revision": "94a268a8fccadb2e5cd131e77b2b8566c10d5a06",
+  "source_sets": {
+    "files": [
+      "rtl/cpu/defs_mi32.vhd",
+      "rtl/cpu/defs_rv32.vhd",
+      "rtl/cpu/defs_f32c.vhd",
+      "rtl/cpu/idecode_rv32.vhd",
+      "rtl/cpu/debug.vhd",
+      "rtl/cpu/idecode_mi32.vhd",
+      "rtl/cpu/f32c_core.vhd"
+    ],
+    "include_dirs": []
+  },
+  "elaboration": {
+    "top": "f32c_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

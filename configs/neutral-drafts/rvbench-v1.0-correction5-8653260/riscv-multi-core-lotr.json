@@ -1,0 +1,26 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "riscv-multi-core-lotr",
+  "name": "riscv-multi-core-lotr",
+  "folder": "riscv-multi-core-lotr",
+  "repository": "https://github.com/amichai-bd/riscv-multi-core-lotr",
+  "source_revision": "3415b85c7c535f422a98e6a6cf0ef0b805459edd",
+  "source_sets": {
+    "files": [
+      "source/common/lotr_pkg.sv",
+      "source/gpc_4t/rtl/core_4t.sv"
+    ],
+    "include_dirs": [
+      "source/gpc_4t/rtl",
+      "source/common"
+    ]
+  },
+  "elaboration": {
+    "top": "core_4t"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

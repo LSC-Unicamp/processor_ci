@@ -1,0 +1,28 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "simodense",
+  "name": "simodense",
+  "folder": "simodense",
+  "repository": "https://github.com/pphilippos/simodense.git",
+  "source_revision": "a4b7ebb910853f077c61ffc2bb17c1fccae439f0",
+  "source_sets": {
+    "files": [
+      "FPGA_Implementation_AXI_peripheral/system.v"
+    ],
+    "include_dirs": [
+      "FPGA_Implementation_AXI_peripheral"
+    ],
+    "source_files": [
+      "FPGA_Implementation_AXI_peripheral/system.v",
+      "FPGA_Implementation_AXI_peripheral/cpu.v"
+    ]
+  },
+  "elaboration": {
+    "top": "Core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

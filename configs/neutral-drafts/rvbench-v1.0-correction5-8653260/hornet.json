@@ -1,0 +1,36 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "hornet",
+  "name": "hornet",
+  "folder": "hornet",
+  "repository": "https://github.com/yavuz650/RISC-V",
+  "source_revision": "6c7af88fe2a645ea72e42c709a93c6838f77fea5",
+  "source_sets": {
+    "files": [
+      "core/ALU.v",
+      "core/control_unit.v",
+      "core/csr_unit.v",
+      "core/forwarding_unit.v",
+      "core/hazard_detection_unit.v",
+      "core/imm_decoder.v",
+      "core/load_store_unit.v",
+      "core/muldiv/MULDIV_ctrl.v",
+      "core/muldiv/MULDIV_in.v",
+      "core/muldiv/MULDIV_top.v",
+      "core/muldiv/MUL_DIV_out.v",
+      "core/muldiv/multiplier_32.v",
+      "core/muldiv/divider_32.v",
+      "core/core.v"
+    ],
+    "include_dirs": []
+  },
+  "elaboration": {
+    "top": "core"
+  },
+  "notes": "core/core.v is the processor proper (i/d memory + irq ports); core_wb.v and peripherals are Wishbone SoC wrappers outside its closure. muldiv/ is instantiated by core.v:463. Reviewed 2026-09-30, replacing auto-generated config that omitted muldiv.",
+  "isa": {
+    "claim": "rv32im",
+    "status": "declared"
+  }
+}

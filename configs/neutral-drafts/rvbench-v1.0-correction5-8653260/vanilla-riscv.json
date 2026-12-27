@@ -1,0 +1,70 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "vanilla-riscv",
+  "name": "vanilla-riscv",
+  "folder": "vanilla-riscv",
+  "repository": "https://github.com/ben-marshall/vanilla-riscv",
+  "source_revision": "22ffff3eed40f169f2918643ce20830f25dd54c7",
+  "source_sets": {
+    "files": [
+      "rtl/core/frv_pipeline_register.v",
+      "rtl/core/frv_interrupts.v",
+      "rtl/core/frv_core_fetch_buffer.v",
+      "rtl/core/frv_csrs.v",
+      "rtl/core/frv_pipeline_decode.v",
+      "rtl/core/frv_counters.v",
+      "rtl/core/frv_lsu.v",
+      "rtl/core/frv_pipeline_memory.v",
+      "rtl/core/frv_alu.v",
+      "rtl/core/frv_gprs.v",
+      "rtl/core/frv_pipeline_fetch.v",
+      "rtl/core/frv_pipeline_writeback.v",
+      "rtl/core/frv_alu_muldiv.v",
+      "rtl/core/frv_pipeline_execute.v",
+      "rtl/core/frv_pipeline.v",
+      "rtl/core/frv_core.v",
+      "rtl/core/frv_alu_mul_serial.v"
+    ],
+    "include_dirs": [
+      "rtl/core"
+    ],
+    "stages": {
+      "simulation": {
+        "exclude": [
+          "rtl/core/frv_pipeline_register.v",
+          "rtl/core/frv_core_fetch_buffer.v",
+          "rtl/core/frv_csrs.v",
+          "rtl/core/frv_pipeline_decode.v",
+          "rtl/core/frv_counters.v",
+          "rtl/core/frv_lsu.v",
+          "rtl/core/frv_pipeline_memory.v",
+          "rtl/core/frv_alu.v",
+          "rtl/core/frv_gprs.v",
+          "rtl/core/frv_pipeline_fetch.v",
+          "rtl/core/frv_pipeline_writeback.v",
+          "rtl/core/frv_alu_muldiv.v",
+          "rtl/core/frv_pipeline_execute.v",
+          "rtl/core/frv_pipeline.v",
+          "rtl/core/frv_alu_mul_serial.v"
+        ],
+        "ordered_override": {
+          "files": [
+            "rtl/core/frv_core.v",
+            "rtl/core/frv_interrupts.v"
+          ],
+          "reason": "Preserve the sealed flat sim_files compilation order",
+          "evidence_ref": "configs/rvbench-v1.0-correction5-8653260/cores/vanilla-riscv.json#sha256=8157bc550b09bb14ad020e831c661ed9d85dbd88eb609e38edabb37cdc8ca92a;field=sim_files",
+          "review_target": "simulation"
+        }
+      }
+    }
+  },
+  "elaboration": {
+    "top": "frv_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

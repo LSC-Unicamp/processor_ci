@@ -1,0 +1,44 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "biriscv_min",
+  "name": "biriscv_min",
+  "folder": "biriscv",
+  "repository": "https://github.com/ultraembedded/biriscv",
+  "source_revision": "6af9c4be5a0807d368eaad5e49af52322e31d073",
+  "source_sets": {
+    "files": [
+      "src/core/riscv_core.v",
+      "src/core/biriscv_xilinx_2r1w.v",
+      "src/core/biriscv_csr.v",
+      "src/core/biriscv_divider.v",
+      "src/core/biriscv_exec.v",
+      "src/core/biriscv_frontend.v",
+      "src/core/biriscv_issue.v",
+      "src/core/biriscv_lsu.v",
+      "src/core/biriscv_mmu.v",
+      "src/core/biriscv_multiplier.v",
+      "src/core/biriscv_alu.v",
+      "src/core/biriscv_csr_regfile.v",
+      "src/core/biriscv_decoder.v",
+      "src/core/biriscv_decode.v",
+      "src/core/biriscv_defs.v",
+      "src/core/biriscv_fetch.v",
+      "src/core/biriscv_npc.v",
+      "src/core/biriscv_pipe_ctrl.v",
+      "src/core/biriscv_regfile.v"
+    ],
+    "include_dirs": [
+      "src/core"
+    ]
+  },
+  "elaboration": {
+    "top": "riscv_core"
+  },
+  "description": "The minimal configuration of the biriscv core.",
+  "notes": "Named v1.3 design preset. Its chosen parameters must be applied and verified by RV-Bench before this configuration is used for measurements.",
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

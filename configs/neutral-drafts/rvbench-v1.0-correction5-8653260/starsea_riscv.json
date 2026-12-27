@@ -1,0 +1,33 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "starsea_riscv",
+  "name": "starsea_riscv",
+  "folder": "starsea_riscv",
+  "repository": "https://github.com/kisssko/starsea_riscv",
+  "source_revision": "a44c59d7b92e940ad9a4d4a1cb7bba8c58d87312",
+  "source_sets": {
+    "files": [
+      "rtl/core/alu.v",
+      "rtl/core/wb.v",
+      "rtl/core/ctrl.v",
+      "rtl/core/machine.v",
+      "rtl/core/id.v",
+      "rtl/core/regs.v",
+      "rtl/core/starsea_core.v",
+      "rtl/core/dram.v",
+      "rtl/core/iram.v",
+      "rtl/core/pc.v"
+    ],
+    "include_dirs": [
+      "rtl/core"
+    ]
+  },
+  "elaboration": {
+    "top": "starsea_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

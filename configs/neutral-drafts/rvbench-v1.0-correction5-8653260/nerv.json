@@ -1,0 +1,22 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "nerv",
+  "name": "nerv",
+  "folder": "nerv",
+  "repository": "https://github.com/YosysHQ/nerv",
+  "source_revision": "6de2a41977975e0c2f175f5b8df0f3ad14e2dd0d",
+  "source_sets": {
+    "files": [
+      "nerv.sv"
+    ],
+    "include_dirs": []
+  },
+  "elaboration": {
+    "top": "nerv"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

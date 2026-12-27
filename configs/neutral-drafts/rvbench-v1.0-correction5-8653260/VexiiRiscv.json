@@ -1,0 +1,33 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "VexiiRiscv",
+  "name": "VexiiRiscv",
+  "folder": "VexiiRiscv",
+  "repository": "https://github.com/SpinalHDL/VexiiRiscv",
+  "source_revision": "1321ad5b4d402b0ece770abbc198d072ce83465e",
+  "source_sets": {
+    "files": [
+      "VexiiRiscv.v"
+    ],
+    "include_dirs": [],
+    "source_files": [
+      "src/main/scala/vexiiriscv/Generate.scala",
+      "src/main/scala/vexiiriscv/Global.scala",
+      "src/main/scala/vexiiriscv/Param.scala",
+      "src/main/scala/vexiiriscv/VexiiRiscv.scala"
+    ]
+  },
+  "elaboration": {
+    "top": "VexiiRiscv"
+  },
+  "isa": {
+    "claim": "rv32imafdbc",
+    "status": "declared"
+  },
+  "preparation": {
+    "generator": {
+      "command": "sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-plugins.repositories}\" -Dsbt.override.build.repos=true \"Test/runMain vexiiriscv.Generate --xlen 32 --fetch-wishbone --lsu-wishbone --without-mmu --reset-vector 0 --region base=0,size=10000000,main=1,exe=1\""
+    }
+  }
+}

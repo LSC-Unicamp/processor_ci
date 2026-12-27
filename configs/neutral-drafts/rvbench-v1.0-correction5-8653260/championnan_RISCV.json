@@ -1,0 +1,67 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "championnan_RISCV",
+  "name": "championnan_RISCV",
+  "folder": "championnan_RISCV",
+  "repository": "https://github.com/ChampionNan/RISCV",
+  "source_revision": "2771588e51ab3b0617b0a31f9d01d7a192da6060",
+  "source_sets": {
+    "files": [
+      "Lab3/Lab3_SrcCode/CacheSrcCode/cache.sv",
+      "Lab3/Lab3_SrcCode/CacheSrcCode/main_mem.sv",
+      "Lab3/Lab3_SrcCode/CacheSrcCode/mem.sv",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/ALU.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/BranchDecision.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/CSRRegister.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/Cache/DataCache.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/Cache/InstructionCache.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/ControllerDecoder.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/DataExtend.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/ExMemSegReg/AddrMem.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/ExMemSegReg/CtrlMem.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/ExMemSegReg/Reg2Mem.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/ExMemSegReg/Result.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/ExMemSegReg/csrAex.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/ExMemSegReg/csrDex.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/ExMemSegReg/csrex.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/GeneralRegister.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/Hazard.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/IdExSegReg/AddrEx.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/IdExSegReg/BrTarget.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/IdExSegReg/CtrlEx.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/IdExSegReg/Op1.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/IdExSegReg/Op2.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/IdExSegReg/PcEx.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/IdExSegReg/Reg2Ex.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/IdExSegReg/csrAid.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/IdExSegReg/csrDid.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/IfIdSegReg/PcId.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/IfIdSegReg/IR.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/ImmExtend.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/MemWbSegReg/AddrWb.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/MemWbSegReg/CtrlWb.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/MemWbSegReg/WbData.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/MemWbSegReg/csrAddrwb.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/MemWbSegReg/csrDwb.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/NPCGenerator.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/PC.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/Parameters.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/RV32ICore.v",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/bht.sv",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/btb.sv",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode/csrALU.v"
+    ],
+    "include_dirs": [
+      "Lab3/Lab3_SrcCode/CacheSrcCode",
+      "Lab4/Lab4_SrcCode/lab4-2-Srccode"
+    ]
+  },
+  "elaboration": {
+    "top": "RV32ICore"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "RISC-V_Angelo",
+  "name": "RISC-V_Angelo",
+  "folder": "RISC-V_Angelo",
+  "repository": "https://github.com/AngeloJacobo/RISC-V",
+  "source_revision": "b0ab05501abcb2a1bc882702d196dcbd1385be03",
+  "source_sets": {
+    "files": [
+      "rtl/rv32i_core.v",
+      "rtl/rv32i_alu.v",
+      "rtl/rv32i_basereg.v",
+      "rtl/rv32i_csr.v",
+      "rtl/rv32i_decoder.v",
+      "rtl/rv32i_fetch.v",
+      "rtl/rv32i_forwarding.v",
+      "rtl/rv32i_memoryaccess.v",
+      "rtl/rv32i_writeback.v"
+    ],
+    "include_dirs": [
+      "rtl"
+    ]
+  },
+  "elaboration": {
+    "top": "rv32i_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

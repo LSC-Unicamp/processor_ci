@@ -1,0 +1,31 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "AUK-V-Aethia",
+  "name": "AUK-V-Aethia",
+  "folder": "AUK-V-Aethia",
+  "repository": "https://github.com/veeYceeY/AUK-V-Aethia",
+  "source_revision": "3d54f827367b11d6d53fa45d998af3fdb5a11341",
+  "source_sets": {
+    "files": [
+      "rtl/core/aukv_fetch.v",
+      "rtl/core/aukv_alu.v",
+      "rtl/core/aukv_execute.v",
+      "rtl/core/aukv_gpr_regfilie.v",
+      "rtl/core/aukv_mem.v",
+      "rtl/core/aukv_csr_regfile.v",
+      "rtl/core/aukv_decode.v",
+      "rtl/core/aukv.v"
+    ],
+    "include_dirs": [
+      "rtl/core"
+    ]
+  },
+  "elaboration": {
+    "top": "aukv"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

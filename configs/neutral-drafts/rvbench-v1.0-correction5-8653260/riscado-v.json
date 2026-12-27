@@ -1,0 +1,27 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "riscado-v",
+  "name": "riscado-v",
+  "folder": "riscado-v",
+  "repository": "https://github.com/zxmarcos/riscado-v",
+  "source_revision": "f107af716a4e3f49b640a63fb56195dce562a9e8",
+  "source_sets": {
+    "files": [
+      "program_counter.v",
+      "alu.v",
+      "register_file.v",
+      "control_unit.v",
+      "riscv.v",
+      "load_store.v"
+    ],
+    "include_dirs": []
+  },
+  "elaboration": {
+    "top": "RISCV"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

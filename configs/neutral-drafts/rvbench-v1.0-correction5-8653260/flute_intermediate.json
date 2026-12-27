@@ -1,0 +1,63 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "flute_intermediate",
+  "name": "Flute_RV32ACIMU_Intermediate",
+  "folder": "Flute",
+  "repository": "https://github.com/bluespec/Flute.git",
+  "source_revision": "9b2b056527429e509c719c417a588b3ea594949b",
+  "source_sets": {
+    "files": [
+      "src_Core/CPU/mkCPU.v",
+      "src_Core/RegFiles/mkCSR_MIE.v",
+      "src_Core/PLIC/mkPLIC_16_2_7.v",
+      "src_Core/CPU/mkRISCV_MBox.v",
+      "src_Core/RegFiles/mkCSR_MIP.v",
+      "src_Core/RegFiles/mkGPR_RegFile.v",
+      "src_Core/CPU/mkBranch_Predictor.v",
+      "src_Core/Core/mkCore.v",
+      "src_Core/RegFiles/mkCSR_RegFile.v",
+      "src_Core/Near_Mem_IO/mkNear_Mem_IO_AXI4.v",
+      "src_Core/CPU/mkIntMul_64.v",
+      "src_Core/Near_Mem_VM_WT_L1/mkNear_Mem.v",
+      "src_Core/Near_Mem_VM_WT_L1/mkMMU_Cache.v",
+      "src_Core/CPU/mkIntMul_32.v",
+      "src_Core/Core/mkFabric_2x3.v",
+      "src_bsc_lib_RTL/BRAM1BE.v",
+      "src_bsc_lib_RTL/BRAM2.v",
+      "src_bsc_lib_RTL/BRAM2BE.v",
+      "src_bsc_lib_RTL/FIFO1.v",
+      "src_bsc_lib_RTL/FIFO10.v",
+      "src_bsc_lib_RTL/FIFO2.v",
+      "src_bsc_lib_RTL/FIFO20.v",
+      "src_bsc_lib_RTL/FIFOL1.v",
+      "src_bsc_lib_RTL/MakeResetA.v",
+      "src_bsc_lib_RTL/RegFile.v",
+      "src_bsc_lib_RTL/ResetInverter.v",
+      "src_bsc_lib_RTL/RevertReg.v",
+      "src_bsc_lib_RTL/SizedFIFO.v",
+      "src_bsc_lib_RTL/SizedFIFO0.v",
+      "src_bsc_lib_RTL/SyncFIFO.v",
+      "src_bsc_lib_RTL/SyncFIFO0.v",
+      "src_bsc_lib_RTL/SyncResetA.v"
+    ],
+    "include_dirs": [],
+    "source_files": [
+      "src_Core/Core/Core.bsv"
+    ]
+  },
+  "elaboration": {
+    "top": "mkCore"
+  },
+  "description": "Intermediate Flute configuration - RV32IMACU with write-through L1 caches, no floating point",
+  "notes": "Standard configuration with ACIMU extensions and write-through L1 caches. Verified working with fresh Flute repository.",
+  "isa": {
+    "claim": "rv32imac",
+    "status": "declared"
+  },
+  "preparation": {
+    "generator": {
+      "command": "find src_Core src_Testbench -type f -name '*.bo' -delete && find src_Core src_Testbench -type f -name '*.ba' -delete && mkdir -p .processor_ci_bsc/flute_intermediate && bsc -verilog -g mkCore -u -bdir .processor_ci_bsc/flute_intermediate -aggressive-conditions -D RV32 -D ISA_I -D ISA_M -D ISA_A -D ISA_C -D ISA_PRIV_M -D ISA_PRIV_U -D SHIFT_BARREL -D MULT_SYNTH -D Near_Mem_Caches -D FABRIC64 -D WATCH_TOHOST -p %/Libraries:src_Core/BSV_Additional_Libs:src_Core/Cache_Config:src_Core/Core:src_Core/CPU:src_Core/Debug_Module:src_Core/ISA:src_Core/Near_Mem_IO:src_Core/Near_Mem_VM_WT_L1:src_Core/PLIC:src_Core/RegFiles:src_Testbench/Fabrics/AXI4:src_Testbench/SoC src_Core/Core/Core.bsv"
+    }
+  }
+}

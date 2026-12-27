@@ -1,0 +1,70 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "e203_hbirdv2",
+  "name": "e203_hbirdv2",
+  "folder": "e203_hbirdv2",
+  "repository": "https://github.com/riscv-mcu/e203_hbirdv2",
+  "source_revision": "9f3e34f337f5d0a1236a285871ffa2032491617a",
+  "source_sets": {
+    "files": [
+      "rtl/e203/core/e203_exu_alu_muldiv.v",
+      "rtl/e203/core/e203_exu_wbck.v",
+      "rtl/e203/core/e203_irq_sync.v",
+      "rtl/e203/core/e203_reset_ctrl.v",
+      "rtl/e203/core/e203_exu_oitf.v",
+      "rtl/e203/core/e203_clkgate.v",
+      "rtl/e203/core/e203_exu_alu_csrctrl.v",
+      "rtl/e203/core/e203_ifu_ift2icb.v",
+      "rtl/e203/core/e203_exu_regfile.v",
+      "rtl/e203/core/e203_exu_nice.v",
+      "rtl/e203/core/e203_exu_alu_rglr.v",
+      "rtl/e203/core/e203_exu_csr.v",
+      "rtl/e203/core/e203_exu_disp.v",
+      "rtl/e203/core/e203_exu_excp.v",
+      "rtl/e203/core/e203_exu_alu_dpath.v",
+      "rtl/e203/core/e203_exu_branchslv.v",
+      "rtl/e203/core/e203_exu_commit.v",
+      "rtl/e203/core/e203_exu_decode.v",
+      "rtl/e203/core/e203_ifu_minidec.v",
+      "rtl/e203/core/e203_clk_ctrl.v",
+      "rtl/e203/core/e203_exu_longpwbck.v",
+      "rtl/e203/general/sirv_gnrl_dffs.v",
+      "rtl/e203/general/sirv_gnrl_bufs.v",
+      "rtl/e203/general/sirv_gnrl_icbs.v",
+      "rtl/e203/core/e203_biu.v",
+      "rtl/e203/core/e203_lsu_ctrl.v",
+      "rtl/e203/core/e203_ifu_litebpu.v",
+      "rtl/e203/core/e203_exu_alu_bjp.v",
+      "rtl/e203/general/sirv_sim_ram.v",
+      "rtl/e203/core/e203_exu_alu_lsuagu.v",
+      "rtl/e203/core/e203_exu_alu.v",
+      "rtl/e203/core/e203_exu.v",
+      "rtl/e203/core/e203_ifu_ifetch.v",
+      "rtl/e203/core/e203_ifu.v",
+      "rtl/e203/core/e203_lsu.v",
+      "rtl/e203/core/e203_core.v",
+      "rtl/e203/general/sirv_1cyc_sram_ctrl.v",
+      "rtl/e203/general/sirv_sram_icb_ctrl.v",
+      "rtl/e203/core/e203_itcm_ctrl.v",
+      "rtl/e203/core/e203_dtcm_ctrl.v",
+      "rtl/e203/core/e203_cpu.v",
+      "rtl/e203/general/sirv_gnrl_ram.v",
+      "rtl/e203/core/e203_dtcm_ram.v",
+      "rtl/e203/core/e203_itcm_ram.v",
+      "rtl/e203/core/e203_srams.v",
+      "rtl/e203/core/e203_cpu_top.v"
+    ],
+    "include_dirs": [
+      "rtl/e203/core",
+      "rtl/e203/general"
+    ]
+  },
+  "elaboration": {
+    "top": "e203_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

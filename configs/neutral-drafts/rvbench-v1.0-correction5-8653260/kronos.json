@@ -1,0 +1,36 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "kronos",
+  "name": "kronos",
+  "folder": "kronos",
+  "repository": "https://github.com/SonalPinto/kronos",
+  "source_revision": "13678d47ccae4f889690ec1e0ba648299c7027d8",
+  "source_sets": {
+    "files": [
+      "rtl/core/kronos_types.sv",
+      "rtl/core/kronos_hcu.sv",
+      "rtl/core/kronos_alu.sv",
+      "rtl/core/kronos_branch.sv",
+      "rtl/core/kronos_RF.sv",
+      "rtl/core/kronos_IF.sv",
+      "rtl/core/kronos_lsu.sv",
+      "rtl/core/kronos_counter64.sv",
+      "rtl/core/kronos_csr.sv",
+      "rtl/core/kronos_EX.sv",
+      "rtl/core/kronos_agu.sv",
+      "rtl/core/kronos_ID.sv",
+      "rtl/core/kronos_core.sv"
+    ],
+    "include_dirs": [
+      "rtl/core"
+    ]
+  },
+  "elaboration": {
+    "top": "kronos_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

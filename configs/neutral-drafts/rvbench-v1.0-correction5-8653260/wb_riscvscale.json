@@ -1,0 +1,50 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "wb_riscvscale",
+  "name": "wb_riscvscale",
+  "folder": "wb_riscvscale",
+  "repository": "https://github.com/heshamelmatary/wb_riscvscale",
+  "source_revision": "9d2c945614346bd55befd926037fa28637bfcc25",
+  "source_sets": {
+    "files": [
+      "vscale_csr_file.v",
+      "vscale_imm_gen.v",
+      "vscale_PC_mux.v",
+      "vscale_mul_div.v",
+      "vscale_ctrl.v",
+      "vscale_alu.v",
+      "vscale_src_a_mux.v",
+      "vscale_src_b_mux.v",
+      "vscale_regfile.v",
+      "vscale_pipeline.v",
+      "wb_vscale.v"
+    ],
+    "include_dirs": [
+      "."
+    ],
+    "stages": {
+      "simulation": {
+        "exclude": [
+          "vscale_csr_file.v",
+          "vscale_imm_gen.v",
+          "vscale_PC_mux.v",
+          "vscale_mul_div.v",
+          "vscale_ctrl.v",
+          "vscale_alu.v",
+          "vscale_src_a_mux.v",
+          "vscale_src_b_mux.v",
+          "vscale_regfile.v",
+          "vscale_pipeline.v"
+        ]
+      }
+    }
+  },
+  "elaboration": {
+    "top": "wb_vscale"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

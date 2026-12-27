@@ -1,0 +1,40 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "Grande-Risco-5",
+  "name": "Grande-Risco-5",
+  "folder": "Grande-Risco-5",
+  "repository": "https://github.com/JN513/Grande-Risco-5",
+  "source_revision": "81a6084117741fd99558be7c4d5be4d24692194d",
+  "source_sets": {
+    "files": [
+      "rtl/core/grande_risco5_types.sv",
+      "rtl/core/core.sv",
+      "rtl/core/registers.sv",
+      "rtl/core/csr_unit.sv",
+      "rtl/core/immediate_generator.sv",
+      "rtl/core/mdu.sv",
+      "rtl/core/invalid_ir_check.sv",
+      "rtl/core/ir_decomp.sv",
+      "rtl/core/forwarding_unit.sv",
+      "rtl/core/mux.sv",
+      "rtl/core/alu.sv",
+      "rtl/core/branch_prediction.sv",
+      "rtl/core/alu_control.sv",
+      "rtl/core/EXMEM.sv",
+      "rtl/core/IDEX.sv",
+      "rtl/core/IFID.sv",
+      "rtl/core/MEMWB.sv"
+    ],
+    "include_dirs": [
+      "rtl/core"
+    ]
+  },
+  "elaboration": {
+    "top": "Core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

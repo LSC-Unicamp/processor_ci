@@ -1,0 +1,38 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "kleine-riscv",
+  "name": "kleine-riscv",
+  "folder": "kleine-riscv",
+  "repository": "https://github.com/rolandbernard/kleine-riscv",
+  "source_revision": "61dc82a00edc9ba622e83ab02a4b9f8444dc1de5",
+  "source_sets": {
+    "files": [
+      "src/core.v",
+      "src/pipeline/pipeline.v",
+      "src/units/busio.v",
+      "src/units/csr.v",
+      "src/units/regfile.v",
+      "src/units/hazard.v",
+      "src/pipeline/fetch.v",
+      "src/pipeline/decode.v",
+      "src/pipeline/execute.v",
+      "src/pipeline/memory.v",
+      "src/pipeline/writeback.v",
+      "src/units/cmp.v",
+      "src/units/alu.v"
+    ],
+    "include_dirs": [
+      "src/pipeline",
+      "src/units",
+      "src"
+    ]
+  },
+  "elaboration": {
+    "top": "core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

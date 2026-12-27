@@ -1,0 +1,24 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "fedar-e1-rv32i",
+  "name": "fedar-e1-rv32i",
+  "folder": "fedar-e1-rv32i",
+  "repository": "https://github.com/eminfedar/fedar-e1-rv32i.git",
+  "source_revision": "dfc88c5d2bdd646ed9c2afcfc948cb6cd7629eb4",
+  "source_sets": {
+    "files": [
+      "src/CPU.v"
+    ],
+    "include_dirs": [
+      "src"
+    ]
+  },
+  "elaboration": {
+    "top": "CPU"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

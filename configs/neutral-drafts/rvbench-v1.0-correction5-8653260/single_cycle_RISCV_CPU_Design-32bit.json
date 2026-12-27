@@ -1,0 +1,37 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "single_cycle_RISCV_CPU_Design-32bit",
+  "name": "single_cycle_RISCV_CPU_Design-32bit",
+  "folder": "single_cycle_RISCV_CPU_Design-32bit",
+  "repository": "https://github.com/rave1sking/single_cycle_RISCV_CPU_Design-32bit",
+  "source_revision": "07ae6a707911800b4c8fb9b7f2960c4747b6b6a5",
+  "source_sets": {
+    "files": [
+      "Verilog_Source/RISCcpu.v",
+      "Verilog_Source/PC.v",
+      "Verilog_Source/pcAdder.v",
+      "Verilog_Source/instMem.v",
+      "Verilog_Source/ID.v",
+      "Verilog_Source/IE.v",
+      "Verilog_Source/regFile.v",
+      "Verilog_Source/mux_From_rs1_PC_To_ALU.v",
+      "Verilog_Source/mux_From_rs2_IE_To_ALU.v",
+      "Verilog_Source/ALU.v",
+      "Verilog_Source/mux_From_PC_rs1_To_PC.v",
+      "Verilog_Source/mux_From_rs2_To_mem.v",
+      "Verilog_Source/mux_From_ALU_mem_ToReg.v",
+      "Verilog_Source/dataMem.v"
+    ],
+    "include_dirs": [
+      "Verilog_Source"
+    ]
+  },
+  "elaboration": {
+    "top": "RISCcpu"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

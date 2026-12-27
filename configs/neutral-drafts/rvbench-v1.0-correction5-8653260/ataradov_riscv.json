@@ -1,0 +1,24 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "ataradov_riscv",
+  "name": "ataradov_riscv",
+  "folder": "ataradov_riscv",
+  "repository": "https://github.com/ataradov/riscv",
+  "source_revision": "cadda6a7f0a9c37224e17a698649b6d8b5130b34",
+  "source_sets": {
+    "files": [
+      "rtl/riscv_core.v"
+    ],
+    "include_dirs": [
+      "rtl"
+    ]
+  },
+  "elaboration": {
+    "top": "riscv_core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

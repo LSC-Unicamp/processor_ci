@@ -1,0 +1,26 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "fedar-f1-rv64im",
+  "name": "fedar-f1-rv64im",
+  "folder": "fedar-f1-rv64im",
+  "repository": "https://github.com/eminfedar/fedar-f1-rv64im",
+  "source_revision": "05c9dad274ac499b86c29b8e519eea5a18d31b71",
+  "source_sets": {
+    "files": [
+      "src/ROM.v",
+      "src/CPU.v",
+      "src/RAM.v"
+    ],
+    "include_dirs": [
+      "src"
+    ]
+  },
+  "elaboration": {
+    "top": "CPU"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

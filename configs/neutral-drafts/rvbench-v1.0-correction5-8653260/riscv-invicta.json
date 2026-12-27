@@ -1,0 +1,33 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "riscv-invicta",
+  "name": "riscv-invicta",
+  "folder": "riscv-invicta",
+  "repository": "https://github.com/qmn/riscv-invicta",
+  "source_revision": "c978f2ec416b7ecce07af461dd7a2cd311aec9f4",
+  "source_sets": {
+    "files": [
+      "hardware/src/datapath.v",
+      "hardware/src/decode.v",
+      "hardware/src/regfile.v",
+      "hardware/src/alu_dec.v",
+      "hardware/src/multiplier.v",
+      "hardware/src/alu.v",
+      "hardware/src/branch_jump.v",
+      "hardware/src/data_memory.v",
+      "hardware/src/control_processor.v",
+      "hardware/src/arbiter.v"
+    ],
+    "include_dirs": [
+      "hardware/src"
+    ]
+  },
+  "elaboration": {
+    "top": "datapath"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

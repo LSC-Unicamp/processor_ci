@@ -1,0 +1,46 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "riscv_fpga",
+  "name": "riscv_fpga",
+  "folder": "riscv_fpga",
+  "repository": "https://github.com/mikeakohn/riscv_fpga",
+  "source_revision": "def2d90ed133fc0c052478dcbe6663295cdf8c21",
+  "source_sets": {
+    "files": [
+      "src/spi.v",
+      "src/peripherals.v",
+      "src/rom.v",
+      "src/ram.v",
+      "src/memory_bus.v",
+      "src/ciscv.v",
+      "src/eeprom.v",
+      "src/mandelbrot.v",
+      "src/uart.v"
+    ],
+    "include_dirs": [
+      "src"
+    ],
+    "stages": {
+      "simulation": {
+        "exclude": [
+          "src/spi.v",
+          "src/peripherals.v",
+          "src/rom.v",
+          "src/ram.v",
+          "src/memory_bus.v",
+          "src/eeprom.v",
+          "src/mandelbrot.v",
+          "src/uart.v"
+        ]
+      }
+    }
+  },
+  "elaboration": {
+    "top": "riscv"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

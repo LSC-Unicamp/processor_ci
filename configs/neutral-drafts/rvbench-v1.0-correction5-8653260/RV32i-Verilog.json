@@ -1,0 +1,26 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "RV32i-Verilog",
+  "name": "RV32i-Verilog",
+  "folder": "RV32i-Verilog",
+  "repository": "https://github.com/4a1c0/RV32i-Verilog",
+  "source_revision": "99ec0f905897598863f064d414363952807314c6",
+  "source_sets": {
+    "files": [
+      "src/core/core.v"
+    ],
+    "include_dirs": [
+      "src/core",
+      "src/core/core_execution_unit",
+      "src/core/core_csr_unit"
+    ]
+  },
+  "elaboration": {
+    "top": "core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

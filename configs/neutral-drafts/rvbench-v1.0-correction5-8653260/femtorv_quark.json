@@ -1,0 +1,26 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "femtorv_quark",
+  "name": "femtorv_quark",
+  "folder": "FemtoRV",
+  "repository": "https://github.com/BrunoLevy/learn-fpga",
+  "source_revision": "5c08c870315c09ccd9ec64ccde20ab3375b3f273",
+  "source_sets": {
+    "files": [
+      "FemtoRV/RTL/PROCESSOR/femtorv32_quark.v"
+    ],
+    "include_dirs": [
+      "FemtoRV/RTL/PROCESSOR"
+    ]
+  },
+  "elaboration": {
+    "top": "FemtoRV32"
+  },
+  "license": "BSD-3-Clause",
+  "notes": "Smallest of the graduated FemtoRV family (Bruno Levy, learn-fpga monorepo -- FemtoRV/RTL/PROCESSOR/ subdirectory). Single self-contained file, module FemtoRV32. Shares the `FemtoRV` clone folder with femtorv_electron/femtorv_gracilis/femtorv_petitbateau, each a different file in the same directory -- same one-repo-many-configs pattern as VexRiscv.",
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

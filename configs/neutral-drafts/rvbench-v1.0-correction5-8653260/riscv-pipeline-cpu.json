@@ -1,0 +1,36 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "riscv-pipeline-cpu",
+  "name": "riscv-pipeline-cpu",
+  "folder": "riscv-pipeline-cpu",
+  "repository": "https://github.com/Eslzzyl/riscv-pipeline-cpu",
+  "source_revision": "bbb1d4bd5be18f7fee7d5825bffeddde323846c4",
+  "source_sets": {
+    "files": [
+      "openriscv/openriscv.srcs/sources_1/imports/code/openriscv.v",
+      "openriscv/openriscv.srcs/sources_1/new/display_buffer.v",
+      "openriscv/openriscv.srcs/sources_1/imports/code/pc_reg.v",
+      "openriscv/openriscv.srcs/sources_1/imports/code/if_id.v",
+      "openriscv/openriscv.srcs/sources_1/imports/code/id.v",
+      "openriscv/openriscv.srcs/sources_1/imports/code/regfile.v",
+      "openriscv/openriscv.srcs/sources_1/imports/code/id_ex.v",
+      "openriscv/openriscv.srcs/sources_1/imports/code/ex.v",
+      "openriscv/openriscv.srcs/sources_1/imports/code/ex_mem.v",
+      "openriscv/openriscv.srcs/sources_1/imports/code/mem.v",
+      "openriscv/openriscv.srcs/sources_1/imports/code/mem_wb.v",
+      "openriscv/openriscv.srcs/sources_1/imports/code/ctrl.v"
+    ],
+    "include_dirs": [
+      "openriscv/openriscv.srcs/sources_1/new",
+      "openriscv/openriscv.srcs/sources_1/imports/code"
+    ]
+  },
+  "elaboration": {
+    "top": "openriscv"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}

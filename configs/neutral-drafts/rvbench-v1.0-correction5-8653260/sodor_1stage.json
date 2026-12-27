@@ -1,0 +1,48 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "sodor_1stage",
+  "name": "Sodor_1stage",
+  "folder": "Sodor",
+  "repository": "https://github.com/ucb-bar/riscv-sodor",
+  "source_revision": "e5638c39e5750ea98527547fbc3f9d269c451f3a",
+  "source_sets": {
+    "files": [
+      "Top.v",
+      "vsrc/AsyncReadMem.sv"
+    ],
+    "source_files": [
+      "src/common/abstract_commands.scala",
+      "src/common/configurations.scala",
+      "src/common/consts.scala",
+      "src/common/csr.scala",
+      "src/common/debug.scala",
+      "src/common/dm_registers.scala",
+      "src/common/instructions.scala",
+      "src/common/memory.scala",
+      "src/common/package.scala",
+      "src/common/util.scala",
+      "src/rv32_1stage/consts.scala",
+      "src/rv32_1stage/core.scala",
+      "src/rv32_1stage/cpath.scala",
+      "src/rv32_1stage/dpath.scala",
+      "src/rv32_1stage/package.scala",
+      "src/rv32_1stage/tile.scala",
+      "src/rv32_1stage/top.scala"
+    ]
+  },
+  "elaboration": {
+    "top": "Core"
+  },
+  "license": "BSD-3-Clause",
+  "notes": "ucb-bar/riscv-sodor, the sodor-old branch (e5638c3, 2020-01-31) -- the last self-contained sbt/Chisel3 snapshot before the repo migrated to a chipyard-based build; the default branch (master) is a different, much larger project structure not usable the same way. One of a graduated family sharing folder=Sodor: rv32_1stage/2stage/3stage/5stage, same pipeline design at increasing depth -- exactly the controlled depth experiment design-plan.pt.md calls out. `-Dchisel3Version=3.4.3` pins the Chisel version explicitly: build.sbt's default `latest.release` resolves a modern chisel3 whose Driver API (`chisel3.Driver.execute`, used by this 2020-era repo's top.scala) is incompatible -- confirmed by a feasibility run before writing this config (`sbt -Dchisel3Version=3.4.3 'project rv32_1stage' 'run -td ...'` in a scratch copy, exit 0, Top.v produced). top_module is SodorTile, not the generated Top wrapper -- Top instantiates a SimDTM blackbox (a DPI-C simulation-only debug transactor with no Verilog definition in the generated file), which would fail Verilator elaboration; SodorTile is the actual self-contained core and elaborates cleanly on its own.",
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  },
+  "preparation": {
+    "generator": {
+      "command": "sbt -Dsbt.repository.config=\"${RVBENCH_SBT_REPOSITORIES:-$RVBENCH_ROOT/config/generators/sbt-maven.repositories}\" -Dsbt.override.build.repos=true -Dchisel3Version=3.4.3 \"project rv32_1stage\" \"set Compile / run / fork := true\" \"run -td .\""
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "kind": "core-config",
+  "schema_version": "1.2.0",
+  "config_key": "SparrowRV",
+  "name": "SparrowRV",
+  "folder": "SparrowRV",
+  "repository": "https://github.com/xiaowuzxc/SparrowRV",
+  "source_revision": "2b74868f0e0f5ec80b7b6dbcf1d502c0e8b5dff0",
+  "source_sets": {
+    "files": [
+      "rtl/core/idex.v",
+      "rtl/core/dpram.v",
+      "rtl/core/iram.v",
+      "rtl/core/csr.v",
+      "rtl/core/div.v",
+      "rtl/defines.v",
+      "rtl/core/regs.v",
+      "rtl/core/sctr.v",
+      "rtl/core/trap.v",
+      "rtl/core/rstc.v",
+      "rtl/core/core.v"
+    ],
+    "include_dirs": [
+      "rtl",
+      "rtl/core"
+    ]
+  },
+  "elaboration": {
+    "top": "core"
+  },
+  "isa": {
+    "claim": "rv32i",
+    "status": "declared"
+  }
+}
