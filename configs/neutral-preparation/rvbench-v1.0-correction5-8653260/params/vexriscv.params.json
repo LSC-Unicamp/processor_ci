@@ -1,0 +1,360 @@
+{
+  "core": "VexRiscv",
+  "base_config": "vexriscv_minimal",
+  "collected": "2026-11-04",
+  "confidence": "inferred",
+  "source_refs": [
+    "src/main/scala/vexriscv/demo/GenSmallest.scala",
+    "src/main/scala/vexriscv/demo/GenSmallAndProductive.scala",
+    "src/main/scala/vexriscv/demo/GenFull.scala",
+    "src/main/scala/vexriscv/demo/VexRiscvCachedWishboneForSim.scala (entry point of config_key VexRiscv)",
+    "src/main/scala/vexriscv/demo/smp/VexRiscvSmpCluster.scala (upstream's parameterised generator: rvc, atomic, withFloat/withDouble, withSupervisor, cache-way size assertions)",
+    "src/main/scala/vexriscv/demo/ (other Gen*.scala entry points, not individually surveyed)",
+    "src/main/scala/vexriscv/plugin/IBusSimplePlugin.scala",
+    "src/main/scala/vexriscv/plugin/IBusCachedPlugin.scala",
+    "src/main/scala/vexriscv/plugin/DBusSimplePlugin.scala",
+    "src/main/scala/vexriscv/plugin/DBusCachedPlugin.scala",
+    "src/main/scala/vexriscv/ip/InstructionCache.scala (case class InstructionCacheConfig)",
+    "src/main/scala/vexriscv/ip/DataCache.scala (case class DataCacheConfig: withLrSc, withAmo)",
+    "src/main/scala/vexriscv/plugin/CsrPlugin.scala (object CsrPluginConfig: smallest/small/all/all2/linuxMinimal/linuxFull/openSbi presets)",
+    "src/main/scala/vexriscv/plugin/BranchPlugin.scala (sealed trait BranchPrediction: NONE/STATIC/DYNAMIC/DYNAMIC_TARGET)",
+    "src/main/scala/vexriscv/plugin/MmuPlugin.scala",
+    "src/main/scala/vexriscv/plugin/MulPlugin.scala",
+    "src/main/scala/vexriscv/plugin/DivPlugin.scala",
+    "src/main/scala/vexriscv/plugin/DebugPlugin.scala",
+    "src/main/scala/vexriscv/plugin/FpuPlugin.scala"
+  ],
+  "parameters": [
+    {
+      "name": "gen_entry_point",
+      "description": "Which SpinalHDL demo object to run under sbt; each is a hardcoded VexRiscvConfig(plugins = List(...)) and is the coarse-grained way this core's feature set is chosen today. RV-Bench's four existing configs each pick a different one of these.",
+      "type": "enum",
+      "values": [
+        "GenSmallest",
+        "GenSmallestNoCsr",
+        "GenSmallAndProductive",
+        "GenSmallAndProductiveICache",
+        "GenSmallAndProductiveCfu",
+        "GenSmallAndProductiveVfu",
+        "GenTwoThreeStage",
+        "GenFull",
+        "GenFullNoMmu",
+        "GenFullNoMmuNoCache",
+        "GenFullNoMmuMaxPerf",
+        "GenNoCacheNoMmuMaxPerf",
+        "GenFullWithTcm",
+        "GenFullWithTcmIntegrated",
+        "GenFullWithOfficialRiscvDebug",
+        "GenSecure",
+        "GenMicroNoCsr",
+        "GenDeterministicVex",
+        "GenWithMstatush",
+        "GenCustomCsr",
+        "GenCustomInterrupt",
+        "GenCustomSimdAdd",
+        "VexRiscvCachedWishboneForSim"
+      ],
+      "default": "GenSmallest",
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "the class name after `runMain vexriscv.demo.` in pre_script, e.g. `sbt \"runMain vexriscv.demo.GenFull\"`",
+      "confidence": "inferred",
+      "source_ref": "src/main/scala/vexriscv/demo/ (file listing; GenSmallest/GenSmallAndProductive/GenFull/VexRiscvCachedWishboneForSim read in full)",
+      "notes": "This is the mechanism RV-Bench's configs actually use to differ: vexriscv_minimal = GenSmallest, vexriscv_intermediate = GenSmallAndProductive, vexriscv_maximum = GenFull, VexRiscv = VexRiscvCachedWishboneForSim (added to the values 2026-11-04; it also reworks both buses to Wishbone). It selects a whole fixed plugin list at once, not one knob at a time -- see the per-plugin parameters below. A combination not already covered by an existing object needs a new or edited Gen*.scala, which is config_file_overwrite.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "ibus_style",
+      "description": "Whether instruction fetch uses the simple (single request in flight, no cache) or cached (instruction cache, branch prediction) bus plugin. Determines whether an icache exists at all.",
+      "type": "enum",
+      "values": [
+        "IBusSimplePlugin",
+        "IBusCachedPlugin"
+      ],
+      "default": "IBusSimplePlugin",
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "which plugin class is instantiated in the Gen*.scala plugins list",
+      "confidence": "inferred",
+      "source_ref": "GenSmallest.scala and GenSmallAndProductive.scala use IBusSimplePlugin; GenFull.scala and VexRiscvCachedWishboneForSim.scala use IBusCachedPlugin",
+      "notes": "GenSmallAndProductive (the intermediate config) also uses IBusSimplePlugin, not IBusCachedPlugin -- despite the name, RV-Bench's 'intermediate' variant has no instruction cache.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "dbus_style",
+      "description": "Whether data access uses the simple (no cache) or cached (data cache, MMU-capable) bus plugin.",
+      "type": "enum",
+      "values": [
+        "DBusSimplePlugin",
+        "DBusCachedPlugin"
+      ],
+      "default": "DBusSimplePlugin",
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "which plugin class is instantiated in the Gen*.scala plugins list",
+      "confidence": "inferred",
+      "source_ref": "GenSmallest.scala/GenSmallAndProductive.scala use DBusSimplePlugin; GenFull.scala and VexRiscvCachedWishboneForSim.scala use DBusCachedPlugin",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "icache_size_bytes",
+      "description": "Instruction cache size in bytes, when IBusCachedPlugin is used (no effect otherwise).",
+      "type": "range",
+      "min": 512,
+      "max": 65536,
+      "step": 512,
+      "default": null,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "InstructionCacheConfig(cacheSize = ...) argument to IBusCachedPlugin's config in the Gen*.scala file",
+      "confidence": "inferred",
+      "source_ref": "ip/InstructionCache.scala:14 case class InstructionCacheConfig; GenFull.scala and VexRiscvCachedWishboneForSim.scala cacheSize=4096; demo/smp/VexRiscvSmpCluster.scala assert(iCacheSize/iCacheWays <= 4096)",
+      "notes": "Default null since 2026-11-04: the base config (GenSmallest) has no instruction cache; GenFull and VexRiscvCachedWishboneForSim use 4096. Each way may hold at most 4096 bytes (one page, for the virtually indexed cache), so cacheSize <= 4096 * icache_way_count. min/max are a plausible power-of-two range, not a hard constraint read from source.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "icache_way_count",
+      "description": "Instruction cache associativity (number of ways), when IBusCachedPlugin is used.",
+      "type": "int",
+      "min": 1,
+      "max": 4,
+      "default": null,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "InstructionCacheConfig(wayCount = ...)",
+      "confidence": "inferred",
+      "source_ref": "ip/InstructionCache.scala:16; GenFull.scala and VexRiscvCachedWishboneForSim.scala wayCount=1",
+      "notes": "Default null since 2026-11-04 (no instruction cache in the base config).",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "dcache_size_bytes",
+      "description": "Data cache size in bytes, when DBusCachedPlugin is used (no effect otherwise).",
+      "type": "range",
+      "min": 512,
+      "max": 65536,
+      "step": 512,
+      "default": null,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "DataCacheConfig(cacheSize = ...) argument to DBusCachedPlugin's config in the Gen*.scala file",
+      "confidence": "inferred",
+      "source_ref": "GenFull.scala and VexRiscvCachedWishboneForSim.scala cacheSize=4096 (DataCacheConfig); demo/smp/VexRiscvSmpCluster.scala assert(dCacheSize/dCacheWays <= 4096)",
+      "notes": "Default null since 2026-11-04 (no data cache in the base config). Same 4096-bytes-per-way limit as the instruction cache.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "dcache_way_count",
+      "description": "Data cache associativity (number of ways), when DBusCachedPlugin is used.",
+      "type": "int",
+      "min": 1,
+      "max": 4,
+      "default": null,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "DataCacheConfig(wayCount = ...)",
+      "confidence": "inferred",
+      "source_ref": "ip/DataCache.scala (DataCacheConfig.wayCount); GenFull.scala and VexRiscvCachedWishboneForSim.scala wayCount=1",
+      "notes": "Added 2026-11-04 as the data-side twin of icache_way_count.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "mul_div_present",
+      "description": "Whether hardware multiply (MulPlugin) and divide (DivPlugin) instructions are implemented; without them, M-extension instructions trap or are unsupported.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "presence of `new MulPlugin` / `new DivPlugin` entries in the Gen*.scala plugins list",
+      "confidence": "inferred",
+      "source_ref": "GenSmallest.scala/GenSmallAndProductive.scala omit both; GenFull.scala and VexRiscvCachedWishboneForSim.scala include both",
+      "notes": "Upstream also ships MulSimplePlugin, Mul16Plugin and MulDivIterativePlugin as smaller alternatives; they are not modelled here.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "mmu_present",
+      "description": "Whether the MmuPlugin (virtual memory / Sv32-style page table walker) is included.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "presence of `new MmuPlugin(...)` in the plugins list, plus matching memoryTranslatorPortConfig on the bus plugins",
+      "confidence": "inferred",
+      "source_ref": "GenFull.scala; absent from GenSmallest.scala/GenSmallAndProductive.scala; VexRiscvCachedWishboneForSim.scala uses StaticMemoryTranslatorPlugin instead",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "debug_plugin_present",
+      "description": "Whether the (legacy, non-official) DebugPlugin JTAG debug module is included.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "presence of `new DebugPlugin(...)` in the plugins list",
+      "confidence": "inferred",
+      "source_ref": "GenFull.scala; absent from GenSmallest.scala/GenSmallAndProductive.scala/VexRiscvCachedWishboneForSim.scala. GenFullWithOfficialRiscvDebug.scala (not read) is presumably the RISC-V-Debug-spec-compliant alternative.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "csr_plugin_config",
+      "description": "Which preset of CSR support is wired up: smallest/small (minimal machine-mode trap handling), all (every machine-mode CSR and counter), or linuxFull (machine, supervisor and user modes with trap delegation).",
+      "type": "enum",
+      "values": [
+        "smallest",
+        "small",
+        "all",
+        "linuxFull"
+      ],
+      "default": "smallest",
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "CsrPluginConfig.smallest / .small(mtvecInit) / .all(mtvecInit) / .linuxFull(mtVecInit) passed to `new CsrPlugin(...)`",
+      "confidence": "inferred",
+      "source_ref": "plugin/CsrPlugin.scala:98-300 object CsrPluginConfig; GenSmallest/GenSmallAndProductive use CsrPluginConfig.smallest, GenFull and VexRiscvCachedWishboneForSim use CsrPluginConfig.small(0x80000020l)",
+      "notes": "linuxFull added 2026-11-04: it is the superset preset (userGen, supervisorGen, sscratch, medeleg/mideleg, s* CSRs; satp lives in MmuPlugin). Upstream also has all2, linuxMinimal and openSbi(mhartid, misa) presets, and the CsrPluginConfig case class can be built field-by-field.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "branch_prediction",
+      "description": "Branch prediction strategy used by BranchPlugin / the IBus plugin.",
+      "type": "enum",
+      "values": [
+        "NONE",
+        "STATIC",
+        "DYNAMIC",
+        "DYNAMIC_TARGET"
+      ],
+      "default": "NONE",
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "the `prediction = ...` argument to IBusSimplePlugin/IBusCachedPlugin, using the BranchPrediction sealed trait's objects",
+      "confidence": "inferred",
+      "source_ref": "plugin/BranchPlugin.scala:9-12; GenSmallest.scala/GenSmallAndProductive.scala use NONE, VexRiscvCachedWishboneForSim.scala uses STATIC, GenFull.scala uses DYNAMIC",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "hazard_bypass",
+      "description": "Whether the HazardSimplePlugin forwards results from Execute/Memory/WriteBack stages directly (bypassing) instead of stalling, and whether that bypass path itself has an extra buffer stage.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "the bypassExecute/bypassMemory/bypassWriteBack/bypassWriteBackBuffer booleans on `new HazardSimplePlugin(...)`",
+      "confidence": "inferred",
+      "source_ref": "GenSmallest.scala sets all four false; GenSmallAndProductive.scala, GenFull.scala and VexRiscvCachedWishboneForSim.scala set all four true",
+      "notes": "The pessimisticUseSrc/pessimisticWriteRegFile/pessimisticAddressMatch fields on the same plugin are additional, more obscure correctness/timing tradeoffs left at false in all configs read -- not modelled as separate parameters here.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "shifter_style",
+      "description": "Which barrel-shifter implementation is used for SLL/SRL/SRA -- a light (iterative, smaller) one or a full barrel shifter (larger, single-cycle).",
+      "type": "enum",
+      "values": [
+        "LightShifterPlugin",
+        "FullBarrelShifterPlugin"
+      ],
+      "default": "LightShifterPlugin",
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "which shifter plugin class is instantiated in the Gen*.scala plugins list",
+      "confidence": "inferred",
+      "source_ref": "GenSmallest.scala/GenSmallAndProductive.scala use LightShifterPlugin; GenFull.scala and VexRiscvCachedWishboneForSim.scala use FullBarrelShifterPlugin",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "compressed_gen",
+      "description": "Whether the instruction-bus plugin decodes RISC-V compressed (C) instructions.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "`compressedGen = true` argument to IBusSimplePlugin/IBusCachedPlugin in the Gen*.scala file",
+      "confidence": "inferred",
+      "source_ref": "plugin/IBusSimplePlugin.scala:231, plugin/IBusCachedPlugin.scala:32 (compressedGen : Boolean = false); demo/smp/VexRiscvSmpCluster.scala:317, :349 (compressedGen = rvc)",
+      "notes": "Added 2026-11-04. None of the four entry points RV-Bench uses enables it.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "atomics",
+      "description": "Atomic-memory-operation support (A extension): none, load-reserved/store-conditional only, or LR/SC plus AMOs.",
+      "type": "enum",
+      "values": [
+        "NONE",
+        "LRSC",
+        "LRSC_AMO"
+      ],
+      "default": "NONE",
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "`withLrSc = true` on DBusSimplePlugin or DataCacheConfig, plus `withAmo = true` on DataCacheConfig (AMOs need DBusCachedPlugin)",
+      "confidence": "inferred",
+      "source_ref": "plugin/DBusSimplePlugin.scala:290 (withLrSc); ip/DataCache.scala:27-28 (withLrSc, withAmo); demo/Linux.scala:218-219; demo/smp/VexRiscvSmpCluster.scala:368-369",
+      "notes": "Added 2026-11-04. None of the four entry points RV-Bench uses enables it.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "fpu",
+      "description": "Floating-point support through FpuPlugin: none, single precision (F) or single and double precision (F+D).",
+      "type": "enum",
+      "values": [
+        "NONE",
+        "F",
+        "FD"
+      ],
+      "default": "NONE",
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "`new FpuPlugin(externalFpu = ..., p = FpuParameter(withDouble = ...))` appended to the Gen*.scala plugins list",
+      "confidence": "inferred",
+      "source_ref": "plugin/FpuPlugin.scala:25; demo/smp/VexRiscvSmpCluster.scala:245-246, :265 (withDouble needs withFloat), :427-431",
+      "notes": "Added 2026-11-04. Upstream only wires it through the SMP cluster generator, whose data path width (loadStoreWidth, the data cache's cpuDataWidth) is a separate argument; double precision is normally paired with a 64-bit load/store path. Not used by any single-core entry point RV-Bench runs.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "vexriscv"
+      }
+    },
+    {
+      "name": "reset_vector",
+      "description": "Address the core fetches its first instruction from.",
+      "type": "int",
+      "min": 0,
+      "max": 4294967295,
+      "default": 2147483648,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "resetVector = ... argument to IBusSimplePlugin/IBusCachedPlugin",
+      "confidence": "documented",
+      "source_ref": "GenSmallest.scala resetVector = 0x80000000l; IBusCachedPlugin.scala:28 defaults to the same value, which GenFull relies on"
+    }
+  ]
+}

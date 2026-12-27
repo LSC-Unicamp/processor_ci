@@ -1,0 +1,399 @@
+{
+  "core": "Flute",
+  "base_config": "flute_minimal",
+  "collected": "2026-10-26",
+  "confidence": "documented",
+  "source_refs": [
+    "README.adoc (section 'CPU microarchitecture and options': ISA, privilege, shifter, multiplier, near-memory and development options)",
+    "builds/Resources/mkBuild_Dir.py (upstream's own build generator: legal ARCH letters, MU/MSU, WT_L1/WB_L1/WB_L1_L2/TCM, and the -D macros each choice emits)",
+    "builds/Resources/Include_Common.mk (CACHES -> Near_Mem_VM_* directory, Core vs Core_v2)",
+    "builds/*/Makefile (the macro sets upstream actually ships)",
+    "src_Core/CPU/EX_ALU_functions.bsv, src_Core/CPU/CPU_Stage2.bsv, src_Core/CPU/Shifter_Box.bsv (SHIFT_*)",
+    "src_Core/CPU/RISCV_MBox.bsv, src_Core/CPU/IntMulDiv.bsv (MULT_*)",
+    "src_Core/CPU/FPU.bsv, src_Core/CPU/FBox_Core.bsv (ISA_F, ISA_D, INCLUDE_FDIV, INCLUDE_FSQRT)",
+    "src_Core/CPU/Branch_Predictor.bsv, Branch_Predictor_NORMAL.bsv, Branch_Predictor_NULL.bsv",
+    "src_Core/Near_Mem_VM_WT_L1/Cache_Decls.bsv, src_Core/Cache_Config/ (Gen_BSV_Cache_Decls.py and its pre-generated packages)",
+    "src_Core/Near_Mem_VM_WT_L1/TLB.bsv, src_Core/Near_Mem_VM_WT_L1/MMU_Cache.bsv",
+    "src_Core/Core/Core_IFC.bsv, src_Core/Core/Core.bsv (INCLUDE_GDB_CONTROL, INCLUDE_TANDEM_VERIF, WATCH_TOHOST ports)"
+  ],
+  "parameters": [
+    {
+      "name": "XLEN",
+      "description": "Base integer ISA width: RV32I or RV64I.",
+      "type": "enum",
+      "values": [
+        32,
+        64
+      ],
+      "default": 32,
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "`-D RV32` or `-D RV64` on the bsc command in pre_script (mirrored in `defines`)",
+      "confidence": "documented",
+      "source_ref": "README.adoc:32; builds/Resources/mkBuild_Dir.py writes `-D arch[0:4]`",
+      "notes": "RV128 appears in CPU_Decode_C.bsv and the CSR files but is not offered by mkBuild_Dir.py and is not a supported build. RV64 also selects the RV64 Cache_Decls package and, with MSU, Sv39 instead of Sv32. flute_maximum needed `-demote-errors G0010:G0020:G0023:G0036:G0117` to build RV64.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "flute"
+      }
+    },
+    {
+      "name": "ISA_M",
+      "description": "Integer multiply/divide extension (RISCV_MBox).",
+      "type": "bool",
+      "default": false,
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "`-D ISA_M` on the bsc command in pre_script (mirrored in `defines`)",
+      "confidence": "documented",
+      "source_ref": "README.adoc:35; src_Core/CPU/RISCV_MBox.bsv",
+      "notes": "Adds the mkRISCV_MBox, mkIntMul_32 and mkIntMul_64 modules, so their .v files must be added to `files` (flute_intermediate/flute_maximum list them, flute_minimal does not).",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "flute"
+      }
+    },
+    {
+      "name": "ISA_A",
+      "description": "Atomic memory operations extension (LR/SC and AMOs, executed in the D-cache).",
+      "type": "bool",
+      "default": false,
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "`-D ISA_A` on the bsc command in pre_script (mirrored in `defines`)",
+      "confidence": "documented",
+      "source_ref": "README.adoc:33",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "flute"
+      }
+    },
+    {
+      "name": "ISA_C",
+      "description": "Compressed (16-bit) instruction extension, decoded in the fetch stage.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "`-D ISA_C` on the bsc command in pre_script (mirrored in `defines`)",
+      "confidence": "documented",
+      "source_ref": "README.adoc:34; src_Core/CPU/CPU_Fetch_C.bsv, src_Core/CPU/CPU_Decode_C.bsv"
+    },
+    {
+      "name": "ISA_F",
+      "description": "Single-precision IEEE floating point (FBox, FPU and a separate FPR register file).",
+      "type": "bool",
+      "default": false,
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "`-D ISA_F` on the bsc command in pre_script (mirrored in `defines`)",
+      "confidence": "documented",
+      "source_ref": "README.adoc:36; src_Core/CPU/FBox_Top.bsv, FBox_Core.bsv, FPU.bsv; src_Core/RegFiles/FPR_RegFile.bsv",
+      "notes": "Adds the mkFBox_Top, mkFBox_Core, mkFPU and mkFPR_RegFile modules (each is a (* synthesize *) boundary), so `files` must grow; inferred from the synthesize attributes, not from a build.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "flute"
+      }
+    },
+    {
+      "name": "ISA_D",
+      "description": "Double-precision IEEE floating point; widens the FPU and FPR file to 64 bits.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "`-D ISA_D` on the bsc command in pre_script (mirrored in `defines`)",
+      "confidence": "documented",
+      "source_ref": "README.adoc:36-37; mkBuild_Dir.py rejects D without F",
+      "notes": "Requires ISA_F. Legal on RV32 too (upstream ships RV32ACDFIMSU builds).",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "flute"
+      }
+    },
+    {
+      "name": "INCLUDE_FDIV",
+      "description": "Hardware floating-point divider; without it FDIV.S/FDIV.D trap as illegal instructions.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "`-D INCLUDE_FDIV` on the bsc command in pre_script (mirrored in `defines`)",
+      "confidence": "documented",
+      "source_ref": "README.adoc:38; src_Core/CPU/FPU.bsv:42, src_Core/ISA/ISA_Decls.bsv:926",
+      "notes": "Only meaningful with ISA_F. mkBuild_Dir.py always emits it together with F/D.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "flute"
+      }
+    },
+    {
+      "name": "INCLUDE_FSQRT",
+      "description": "Hardware floating-point square root; without it FSQRT.S/FSQRT.D trap as illegal instructions.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "`-D INCLUDE_FSQRT` on the bsc command in pre_script (mirrored in `defines`)",
+      "confidence": "inferred",
+      "source_ref": "src_Core/CPU/FPU.bsv:56, src_Core/ISA/ISA_Decls.bsv:929",
+      "notes": "Only meaningful with ISA_F. The README names only the divider option; this macro is read from source. mkBuild_Dir.py always emits it together with F/D.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "flute"
+      }
+    },
+    {
+      "name": "PRIVS",
+      "description": "Privilege levels: Machine+User (bare metal) or Machine+Supervisor+User with virtual memory (Sv32 on RV32, Sv39 on RV64) and per-cache TLBs.",
+      "type": "enum",
+      "values": [
+        "MU",
+        "MSU"
+      ],
+      "default": "MU",
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "`-D ISA_PRIV_M -D ISA_PRIV_U` always; MSU adds `-D ISA_PRIV_S` and `-D SV32` (RV32) or `-D SV39` (RV64)",
+      "confidence": "documented",
+      "source_ref": "README.adoc:39-42; builds/Resources/mkBuild_Dir.py:107 (only MU and MSU accepted)",
+      "notes": "MSU instantiates mkTLB in both the I- and D-cache (MMU_Cache.bsv:442) and switches to the Sv-specific Cache_Decls package (wider physical tag). A machine-only build (no ISA_PRIV_U) is not offered by upstream.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "flute"
+      }
+    },
+    {
+      "name": "SHIFT",
+      "description": "Shifter implementation: single-cycle barrel shifter, multiplier-based shifter (maps to FPGA DSPs), or iterative serial shifter in stage 2.",
+      "type": "enum",
+      "values": [
+        "BARREL",
+        "MULT",
+        "SERIAL"
+      ],
+      "default": "BARREL",
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "exactly one of `-D SHIFT_BARREL`, `-D SHIFT_MULT`, `-D SHIFT_SERIAL` on the bsc command in pre_script",
+      "confidence": "documented",
+      "source_ref": "README.adoc:46-47; src_Core/CPU/EX_ALU_functions.bsv:395-438; src_Core/CPU/Shifter_Box.bsv",
+      "notes": "BARREL and SERIAL are documented; MULT is read from source only (EX_ALU_functions.bsv:410, uses fn_shl/fn_shrl/fn_shra). With none defined the shift result is undefined, so one must always be set. SERIAL adds mkShifter_Box to `files`."
+    },
+    {
+      "name": "MULT",
+      "description": "Integer multiplier implementation: inferred by the synthesis tool (single pass, DSPs on FPGA) or iterative serial multiplier.",
+      "type": "enum",
+      "values": [
+        "SYNTH",
+        "SERIAL"
+      ],
+      "default": "SYNTH",
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "exactly one of `-D MULT_SYNTH`, `-D MULT_SERIAL` on the bsc command in pre_script",
+      "confidence": "documented",
+      "source_ref": "README.adoc:49-51; src_Core/CPU/RISCV_MBox.bsv:71-127",
+      "notes": "Only meaningful with ISA_M. Division is always the iterative mkIntDiv regardless of this choice. flute_minimal defines MULT_SYNTH even though it has no M extension."
+    },
+    {
+      "name": "CACHES",
+      "description": "Near-memory organisation: write-through L1 I/D caches, write-back L1 I/D caches, or write-back L1s with a coherent shared L2 (from Toooba/RISCY-OOO).",
+      "type": "enum",
+      "values": [
+        "WT_L1",
+        "WB_L1",
+        "WB_L1_L2"
+      ],
+      "default": "WT_L1",
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "the `src_Core/Near_Mem_VM_<CACHES>` entry of bsc `-p` (and `search_paths`); WB_L1_L2 also replaces `src_Core/Core` with `src_Core/Core_v2` and needs `-D CORE_<size> -D NUM_CORES=<n> -D CACHE_<size>`",
+      "confidence": "documented",
+      "source_ref": "README.adoc:53-61; builds/Resources/Include_Common.mk:40-49",
+      "notes": "Every value generates different near-memory modules, so `files` changes too. Core_v2 swaps Fabric_2x3 for Fabric_1x3 plus Dma_Server_Mux and widens the tohost ports to 64 bits; WB_L1_L2 also pulls in the Toooba LLC (src_LLCache/) with its own sizing macros. TCM is accepted by mkBuild_Dir.py, but src_Core/Near_Mem_TCM does not exist at the pinned commit, so it is not listed.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "flute"
+      }
+    },
+    {
+      "name": "KB_per_Cache",
+      "description": "Capacity of each L1 cache in KiB (I- and D-cache share one geometry).",
+      "type": "int",
+      "min": 1,
+      "max": 32,
+      "default": 8,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "src_Core/Near_Mem_VM_<CACHES>/Cache_Decls.bsv: import/export a different `Cache_Decls_<RV32|RV64>[_Sv32|_Sv39]_<KB>KB_<W>way` package from src_Core/Cache_Config/; only 4KB_1way and 8KB_2way are pre-generated, other geometries are generated first with Gen_BSV_Cache_Decls.py",
+      "confidence": "inferred",
+      "source_ref": "src_Core/Near_Mem_VM_WT_L1/Cache_Decls.bsv (hard-codes 8KB_2way for every XLEN/VM combination); src_Core/Cache_Config/Gen_BSV_Cache_Decls.py --KB_per_Cache",
+      "notes": "Gen_BSV_Cache_Decls.py requires the set index to stay inside a 4 KiB page (virtually indexed, physically tagged), so KB_per_Cache <= 4 * Ways_per_CSet. min/max are a plausible bound under that rule, not a limit read from source.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "flute"
+      }
+    },
+    {
+      "name": "Ways_per_CSet",
+      "description": "Associativity of each L1 cache (round-robin victim selection).",
+      "type": "int",
+      "min": 1,
+      "max": 8,
+      "default": 2,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "same Cache_Decls package swap as KB_per_Cache (`..._<KB>KB_<W>way`)",
+      "confidence": "inferred",
+      "source_ref": "src_Core/Cache_Config/Gen_BSV_Cache_Decls.py --Ways_per_CSet; src_Core/Near_Mem_VM_WT_L1/MMU_Cache.bsv:154 (Vector #(Ways_per_CSet, ...)), :1435 (round-robin victim)",
+      "notes": "Power of two. MMU_Cache is written generically over the way count, but upstream only ships 1-way and 2-way packages.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "flute"
+      }
+    },
+    {
+      "name": "CWords_per_CLine",
+      "description": "Cache line length in 64-bit cache words (8 = 64-byte lines).",
+      "type": "int",
+      "min": 4,
+      "max": 16,
+      "default": 8,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "Gen_BSV_Cache_Decls.py --CWords_per_CLine, then the Cache_Decls package swap described for KB_per_Cache",
+      "confidence": "undocumented-guess",
+      "source_ref": "src_Core/Cache_Config/*_args.yaml (all use 8)",
+      "notes": "Every upstream package uses 8 × 64-bit words; other line lengths are untested against the refill/AXI burst logic."
+    },
+    {
+      "name": "Branch_Predictor",
+      "description": "Front-end predictor: direct-mapped BTB with 2-bit counters plus a return-address stack, or a null predictor that always predicts the fall-through PC.",
+      "type": "enum",
+      "values": [
+        "NORMAL",
+        "NULL"
+      ],
+      "default": "NORMAL",
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "replace src_Core/CPU/Branch_Predictor.bsv with src_Core/CPU/Branch_Predictor_NULL.bsv (same package name and interface)",
+      "confidence": "inferred",
+      "source_ref": "src_Core/CPU/Branch_Predictor.bsv is byte-identical to Branch_Predictor_NORMAL.bsv at the pinned commit; Branch_Predictor_NULL.bsv header: 'for purposes of comparison with a real branch predictor'"
+    },
+    {
+      "name": "BTB_Num_Sets",
+      "description": "Number of entries in the direct-mapped branch target buffer (held in a dual-port BRAM).",
+      "type": "int",
+      "min": 16,
+      "max": 4096,
+      "default": 512,
+      "mechanism": "source_patch",
+      "mechanism_detail": "`typedef 512 BTB_Num_Sets;` in src_Core/CPU/Branch_Predictor.bsv",
+      "confidence": "inferred",
+      "source_ref": "src_Core/CPU/Branch_Predictor.bsv:70",
+      "notes": "Power of two (indexed with TLog). Only meaningful with Branch_Predictor=NORMAL. The tag is XLEN - log2(BTB_Num_Sets) - 1 bits.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "flute"
+      }
+    },
+    {
+      "name": "RAS_Capacity",
+      "description": "Depth of the return-address stack (a vector of XLEN-bit registers).",
+      "type": "int",
+      "min": 1,
+      "max": 64,
+      "default": 16,
+      "mechanism": "source_patch",
+      "mechanism_detail": "`typedef 16 RAS_Capacity;` in src_Core/CPU/Branch_Predictor.bsv",
+      "confidence": "inferred",
+      "source_ref": "src_Core/CPU/Branch_Predictor.bsv:113, :213",
+      "notes": "Only meaningful with Branch_Predictor=NORMAL. Costs RAS_Capacity × XLEN flip-flops.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "flute"
+      }
+    },
+    {
+      "name": "TLB0_Size",
+      "description": "Entries in the direct-mapped TLB for 4 KiB pages, one TLB per L1 cache.",
+      "type": "int",
+      "min": 2,
+      "max": 64,
+      "default": 16,
+      "mechanism": "source_patch",
+      "mechanism_detail": "`typedef 16 TLB0_Size;` in src_Core/Near_Mem_VM_<CACHES>/TLB.bsv",
+      "confidence": "inferred",
+      "source_ref": "src_Core/Near_Mem_VM_WT_L1/TLB.bsv:124",
+      "notes": "Power of two. Only instantiated with PRIVS=MSU.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "flute"
+      }
+    },
+    {
+      "name": "TLB1_Size",
+      "description": "Entries in the direct-mapped TLB for megapages (2 MiB on Sv39, 4 MiB on Sv32).",
+      "type": "int",
+      "min": 2,
+      "max": 32,
+      "default": 8,
+      "mechanism": "source_patch",
+      "mechanism_detail": "`typedef 8 TLB1_Size;` in src_Core/Near_Mem_VM_<CACHES>/TLB.bsv",
+      "confidence": "inferred",
+      "source_ref": "src_Core/Near_Mem_VM_WT_L1/TLB.bsv:112",
+      "notes": "Power of two. Only instantiated with PRIVS=MSU."
+    },
+    {
+      "name": "TLB2_Size",
+      "description": "Entries in the direct-mapped TLB for gigapages (Sv39 only).",
+      "type": "int",
+      "min": 2,
+      "max": 16,
+      "default": 4,
+      "mechanism": "source_patch",
+      "mechanism_detail": "`typedef 4 TLB2_Size;` in src_Core/Near_Mem_VM_<CACHES>/TLB.bsv",
+      "confidence": "inferred",
+      "source_ref": "src_Core/Near_Mem_VM_WT_L1/TLB.bsv:100 ('Level 2 ... for RV64 only')",
+      "notes": "Power of two. Only instantiated with PRIVS=MSU and XLEN=64."
+    },
+    {
+      "name": "INCLUDE_GDB_CONTROL",
+      "description": "Standard RISC-V Debug Module (run control, abstract commands, system bus access) inside mkCore.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "`-D INCLUDE_GDB_CONTROL` on the bsc command in pre_script (mirrored in `defines`)",
+      "confidence": "documented",
+      "source_ref": "README.adoc:65-66; src_Core/Core/Core_IFC.bsv:102-114; src_Core/Debug_Module/",
+      "notes": "Adds the dm_dmi and ndm_reset_client ports to mkCore, so the wrapper must tie them off, and adds the mkDebug_Module/mkDM_* modules to `files`. mkBuild_Dir.py's 'debug' option.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "flute"
+      }
+    },
+    {
+      "name": "INCLUDE_TANDEM_VERIF",
+      "description": "Tandem-verification trace generator that streams every retired instruction's effects out of mkCore.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "`-D INCLUDE_TANDEM_VERIF` on the bsc command in pre_script",
+      "confidence": "documented",
+      "source_ref": "README.adoc:68-71; src_Core/Core/Core_IFC.bsv:95-97",
+      "notes": "Verification aid; adds the tv_verifier_info_get port and the TV_Encode/TV_Taps modules."
+    },
+    {
+      "name": "FABRIC",
+      "description": "Address and data width of mkCore's AXI4 memory ports.",
+      "type": "enum",
+      "values": [
+        32,
+        64
+      ],
+      "default": 64,
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "exactly one of `-D FABRIC32`, `-D FABRIC64` on the bsc command in pre_script",
+      "confidence": "inferred",
+      "source_ref": "src_Core/Core/Fabric_Defs.bsv:37-58",
+      "notes": "Every upstream build, RV32 included, uses FABRIC64. Changes the port widths the wrapper connects to."
+    },
+    {
+      "name": "WATCH_TOHOST",
+      "description": "Adds a tohost-address watcher and ports so a testbench can detect riscv-tests completion.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "pre_script_arg",
+      "mechanism_detail": "`-D WATCH_TOHOST` on the bsc command in pre_script (mirrored in `defines`)",
+      "confidence": "documented",
+      "source_ref": "builds/Resources/mkBuild_Dir.py 'tohost' option; src_Core/Core/Core_IFC.bsv:127-130",
+      "notes": "Simulation aid that adds the set_watch_tohost/mv_tohost_value ports to mkCore; all three RV-Bench configs set it."
+    }
+  ]
+}

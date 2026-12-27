@@ -1,0 +1,27 @@
+{
+  "core": "ReonV",
+  "base_config": "ReonV",
+  "collected": "2026-11-22",
+  "confidence": "inferred",
+  "source_refs": [
+    "lib/gaisler/leon3v3/leon3x.vhd (clk2x generic, default 1)",
+    "lib/gaisler/leon3v3/mmu_cache.vhd (clk2x = 0 bypasses clk2xsync)"
+  ],
+  "parameters": [
+    {
+      "name": "clk2x",
+      "description": "Select the single-clock cache path, avoiding the absent two-clock synchronizer.",
+      "type": "enum",
+      "values": [0, 1],
+      "default": 1,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "VHDL leon3x generic clk2x; value 0 selects mmu_cache's noclk2x generate branch.",
+      "confidence": "inferred",
+      "source_ref": "lib/gaisler/leon3v3/leon3x.vhd:94; lib/gaisler/leon3v3/mmu_cache.vhd:166-174",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "clk2x"
+      }
+    }
+  ]
+}

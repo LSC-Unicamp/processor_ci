@@ -1,0 +1,288 @@
+{
+  "core": "biRISC-V",
+  "base_config": "biriscv",
+  "collected": "2026-11-04",
+  "confidence": "documented",
+  "source_refs": [
+    "README.md (\"Configuration\" table, lines 113-134: every riscv_core parameter with its range and purpose)",
+    "src/core/riscv_core.v (module riscv_core parameter list; the top module)",
+    "src/core/biriscv_npc.v (BTB/BHT/RAS/gshare predictor that the NUM_*_ENTRIES parameters size)",
+    "src/core/biriscv_xilinx_2r1w.v (RAM16X1D register file behind SUPPORT_REGFILE_XILINX)",
+    "src/core/biriscv_mmu.v, src/core/biriscv_lsu.v (MEM_CACHE_ADDR_MIN/MAX cacheability check)"
+  ],
+  "parameters": [
+    {
+      "name": "SUPPORT_BRANCH_PREDICTION",
+      "description": "Enable the branch prediction front end (BTB, BHT, RAS, gshare).",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "SUPPORT_BRANCH_PREDICTION (parameter on module riscv_core, 1/0)",
+      "confidence": "documented",
+      "source_ref": "README.md:122; src/core/riscv_core.v (parameter list)",
+      "notes": "When 0 the predictor structures are inert, but NUM_*_ENTRIES must still be legal because the logic is still elaborated.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "SUPPORT_BRANCH_PREDICTION"
+      }
+    },
+    {
+      "name": "SUPPORT_MULDIV",
+      "description": "Enable hardware multiply/divide (RV32M).",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "SUPPORT_MULDIV (parameter on module riscv_core, 1/0)",
+      "confidence": "documented",
+      "source_ref": "README.md:117",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "SUPPORT_MULDIV"
+      }
+    },
+    {
+      "name": "SUPPORT_SUPER",
+      "description": "Enable the supervisor and user privilege levels.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "SUPPORT_SUPER (parameter on module riscv_core, passed to biriscv_csr)",
+      "confidence": "documented",
+      "source_ref": "README.md:115; src/core/biriscv_csr.v:131",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "SUPPORT_SUPER"
+      }
+    },
+    {
+      "name": "SUPPORT_MMU",
+      "description": "Enable the basic memory management unit (Sv32 translation for supervisor/user mode).",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "SUPPORT_MMU (parameter on module riscv_core, passed to biriscv_mmu)",
+      "confidence": "documented",
+      "source_ref": "README.md:116; src/core/biriscv_mmu.v:119",
+      "notes": "Only useful with SUPPORT_SUPER=1: translation applies to the supervisor/user modes that parameter adds.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "SUPPORT_MMU"
+      }
+    },
+    {
+      "name": "SUPPORT_DUAL_ISSUE",
+      "description": "Support superscalar (dual-issue) operation instead of single issue.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "SUPPORT_DUAL_ISSUE (parameter on module riscv_core, 1/0)",
+      "confidence": "documented",
+      "source_ref": "README.md:118",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "SUPPORT_DUAL_ISSUE"
+      }
+    },
+    {
+      "name": "SUPPORT_LOAD_BYPASS",
+      "description": "Add bypass paths that forward load results to dependent instructions.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "SUPPORT_LOAD_BYPASS (parameter on module riscv_core, 1/0)",
+      "confidence": "documented",
+      "source_ref": "README.md:119",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "SUPPORT_LOAD_BYPASS"
+      }
+    },
+    {
+      "name": "SUPPORT_MUL_BYPASS",
+      "description": "Add bypass paths that forward multiplier results to dependent instructions.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "SUPPORT_MUL_BYPASS (parameter on module riscv_core, 1/0)",
+      "confidence": "documented",
+      "source_ref": "README.md:120",
+      "notes": "No effect when SUPPORT_MULDIV=0.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "SUPPORT_MUL_BYPASS"
+      }
+    },
+    {
+      "name": "SUPPORT_REGFILE_XILINX",
+      "description": "Build the register file from Xilinx RAM16X1D distributed-RAM primitives instead of generic flip-flops.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "SUPPORT_REGFILE_XILINX (parameter on module riscv_core, selects biriscv_xilinx_2r1w)",
+      "confidence": "documented",
+      "source_ref": "README.md:121; src/core/biriscv_xilinx_2r1w.v:58-76, :114",
+      "notes": "A technology mapping choice. biriscv_xilinx_2r1w.v carries its own behavioural RAM16X1D model for Verilator."
+    },
+    {
+      "name": "EXTRA_DECODE_STAGE",
+      "description": "Add an extra decode pipeline stage for improved timing (higher frequency, longer branch penalty).",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "EXTRA_DECODE_STAGE (parameter on module riscv_core, 1/0)",
+      "confidence": "documented",
+      "source_ref": "README.md:132",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "EXTRA_DECODE_STAGE"
+      }
+    },
+    {
+      "name": "MEM_CACHE_ADDR_MIN",
+      "description": "Lowest cacheable memory address.",
+      "type": "int",
+      "min": 0,
+      "max": 4294967295,
+      "default": 2147483648,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "MEM_CACHE_ADDR_MIN (parameter on module riscv_core, 32'h80000000)",
+      "confidence": "documented",
+      "source_ref": "README.md:133; src/core/biriscv_lsu.v:299; src/core/biriscv_mmu.v:449"
+    },
+    {
+      "name": "MEM_CACHE_ADDR_MAX",
+      "description": "Highest cacheable memory address.",
+      "type": "int",
+      "min": 0,
+      "max": 4294967295,
+      "default": 2415919103,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "MEM_CACHE_ADDR_MAX (parameter on module riscv_core, 32'h8fffffff)",
+      "confidence": "documented",
+      "source_ref": "README.md:134; src/core/biriscv_lsu.v:299; src/core/biriscv_mmu.v:449"
+    },
+    {
+      "name": "NUM_BTB_ENTRIES",
+      "description": "Number of branch target buffer entries (fully associative, in flip-flops).",
+      "type": "int",
+      "min": 2,
+      "default": 32,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "NUM_BTB_ENTRIES (parameter on module riscv_core), with NUM_BTB_ENTRIES_W set to its log2",
+      "confidence": "documented",
+      "source_ref": "README.md:123; src/core/biriscv_npc.v",
+      "notes": "Power of two. Every fetch compares all entries, so area and fmax scale with it.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "NUM_BTB_ENTRIES"
+      }
+    },
+    {
+      "name": "NUM_BTB_ENTRIES_W",
+      "description": "log2(NUM_BTB_ENTRIES); must be set together with it.",
+      "type": "int",
+      "min": 1,
+      "default": 5,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "NUM_BTB_ENTRIES_W (parameter on module riscv_core)",
+      "confidence": "documented",
+      "source_ref": "README.md:124"
+    },
+    {
+      "name": "NUM_BHT_ENTRIES",
+      "description": "Number of branch history table entries (2-bit counters).",
+      "type": "int",
+      "min": 4,
+      "default": 512,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "NUM_BHT_ENTRIES (parameter on module riscv_core), with NUM_BHT_ENTRIES_W set to its log2",
+      "confidence": "documented",
+      "source_ref": "README.md:125; src/core/biriscv_npc.v:175, :187, :190",
+      "notes": "Power of two. The README allows 2, but NUM_BHT_ENTRIES_W=1 makes biriscv_npc.v select global_history_*[-1:0], an out-of-range part select, and that logic is elaborated even with BHT_ENABLE=0, so the practical minimum is 4 (no SELRANGE warning at 4, Verilator lint 2026-11-04).",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "NUM_BHT_ENTRIES"
+      }
+    },
+    {
+      "name": "NUM_BHT_ENTRIES_W",
+      "description": "log2(NUM_BHT_ENTRIES); must be set together with it.",
+      "type": "int",
+      "min": 2,
+      "default": 9,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "NUM_BHT_ENTRIES_W (parameter on module riscv_core)",
+      "confidence": "documented",
+      "source_ref": "README.md:126"
+    },
+    {
+      "name": "RAS_ENABLE",
+      "description": "Enable return address stack prediction.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RAS_ENABLE (parameter on module riscv_core, 1/0)",
+      "confidence": "documented",
+      "source_ref": "README.md:129",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "RAS_ENABLE"
+      }
+    },
+    {
+      "name": "GSHARE_ENABLE",
+      "description": "Index the branch history table with the gshare algorithm (global history XOR PC).",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "GSHARE_ENABLE (parameter on module riscv_core, 1/0)",
+      "confidence": "documented",
+      "source_ref": "README.md:128",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "GSHARE_ENABLE"
+      }
+    },
+    {
+      "name": "BHT_ENABLE",
+      "description": "Enable branch history table based direction prediction.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "BHT_ENABLE (parameter on module riscv_core, 1/0)",
+      "confidence": "documented",
+      "source_ref": "README.md:127",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "BHT_ENABLE"
+      }
+    },
+    {
+      "name": "NUM_RAS_ENTRIES",
+      "description": "Number of return addresses the return address stack holds.",
+      "type": "int",
+      "min": 2,
+      "default": 8,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "NUM_RAS_ENTRIES (parameter on module riscv_core), with NUM_RAS_ENTRIES_W set to its log2",
+      "confidence": "documented",
+      "source_ref": "README.md:130",
+      "notes": "Power of two.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "NUM_RAS_ENTRIES"
+      }
+    },
+    {
+      "name": "NUM_RAS_ENTRIES_W",
+      "description": "log2(NUM_RAS_ENTRIES); must be set together with it.",
+      "type": "int",
+      "min": 1,
+      "default": 3,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "NUM_RAS_ENTRIES_W (parameter on module riscv_core)",
+      "confidence": "documented",
+      "source_ref": "README.md:131"
+    }
+  ]
+}

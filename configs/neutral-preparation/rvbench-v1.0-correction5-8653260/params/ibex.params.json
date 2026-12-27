@@ -1,0 +1,380 @@
+{
+  "core": "ibex",
+  "base_config": "ibex",
+  "collected": "2026-11-04",
+  "confidence": "documented",
+  "source_refs": [
+    "doc/02_user/integration.rst (\"Parameters\" table: type, range, default and meaning of every ibex_top parameter)",
+    "rtl/ibex_top.sv (parameter list on module ibex_top, lines 16-57; SecureIbex-derived localparams, lines 169-176)",
+    "rtl/ibex_pkg.sv (regfile_e/rv32m_e/rv32b_e/rv32zc_e enum definitions, lines 35-60; PMP_MAX_REGIONS, line 402)"
+  ],
+  "parameters": [
+    {
+      "name": "RV32E",
+      "description": "Use the reduced RV32E base ISA (16 integer registers) instead of RV32I (32 registers).",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RV32E (bit parameter on ibex_top)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:24; doc/02_user/integration.rst",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "RV32E"
+      }
+    },
+    {
+      "name": "RV32M",
+      "description": "Multiply/divide implementation: none, slow multi-cycle multiplier, fast 3-4 cycle multiplier, or 1-2 cycle multiplier; the divider is iterative in every case.",
+      "type": "enum",
+      "values": [
+        "RV32MNone",
+        "RV32MSlow",
+        "RV32MFast",
+        "RV32MSingleCycle"
+      ],
+      "default": "RV32MFast",
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RV32M (rv32m_e-typed parameter; RV32MNone=0, RV32MSlow=1, RV32MFast=2, RV32MSingleCycle=3)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:25; rtl/ibex_pkg.sv:41-46 (typedef enum rv32m_e); doc/02_user/integration.rst",
+      "notes": "RV32MNone together with SecureIbex=1 is an illegal combination (doc/02_user/integration.rst).",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "RV32M",
+        "encoding": {
+          "RV32MNone": 0,
+          "RV32MSlow": 1,
+          "RV32MFast": 2,
+          "RV32MSingleCycle": 3
+        }
+      }
+    },
+    {
+      "name": "RV32B",
+      "description": "Bit-manipulation (B) extension support level: none, balanced (Zba, Zbb, Zbs, Zbf, Zbt), the OpenTitan Earl Grey set (all sub-extensions except Zbe), or full.",
+      "type": "enum",
+      "values": [
+        "RV32BNone",
+        "RV32BBalanced",
+        "RV32BOTEarlGrey",
+        "RV32BFull"
+      ],
+      "default": "RV32BNone",
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RV32B (rv32b_e-typed parameter; RV32BNone=0, RV32BBalanced=1, RV32BOTEarlGrey=2, RV32BFull=3)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:26; rtl/ibex_pkg.sv:48-53 (typedef enum rv32b_e); doc/02_user/integration.rst",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "RV32B",
+        "encoding": {
+          "RV32BNone": 0,
+          "RV32BBalanced": 1,
+          "RV32BOTEarlGrey": 2,
+          "RV32BFull": 3
+        }
+      }
+    },
+    {
+      "name": "RV32ZC",
+      "description": "Code-size-reduction (Zc) extension level: Zca only, Zca+Zcb, Zca+Zcmp, or Zca+Zcb+Zcmp. Zca (the compressed base) is always present.",
+      "type": "enum",
+      "values": [
+        "RV32Zca",
+        "RV32ZcaZcb",
+        "RV32ZcaZcmp",
+        "RV32ZcaZcbZcmp"
+      ],
+      "default": "RV32ZcaZcbZcmp",
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RV32ZC (rv32zc_e-typed parameter; RV32Zca=0, RV32ZcaZcb=1, RV32ZcaZcmp=2, RV32ZcaZcbZcmp=3)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:27; rtl/ibex_pkg.sv:55-60 (typedef enum rv32zc_e); doc/02_user/integration.rst",
+      "notes": "Added 2026-11-04: present at the pinned commit and already in the configspace.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "RV32ZC",
+        "encoding": {
+          "RV32Zca": 0,
+          "RV32ZcaZcb": 1,
+          "RV32ZcaZcmp": 2,
+          "RV32ZcaZcbZcmp": 3
+        }
+      }
+    },
+    {
+      "name": "RegFile",
+      "description": "Register-file implementation: generic flip-flops, FPGA-targeted, or latch-based for ASIC targets.",
+      "type": "enum",
+      "values": [
+        "RegFileFF",
+        "RegFileFPGA",
+        "RegFileLatch"
+      ],
+      "default": "RegFileFF",
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RegFile (regfile_e-typed parameter; RegFileFF=0, RegFileFPGA=1, RegFileLatch=2)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:28; rtl/ibex_pkg.sv:35-39 (typedef enum regfile_e); doc/02_user/integration.rst",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "RegFile",
+        "encoding": {
+          "RegFileFF": 0,
+          "RegFileFPGA": 1,
+          "RegFileLatch": 2
+        }
+      }
+    },
+    {
+      "name": "BranchTargetALU",
+      "description": "Add a dedicated branch-target ALU, removing a stall cycle from taken branches at some area cost.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "BranchTargetALU (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:29; doc/02_user/integration.rst",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "BranchTargetALU"
+      }
+    },
+    {
+      "name": "WritebackStage",
+      "description": "Add a third (writeback) pipeline stage, improving load/store performance.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "WritebackStage (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:30; doc/02_user/integration.rst",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "WritebackStage"
+      }
+    },
+    {
+      "name": "ICache",
+      "description": "Use an instruction cache instead of the prefetch buffer.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "ICache (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:31; doc/02_user/integration.rst",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "ICache"
+      }
+    },
+    {
+      "name": "ICacheECC",
+      "description": "Add SECDED ECC protection to the instruction cache's tag and data RAMs. Only meaningful when ICache=1.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "ICacheECC (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:32; doc/02_user/integration.rst",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "ICacheECC"
+      }
+    },
+    {
+      "name": "BranchPredictor",
+      "description": "Include static (fetch-time) branch prediction hardware.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "BranchPredictor (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:33; doc/02_user/integration.rst",
+      "notes": "Marked EXPERIMENTAL upstream: not verified to the same standard as the rest of the core.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "BranchPredictor"
+      }
+    },
+    {
+      "name": "PMPEnable",
+      "description": "Include Physical Memory Protection (PMP) support.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "PMPEnable (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:16; doc/02_user/integration.rst",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "PMPEnable"
+      }
+    },
+    {
+      "name": "PMPGranularity",
+      "description": "Minimum granularity of PMP address matching, as a power-of-two byte count. Only meaningful when PMPEnable=1.",
+      "type": "int",
+      "min": 0,
+      "max": 31,
+      "default": 0,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "PMPGranularity (int unsigned parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:17; doc/02_user/integration.rst (int 0..31)",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "PMPGranularity"
+      }
+    },
+    {
+      "name": "PMPNumRegions",
+      "description": "Number of PMP regions implemented. Only meaningful when PMPEnable=1.",
+      "type": "int",
+      "min": 1,
+      "max": 16,
+      "default": 4,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "PMPNumRegions (int unsigned parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:18; rtl/ibex_pkg.sv:402 (PMP_MAX_REGIONS = 16); doc/02_user/integration.rst (int 1..16)",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "PMPNumRegions"
+      }
+    },
+    {
+      "name": "MHPMCounterNum",
+      "description": "Number of configurable mhpmcounter hardware performance-monitor counters implemented.",
+      "type": "int",
+      "min": 0,
+      "max": 10,
+      "default": 0,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "MHPMCounterNum (int unsigned parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:19; doc/02_user/integration.rst (int 0..10)",
+      "notes": "Corrected 2026-11-04: the documented maximum is 10, not the 29 earlier inferred from other cores.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "MHPMCounterNum"
+      }
+    },
+    {
+      "name": "MHPMCounterWidth",
+      "description": "Bit width of each mhpmcounter performance-monitor counter.",
+      "type": "int",
+      "min": 1,
+      "max": 64,
+      "default": 40,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "MHPMCounterWidth (int unsigned parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:20; doc/02_user/integration.rst (int 64..1)",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "MHPMCounterWidth"
+      }
+    },
+    {
+      "name": "DbgTriggerEn",
+      "description": "Include debug hardware trigger-module support.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "DbgTriggerEn (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:34; doc/02_user/integration.rst",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "DbgTriggerEn"
+      }
+    },
+    {
+      "name": "DbgHwBreakNum",
+      "description": "Number of debug hardware breakpoints/triggers implemented. Only meaningful when DbgTriggerEn=1.",
+      "type": "int",
+      "min": 1,
+      "default": 1,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "DbgHwBreakNum (int unsigned parameter)",
+      "confidence": "inferred",
+      "source_ref": "rtl/ibex_top.sv:35; rtl/ibex_cs_registers.sv:1442-1443",
+      "notes": "Not in the documented table (which says 'one trigger only' for DbgTriggerEn); ibex_cs_registers sizes tselect from it, so at least 1.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "DbgHwBreakNum"
+      }
+    },
+    {
+      "name": "SecureIbex",
+      "description": "Enable the Secure Ibex hardening set: lockstep shadow core, dummy instruction insertion, register-file ECC plus write-enable and read-mux checks, and memory-interface ECC.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "SecureIbex (bit parameter); ibex_top derives the Lockstep, DummyInstructions, RegFileECC, RegFileWrenCheck, RegFileRdataMuxCheck and MemECC localparams from it",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:36, :169-176; doc/02_user/integration.rst",
+      "notes": "Illegal together with RV32M=RV32MNone. This is the parameter config_key ibex_lockstep sets (extra_flags -GSecureIbex=1'b1).",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "SecureIbex"
+      }
+    },
+    {
+      "name": "LockstepOffset",
+      "description": "Number of cycles the lockstep shadow core runs behind the main core. Only meaningful when SecureIbex=1.",
+      "type": "int",
+      "min": 1,
+      "default": 1,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "LockstepOffset (int unsigned parameter)",
+      "confidence": "inferred",
+      "source_ref": "rtl/ibex_top.sv:37; rtl/ibex_lockstep.sv:119-121, :272-274 (delay lines indexed by LockstepOffset-1)",
+      "notes": "Added 2026-11-04: present at the pinned commit and already in the configspace. Only 1 elaborates at the pinned commit: the LockstepOffset > 1 branch declares shadow_tag_rdata_q/shadow_data_rdata_q as [IC_NUM_WAYS][LockstepOffset] but indexes them offset-first (rtl/ibex_lockstep.sv:252-255), which Verilator rejects for LockstepOffset=4 (\"different unpacked dimensions, 2 versus 4\", rv-bench validate 2026-11-04)."
+    },
+    {
+      "name": "ICacheScramble",
+      "description": "Replace the instruction cache's tag and data RAMs with PRINCE-scrambled RAM primitives. Only meaningful when ICache=1.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "ICacheScramble (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:38; doc/02_user/integration.rst",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "ICacheScramble"
+      }
+    },
+    {
+      "name": "ICacheScrNumPrinceRoundsHalf",
+      "description": "Half the number of PRINCE cipher rounds used by the scrambled instruction-cache RAMs. Only meaningful when ICacheScramble=1.",
+      "type": "int",
+      "min": 1,
+      "default": 2,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "ICacheScrNumPrinceRoundsHalf (int unsigned parameter)",
+      "confidence": "inferred",
+      "source_ref": "rtl/ibex_top.sv:39",
+      "notes": "Added 2026-11-04: present at the pinned commit and already in the configspace.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "ICacheScrNumPrinceRoundsHalf"
+      }
+    },
+    {
+      "name": "DmBaseAddr",
+      "description": "Base address of the debug-module address region.",
+      "type": "int",
+      "min": 0,
+      "max": 4294967295,
+      "default": 439422976,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "DmBaseAddr (int unsigned parameter, default 32'h1A110000)",
+      "confidence": "documented",
+      "source_ref": "rtl/ibex_top.sv:42; doc/02_user/integration.rst"
+    }
+  ]
+}

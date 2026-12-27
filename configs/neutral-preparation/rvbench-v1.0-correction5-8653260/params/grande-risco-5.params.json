@@ -1,0 +1,140 @@
+{
+  "core": "Grande-Risco-5",
+  "base_config": "Grande-Risco-5",
+  "collected": "2026-10-26",
+  "confidence": "inferred",
+  "source_refs": [
+    "rtl/core/core.sv (module Core parameter list, top module for config_key Grande-Risco-5)",
+    "rtl/core/Grande_Risco5.sv (module Grande_Risco5 parameter list, top module for config_key Grande-Risco-5_complete)",
+    "rtl/core/defines.vh (ENABLE_MDU/ENABLE_FPU/ENABLE_BMU/FPGA preprocessor macros, `include'd by core.sv, IFID.sv, IDEX.sv, EXMEM.sv, MEMWB.sv, mdu.sv)",
+    "rtl/core/i_cache.sv, rtl/core/d_cache.sv (CACHE_SIZE: bytes, direct-mapped, one 32-bit word per line)",
+    "rtl/core/branch_prediction.sv (BRANCH_PREDICTION_SIZE: 2-bit counter + 32-bit target per entry)",
+    "fpga/*/main.sv (the I_CACHE_SIZE/D_CACHE_SIZE/BRANCH_PREDICTION_SIZE values upstream's own boards use)"
+  ],
+  "parameters": [
+    {
+      "name": "core_variant",
+      "description": "Which top module to build: the bare pipeline (Core, no cache subsystem) or the complete SoC-ready core (Grande_Risco5, adds instruction/data caches around the same pipeline). RV-Bench's two existing configs (Grande-Risco-5 / Grande-Risco-5_complete) each pick one as top_module from the same repository.",
+      "type": "enum",
+      "values": [
+        "Core",
+        "Grande_Risco5"
+      ],
+      "default": "Core",
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "selects which module (rtl/core/core.sv's Core, or rtl/core/Grande_Risco5.sv's Grande_Risco5) is built as top_module -- a whole-module choice, same taxonomy-gap shape as FemtoRV's file-selection axis (see core-parameters-progress.json's whole-file-variant-selection-gap strategy) rather than a clean verilog_generic on one fixed module.",
+      "confidence": "documented",
+      "source_ref": "config/cores/Grande-Risco-5.json top_module=\"Core\"; config/cores/Grande-Risco-5_complete.json top_module=\"Grande_Risco5\"",
+      "notes": "Applied through a config's top_module and files: Grande_Risco5 also needs i_cache.sv, d_cache.sv, cache_request_multiplexer.sv and Grande_Risco5.sv, and replaces Core's separate instruction/data buses with one Wishbone bus (two_memory false).",
+      "application": {
+        "kind": "top_module"
+      }
+    },
+    {
+      "name": "BOOT_ADDRESS",
+      "description": "Address the core fetches its first instruction from after reset.",
+      "type": "int",
+      "min": 0,
+      "max": 4294967295,
+      "default": 0,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "BOOT_ADDRESS (parameter, present on both Core and Grande_Risco5)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/core.sv:4; rtl/core/Grande_Risco5.sv:2"
+    },
+    {
+      "name": "BRANCH_PREDICTION_SIZE",
+      "description": "Number of entries in the direct-mapped branch predictor (a 2-bit saturating counter plus a 32-bit target address per entry).",
+      "type": "int",
+      "min": 2,
+      "default": 512,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "BRANCH_PREDICTION_SIZE (parameter, present on both Core and Grande_Risco5, passed down through IFID to Branch_Prediction)",
+      "confidence": "inferred",
+      "source_ref": "rtl/core/core.sv:5; rtl/core/Grande_Risco5.sv:7; rtl/core/branch_prediction.sv:2, :30-50",
+      "notes": "Power of two: the table is indexed with PC[$clog2(N):1]. The whole counter array is reset at once, so it is flip-flops rather than RAM. The base config's wrapper (overlay/Grande-Risco-5/wrappers) instantiates Core with 128 for simulation; synthesis and validate elaborate top_module with this module default. Upstream boards use 64 and 512.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "BRANCH_PREDICTION_SIZE"
+      }
+    },
+    {
+      "name": "CLK_FREQ",
+      "description": "Clock frequency in Hz, exposed read-only through the custom MHZFREQ CSR; it does not change any timing logic.",
+      "type": "int",
+      "min": 1,
+      "default": 100000000,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "CLK_FREQ (parameter, present on both Core and Grande_Risco5, passed to CSR_Unit)",
+      "confidence": "inferred",
+      "source_ref": "rtl/core/core.sv:6; rtl/core/Grande_Risco5.sv:8; rtl/core/csr_unit.sv:2, :137"
+    },
+    {
+      "name": "I_CACHE_SIZE",
+      "description": "Instruction cache capacity in bytes (direct-mapped, one 32-bit word per line, so I_CACHE_SIZE/4 lines). Only present on the complete-core (Grande_Risco5) top module.",
+      "type": "int",
+      "min": 8,
+      "default": 32,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "I_CACHE_SIZE (parameter on Grande_Risco5 only, passed to ICache's CACHE_SIZE)",
+      "confidence": "inferred",
+      "source_ref": "rtl/core/Grande_Risco5.sv:3, :106-107; rtl/core/i_cache.sv:2, :21-30",
+      "notes": "Only meaningful when core_variant=Grande_Risco5. Power of two: the index is addr[$clog2(N)-1:2] over N/4 entries, so a non-power of two (upstream's colorlight_i9/tangnano20k boards use 72) indexes past the end of the arrays. Data and tags are read combinationally, so it maps to flip-flops or LUT-RAM, not block RAM. Upstream boards use 72, 128 and 2048.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "I_CACHE_SIZE"
+      }
+    },
+    {
+      "name": "D_CACHE_SIZE",
+      "description": "Data cache capacity in bytes (direct-mapped, one 32-bit word per line, so D_CACHE_SIZE/4 lines). Only present on the complete-core (Grande_Risco5) top module.",
+      "type": "int",
+      "min": 8,
+      "default": 32,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "D_CACHE_SIZE (parameter on Grande_Risco5 only, passed to DCache's CACHE_SIZE)",
+      "confidence": "inferred",
+      "source_ref": "rtl/core/Grande_Risco5.sv:4, :124-125; rtl/core/d_cache.sv:2, :25-35",
+      "notes": "Same indexing and power-of-two constraint as I_CACHE_SIZE. Upstream boards use 72, 128 and 1024.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "D_CACHE_SIZE"
+      }
+    },
+    {
+      "name": "ENABLE_MDU",
+      "description": "Include the Multiply/Divide Unit (M extension). Enabled by default in the vendored defines.vh.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "rtl/core/defines.vh line 1, `` `define ENABLE_MDU 1 ``: commenting it out removes mdu.sv's body and the MDU hooks in core.sv, IDEX.sv and EXMEM.sv. Cannot be turned off from the command line, because defines.vh defines it unconditionally.",
+      "confidence": "documented",
+      "source_ref": "rtl/core/defines.vh:1; rtl/core/IDEX.sv:113",
+      "notes": "Without it, MUL/DIV opcodes are not trapped: they reach the ALU as ordinary R-type instructions and produce wrong results, so workloads must be compiled without M.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "grande-risco-5"
+      }
+    },
+    {
+      "name": "ENABLE_FPU",
+      "description": "Compiles rtl/core/fpu.sv's FPU module, which is an empty stub (ports, no logic) and is not instantiated anywhere; it changes no hardware at the pinned commit.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "uncomment `` //`define ENABLE_FPU 1 `` in rtl/core/defines.vh",
+      "confidence": "inferred",
+      "source_ref": "rtl/core/defines.vh:2; rtl/core/fpu.sv (whole file)"
+    },
+    {
+      "name": "ENABLE_BMU",
+      "description": "Compiles rtl/core/bmu.sv's BMU (bit-manipulation unit) module, which is not instantiated anywhere in the pipeline; it changes no hardware at the pinned commit.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "uncomment `` //`define ENABLE_BMU 1 `` in rtl/core/defines.vh",
+      "confidence": "inferred",
+      "source_ref": "rtl/core/defines.vh:3; rtl/core/bmu.sv (whole file)"
+    }
+  ]
+}

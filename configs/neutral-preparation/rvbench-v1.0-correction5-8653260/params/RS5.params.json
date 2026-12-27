@@ -1,0 +1,306 @@
+{
+  "core": "RS5",
+  "base_config": "RS5",
+  "collected": "2026-10-26",
+  "confidence": "documented",
+  "source_refs": [
+    "rtl/RS5.sv (module RS5, parameter list, lines 27-50)",
+    "rtl/RS5_pkg.sv (environment_e/mul_e/atomic_e enum definitions, lines 20-44)",
+    "rtl/rtl.f (upstream's own file list, including rtl/vector/ and rtl/aes/)",
+    "docs/Xosvm.md (the Xosvm offset-and-limit virtual memory extension)",
+    "synthesis/run_synth.py, sim/vector_benchmarks.py (the VLEN/LLEN/BUS_WIDTH values upstream sweeps)",
+    "RingBuffer/rtl/RingBuffer.sv (instruction queue behind IQUEUE_SIZE)"
+  ],
+  "parameters": [
+    {
+      "name": "DEBUG",
+      "description": "Enable debug-mode output/dump (writes DBG_REG_FILE).",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "DEBUG (bit parameter on module RS5)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:29",
+      "notes": "Only declared when SYNTH is not defined; simulation output."
+    },
+    {
+      "name": "PROFILING",
+      "description": "Enable execution profiling output (writes PROFILING_FILE).",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "PROFILING (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:31",
+      "notes": "Only declared when SYNTH is not defined; simulation output."
+    },
+    {
+      "name": "Environment",
+      "description": "Target implementation environment. FPGA replaces the flip-flop register file with Xilinx distributed-RAM register banks and switches the AES and vector register-file implementations to FPGA variants.",
+      "type": "enum",
+      "values": [
+        "ASIC",
+        "FPGA"
+      ],
+      "default": "ASIC",
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "Environment (environment_e-typed parameter, from RS5_pkg)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:34, :329-364; rtl/aes_unit.sv:93; rtl/vector/vectorRegbank.sv:40; rtl/RS5_pkg.sv:20-31",
+      "notes": "FPGA instantiates DRAM_RegBank, which exists only as a Vivado IP definition (proto/*/RS5.srcs/sources_1/ip/DRAM_RegBank/DRAM_RegBank.xci) with no RTL in the repository, so only ASIC elaborates outside Vivado."
+    },
+    {
+      "name": "MULEXT",
+      "description": "Multiply/divide extension support level: off, the multiply-only Zmmul subset, or the full M extension.",
+      "type": "enum",
+      "values": [
+        "MUL_OFF",
+        "MUL_M",
+        "MUL_ZMMUL"
+      ],
+      "default": "MUL_M",
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "MULEXT (mul_e-typed parameter, from RS5_pkg)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:35; rtl/RS5_pkg.sv:33-37; rtl/decode.sv:184-191",
+      "notes": "MUL_ZMMUL decodes MUL/MULH/MULHSU/MULHU only; DIV/DIVU/REM/REMU need MUL_M.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "MULEXT",
+        "encoding": {
+          "MUL_OFF": 0,
+          "MUL_M": 1,
+          "MUL_ZMMUL": 2
+        }
+      }
+    },
+    {
+      "name": "AMOEXT",
+      "description": "Atomic-memory-operation extension support level: off, reservation-set (Zalrsc), read-modify-write (Zaamo), or the full A extension.",
+      "type": "enum",
+      "values": [
+        "AMO_OFF",
+        "AMO_ZALRSC",
+        "AMO_ZAAMO",
+        "AMO_A"
+      ],
+      "default": "AMO_A",
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "AMOEXT (atomic_e-typed parameter, from RS5_pkg)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:36; rtl/RS5_pkg.sv:39-44; rtl/decode.sv:228-231",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "AMOEXT",
+        "encoding": {
+          "AMO_OFF": 0,
+          "AMO_ZALRSC": 1,
+          "AMO_ZAAMO": 2,
+          "AMO_A": 3
+        }
+      }
+    },
+    {
+      "name": "START_ADDR",
+      "description": "Address the core fetches its first instruction from after reset.",
+      "type": "int",
+      "min": 0,
+      "max": 4294967295,
+      "default": 0,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "START_ADDR (logic[31:0] parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:37"
+    },
+    {
+      "name": "COMPRESSED",
+      "description": "Enable support for the RISC-V Compressed (C) instruction-set extension.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "COMPRESSED (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:38",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "COMPRESSED"
+      }
+    },
+    {
+      "name": "VEnable",
+      "description": "Enable the vector unit (RISC-V integer vector instructions on 8/16/32-bit elements).",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "VEnable (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:39; rtl/vectorUnit.sv",
+      "notes": "Needs rtl/vector/*.sv in files (see rtl/rtl.f); the base config does not list them.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "VEnable"
+      }
+    },
+    {
+      "name": "VLEN",
+      "description": "Vector register length in bits. Only meaningful when VEnable=1.",
+      "type": "int",
+      "min": 64,
+      "default": 256,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "VLEN (int parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:40; synthesis/run_synth.py:10",
+      "notes": "Power of two. Upstream sweeps 64, 128 and 256; 512 elaborates (Verilator lint, 2026-10-26) but is not in upstream's sweeps.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "VLEN"
+      }
+    },
+    {
+      "name": "LLEN",
+      "description": "Width in bits of each vector lane: the vector datapath is split into VLEN/LLEN lanes of LLEN bits, each with its own ALU, multiplier and divider. Only meaningful when VEnable=1.",
+      "type": "int",
+      "min": 32,
+      "default": 32,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "LLEN (int parameter)",
+      "confidence": "inferred",
+      "source_ref": "rtl/RS5.sv:41; rtl/vector/vectorALU.sv:64 (LANES = VLEN/LLEN); rtl/vector/vectorLane.sv; synthesis/run_synth.py:25-27",
+      "notes": "A power-of-two multiple of 32, at most VLEN. Upstream's synthesis and benchmark scripts sweep every such value (32 up to VLEN). Corrected 2026-10-26: the earlier description called it the widest element width, but elements are at most 32 bits for any LLEN."
+    },
+    {
+      "name": "BUS_WIDTH",
+      "description": "Width in bits of the data-memory bus (mem_data_i/mem_data_o, with BUS_WIDTH/8 write enables). The vector load/store unit moves BUS_WIDTH/SEW elements per access; scalar accesses always use the low 32 bits.",
+      "type": "int",
+      "min": 32,
+      "default": 32,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "BUS_WIDTH (int parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:42, :70-73; rtl/execute.sv:280-298; rtl/vector/vectorLSU.sv:105-107; synthesis/run_synth.py:9",
+      "notes": "Power of two. Upstream sweeps 32, 64, 128 and 256. Only meaningful when VEnable=1. Changes the core's data-port widths, so the wrapper must match. Corrected 2026-10-26: it is a data-bus width, not an address width.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "BUS_WIDTH"
+      }
+    },
+    {
+      "name": "XOSVMEnable",
+      "description": "Enable Xosvm, RS5's offset-and-limit virtual memory extension: U-mode instruction and data addresses are relocated by an offset and checked against a size, configured through five custom CSRs (mvmctl, mvmio/mvmis, mvmbo/mvmbs).",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "XOSVMEnable (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:43, :183-188, :242, :480; rtl/mmu.sv; docs/Xosvm.md",
+      "notes": "Adds an mmu instance on the instruction and the data path. A lightweight alternative to Sv32 and S-mode for M/U-mode embedded systems.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "XOSVMEnable"
+      }
+    },
+    {
+      "name": "ZKNEEnable",
+      "description": "Enable the Zkne (NIST AES encryption) scalar cryptography extension.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "ZKNEEnable (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:44",
+      "notes": "Needs rtl/aes/*.sv in files (see rtl/rtl.f); the base config does not list them.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "ZKNEEnable"
+      }
+    },
+    {
+      "name": "ZICONDEnable",
+      "description": "Enable the Zicond (integer conditional operations) extension.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "ZICONDEnable (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:45",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "ZICONDEnable"
+      }
+    },
+    {
+      "name": "ZCBEnable",
+      "description": "Enable the Zcb (additional code-size-reduction/compressed) extension.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "ZCBEnable (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:46",
+      "notes": "Only meaningful with COMPRESSED=1.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "ZCBEnable"
+      }
+    },
+    {
+      "name": "HPMCOUNTEREnable",
+      "description": "Enable hardware performance-monitor counters.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "HPMCOUNTEREnable (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:47",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "HPMCOUNTEREnable"
+      }
+    },
+    {
+      "name": "IQUEUE_SIZE",
+      "description": "Depth of the fetch stage's instruction queue (a RingBuffer).",
+      "type": "int",
+      "min": 1,
+      "default": 2,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "IQUEUE_SIZE (int parameter, passed to RingBuffer's BUFFER_SIZE)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:48; rtl/fetch.sv:134-139, :173; RingBuffer/rtl/RingBuffer.sv:17, :39, :56",
+      "notes": "Power of two. RingBuffer special-cases a 1-entry buffer, but fetch sets ALMOST_FULL_THRESHOLD=1, so a 1-entry queue is always almost full and fetch only issues while popping; upstream never uses fewer than 2.",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "IQUEUE_SIZE"
+      }
+    },
+    {
+      "name": "BRANCHPRED",
+      "description": "Enable branch prediction.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "BRANCHPRED (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:49",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "BRANCHPRED"
+      }
+    },
+    {
+      "name": "FORWARDING",
+      "description": "Enable data forwarding/bypassing between pipeline stages, avoiding stalls on register hazards.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "FORWARDING (bit parameter)",
+      "confidence": "documented",
+      "source_ref": "rtl/RS5.sv:50",
+      "application": {
+        "kind": "verilog_top_param",
+        "target": "FORWARDING"
+      }
+    }
+  ]
+}

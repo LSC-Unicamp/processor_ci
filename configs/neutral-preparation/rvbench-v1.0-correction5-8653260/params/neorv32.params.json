@@ -1,0 +1,672 @@
+{
+  "core": "neorv32",
+  "base_config": "neorv32",
+  "collected": "2026-10-26",
+  "confidence": "documented",
+  "source_refs": [
+    "rtl/core/neorv32_cpu.vhd (entity neorv32_cpu, generic list with inline comments)",
+    "https://stnolting.github.io/neorv32 (official data sheet, not re-fetched this pass -- RTL's own inline comments were sufficient and match the data sheet's known extension set)"
+  ],
+  "parameters": [
+    {
+      "name": "HART_ID",
+      "description": "Hardware thread (hart) ID.",
+      "type": "int",
+      "min": 0,
+      "max": 1023,
+      "default": 0,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "HART_ID (VHDL generic, natural range 0 to 1023)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list, 'General' section)"
+    },
+    {
+      "name": "VENDOR_ID",
+      "description": "Value returned by the mvendorid CSR.",
+      "type": "int",
+      "min": 0,
+      "max": 4294967295,
+      "default": 0,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "VENDOR_ID (VHDL generic, std_ulogic_vector(31 downto 0))",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list, 'General' section)",
+      "notes": "Added 2026-10-26: present in the entity at the pinned commit but missing from the earlier pass. overlay/neorv32/wrappers/neorv32.vhd passes all zeros."
+    },
+    {
+      "name": "BOOT_ADDR",
+      "description": "Address the CPU fetches its first instruction from after reset.",
+      "type": "int",
+      "min": 0,
+      "max": 4294967295,
+      "default": 0,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "BOOT_ADDR (VHDL generic, std_ulogic_vector(31 downto 0))",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list, 'General' section)"
+    },
+    {
+      "name": "DEBUG_PARK_ADDR",
+      "description": "Debug-mode parking-loop entry address.",
+      "type": "int",
+      "min": 0,
+      "max": 4294967295,
+      "default": 0,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "DEBUG_PARK_ADDR (VHDL generic, std_ulogic_vector(31 downto 0))",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list, 'General' section)"
+    },
+    {
+      "name": "DEBUG_EXC_ADDR",
+      "description": "Debug-mode exception entry address.",
+      "type": "int",
+      "min": 0,
+      "max": 4294967295,
+      "default": 0,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "DEBUG_EXC_ADDR (VHDL generic, std_ulogic_vector(31 downto 0))",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list, 'General' section)"
+    },
+    {
+      "name": "RISCV_ISA_C",
+      "description": "Compressed instruction-set extension.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_C (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "notes": "Default corrected 2026-09-30: neorv32_cpu declares no generic defaults at the pinned commit; this is the value overlay/neorv32/wrappers/neorv32.vhd passes.",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_C"
+      }
+    },
+    {
+      "name": "RISCV_ISA_E",
+      "description": "Embedded (reduced, 16-entry) register-file extension.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_E (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_E"
+      }
+    },
+    {
+      "name": "RISCV_ISA_M",
+      "description": "Integer multiply/divide extension.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_M (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "notes": "Default corrected 2026-09-30: neorv32_cpu declares no generic defaults at the pinned commit; this is the value overlay/neorv32/wrappers/neorv32.vhd passes.",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_M"
+      }
+    },
+    {
+      "name": "RISCV_ISA_U",
+      "description": "User privilege mode extension.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_U (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "notes": "Default corrected 2026-09-30: neorv32_cpu declares no generic defaults at the pinned commit; this is the value overlay/neorv32/wrappers/neorv32.vhd passes.",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_U"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zaamo",
+      "description": "Atomic read-modify-write memory operations extension.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zaamo (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "notes": "Default corrected 2026-09-30: neorv32_cpu declares no generic defaults at the pinned commit; this is the value overlay/neorv32/wrappers/neorv32.vhd passes.",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zaamo"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zalrsc",
+      "description": "Atomic reservation-set (load-reserved/store-conditional) operations extension.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zalrsc (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "notes": "Default corrected 2026-09-30: neorv32_cpu declares no generic defaults at the pinned commit; this is the value overlay/neorv32/wrappers/neorv32.vhd passes.",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zalrsc"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zba",
+      "description": "Shifted-add bit-manipulation extension.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zba (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "notes": "Default corrected 2026-09-30: neorv32_cpu declares no generic defaults at the pinned commit; this is the value overlay/neorv32/wrappers/neorv32.vhd passes.",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zba"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zbb",
+      "description": "Basic bit-manipulation extension.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zbb (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "notes": "Default corrected 2026-09-30: neorv32_cpu declares no generic defaults at the pinned commit; this is the value overlay/neorv32/wrappers/neorv32.vhd passes.",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zbb"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zbkb",
+      "description": "Bit-manipulation instructions for cryptography.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zbkb (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zbkb"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zbkc",
+      "description": "Carry-less multiplication instructions.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zbkc (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zbkc"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zbkx",
+      "description": "Cryptography crossbar permutation extension.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zbkx (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zbkx"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zbs",
+      "description": "Single-bit bit-manipulation extension.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zbs (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "notes": "Default corrected 2026-09-30: neorv32_cpu declares no generic defaults at the pinned commit; this is the value overlay/neorv32/wrappers/neorv32.vhd passes.",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zbs"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zcb",
+      "description": "Additional code-size-reduction (compressed) instructions.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zcb (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zcb"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zfinx",
+      "description": "32-bit floating-point extension, routed through the integer register file.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zfinx (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zfinx"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zibi",
+      "description": "Branch-with-immediate instructions.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zibi (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zibi"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zicntr",
+      "description": "Base (cycle/time/instret) counters.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zicntr (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "notes": "Default corrected 2026-09-30: neorv32_cpu declares no generic defaults at the pinned commit; this is the value overlay/neorv32/wrappers/neorv32.vhd passes.",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zicntr"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zicond",
+      "description": "Integer conditional operations.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zicond (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "notes": "Default corrected 2026-09-30: neorv32_cpu declares no generic defaults at the pinned commit; this is the value overlay/neorv32/wrappers/neorv32.vhd passes.",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zicond"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zihpm",
+      "description": "Hardware performance monitors.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zihpm (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "notes": "Default corrected 2026-09-30: neorv32_cpu declares no generic defaults at the pinned commit; this is the value overlay/neorv32/wrappers/neorv32.vhd passes.",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zihpm"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zimop",
+      "description": "May-be-operations (reserved encoding space for future/custom extensions).",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zimop (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zimop"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zknd",
+      "description": "Cryptography NIST AES decryption extension.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zknd (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zknd"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zkne",
+      "description": "Cryptography NIST AES encryption extension.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zkne (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zkne"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zknh",
+      "description": "Cryptography NIST hash extension.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zknh (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zknh"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zksed",
+      "description": "ShangMi (SM4) hash extension.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zksed (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zksed"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zksh",
+      "description": "ShangMi (SM3) block-cipher extension.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zksh (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Zksh"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Zmmul",
+      "description": "Multiply-only subset of the M extension.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Zmmul (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet); rtl/core/neorv32_cpu_alu.vhd:164-168",
+      "notes": "Subsumed by RISCV_ISA_M: the multiplier is generated for M or Zmmul, and M additionally enables the divider, so with M on this generic changes nothing."
+    },
+    {
+      "name": "RISCV_ISA_Sdext",
+      "description": "External debug-mode extension.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Sdext (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Sdext"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Sdtrig",
+      "description": "Trigger-module (hardware breakpoint) extension.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Sdtrig (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet); rtl/core/neorv32_cpu.vhd:322; rtl/core/neorv32_cpu_hwtrig.vhd:5, :81",
+      "notes": "The trigger module is only generated with NUM_HW_TRIGGERS > 0, and its registers are only writable from debug mode, so it is only usable together with RISCV_ISA_Sdext.",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Sdtrig"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Smcntrpmf",
+      "description": "Counter privilege-mode filtering extension.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Smcntrpmf (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Smcntrpmf"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Smpmp",
+      "description": "Physical Memory Protection (PMP) extension.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Smpmp (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Smpmp"
+      }
+    },
+    {
+      "name": "RISCV_ISA_Xcfu",
+      "description": "Custom instructions functions unit (a user-extensible custom-instruction interface). At the pinned commit it ships upstream's example implementation, an XTEA block-cipher accelerator with its own key registers.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "RISCV_ISA_Xcfu (VHDL boolean generic, 'RISC-V ISA Extensions' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list; also stnolting.github.io/neorv32 data sheet); rtl/core/neorv32_cpu_alu_cfu.vhd (XTEA example)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "RISCV_ISA_Xcfu"
+      }
+    },
+    {
+      "name": "CPU_TRACE_EN",
+      "description": "Enable the CPU execution-trace generator output port.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "CPU_TRACE_EN (VHDL boolean generic, 'Tuning Options' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list, 'Tuning Options' section)"
+    },
+    {
+      "name": "CPU_CONSTT_BR_EN",
+      "description": "Constant-time branches (a side-channel countermeasure).",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "CPU_CONSTT_BR_EN (VHDL boolean generic, 'Tuning Options' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list, 'Tuning Options' section)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "CPU_CONSTT_BR_EN"
+      }
+    },
+    {
+      "name": "CPU_FAST_MUL_EN",
+      "description": "Use DSP blocks for the M extension's multiplier.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "CPU_FAST_MUL_EN (VHDL boolean generic, 'Tuning Options' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list, 'Tuning Options' section)",
+      "notes": "Default corrected 2026-09-30: neorv32_cpu declares no generic defaults at the pinned commit; this is the value overlay/neorv32/wrappers/neorv32.vhd passes.",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "CPU_FAST_MUL_EN"
+      }
+    },
+    {
+      "name": "CPU_FAST_SHIFT_EN",
+      "description": "Use a barrel shifter for shift operations instead of the default iterative shifter.",
+      "type": "bool",
+      "default": true,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "CPU_FAST_SHIFT_EN (VHDL boolean generic, 'Tuning Options' section)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list, 'Tuning Options' section)",
+      "notes": "Default corrected 2026-09-30: neorv32_cpu declares no generic defaults at the pinned commit; this is the value overlay/neorv32/wrappers/neorv32.vhd passes.",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "CPU_FAST_SHIFT_EN"
+      }
+    },
+    {
+      "name": "CPU_RF_ARCH_SEL",
+      "description": "Register-file implementation style: 0 = synchronous-read SRAM, 1 = asynchronous-read SRAM, 2 = flip-flops, 3 = latches.",
+      "type": "int",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "CPU_RF_ARCH_SEL (VHDL generic, natural range 0 to 3)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list, 'Tuning Options' section)"
+    },
+    {
+      "name": "PMP_NUM_REGIONS",
+      "description": "Number of Physical Memory Protection (PMP) regions implemented. Only meaningful when RISCV_ISA_Smpmp=true.",
+      "type": "int",
+      "min": 0,
+      "max": 16,
+      "default": 0,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "PMP_NUM_REGIONS (VHDL generic, natural range 0 to 16)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list, 'Physical Memory Protection (PMP)' section, comment '(0..16)')",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "PMP_NUM_REGIONS"
+      }
+    },
+    {
+      "name": "PMP_MIN_GRANULARITY",
+      "description": "Minimal PMP region granularity in bytes; must be a power of two, minimum 4.",
+      "type": "int",
+      "min": 4,
+      "default": 4,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "PMP_MIN_GRANULARITY (VHDL natural generic)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd:comment 'has to be a power of 2, min 4 bytes'"
+    },
+    {
+      "name": "PMP_TOR_MODE_EN",
+      "description": "Enable PMP Top-Of-Range (TOR) addressing mode.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "PMP_TOR_MODE_EN (VHDL boolean generic)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list, PMP section)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "PMP_TOR_MODE_EN"
+      }
+    },
+    {
+      "name": "PMP_NAP_MODE_EN",
+      "description": "Enable PMP NAPOT/NA4 addressing modes.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "PMP_NAP_MODE_EN (VHDL boolean generic)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list, PMP section)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "PMP_NAP_MODE_EN"
+      }
+    },
+    {
+      "name": "HPM_NUM_CNTS",
+      "description": "Number of implemented Hardware Performance Monitor (HPM) counters. Only meaningful when RISCV_ISA_Zihpm=true.",
+      "type": "int",
+      "min": 0,
+      "max": 13,
+      "default": 0,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "HPM_NUM_CNTS (VHDL generic, natural range 0 to 13)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list, 'Hardware Performance Monitors (HPM)' section, comment '(0..13)')",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "HPM_NUM_CNTS"
+      }
+    },
+    {
+      "name": "HPM_CNT_WIDTH",
+      "description": "Bit width of each HPM counter.",
+      "type": "int",
+      "min": 0,
+      "max": 64,
+      "default": 32,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "HPM_CNT_WIDTH (VHDL generic, natural range 0 to 64)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list, HPM section, comment '(0..64)')",
+      "notes": "Default corrected 2026-09-30: neorv32_cpu declares no generic defaults at the pinned commit; this is the value overlay/neorv32/wrappers/neorv32.vhd passes.",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "HPM_CNT_WIDTH"
+      }
+    },
+    {
+      "name": "NUM_HW_TRIGGERS",
+      "description": "Number of hardware breakpoint triggers implemented by the trigger module. Only meaningful when RISCV_ISA_Sdtrig=true.",
+      "type": "int",
+      "min": 0,
+      "max": 16,
+      "default": 0,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "NUM_HW_TRIGGERS (VHDL generic, natural range 0 to 16)",
+      "confidence": "documented",
+      "source_ref": "rtl/core/neorv32_cpu.vhd (generic list, 'Trigger Module (TM)' section)",
+      "application": {
+        "kind": "vhdl_generic",
+        "target": "NUM_HW_TRIGGERS"
+      }
+    }
+  ]
+}

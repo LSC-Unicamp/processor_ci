@@ -1,0 +1,241 @@
+{
+  "core": "darkriscv",
+  "base_config": "darkriscv",
+  "collected": "2026-10-27",
+  "confidence": "documented",
+  "source_refs": [
+    "rtl/config.vh (extensively commented preprocessor-macro configuration file -- the project's own primary configuration surface; lines 515-545 derive RLEN and force __CSR__ for threads/interrupts/ebreak)",
+    "rtl/darkriscv.v (module darkriscv, single CPTR parameter, line 59; includes config.vh; the only module RV-Bench builds)",
+    "rtl/darksocv.v, rtl/darkbridge.v, rtl/darkcache.v (the SoC around the core, which reads the memory, cache, bus and UART macros)"
+  ],
+  "parameters": [
+    {
+      "name": "CPTR",
+      "description": "Core number, returned with the thread number in the mhartid CSR (0xf14).",
+      "type": "int",
+      "min": 0,
+      "default": 0,
+      "mechanism": "verilog_generic",
+      "mechanism_detail": "CPTR (parameter on module darkriscv)",
+      "confidence": "inferred",
+      "source_ref": "rtl/darkriscv.v:59, :445-447"
+    },
+    {
+      "name": "__3STAGE__",
+      "description": "Use the 3-stage pipeline (core and memory on the same clock edge, IPC=1 but read ops need 1 wait-state) instead of the 2-stage pipeline (different clock edges, IPC=0.5-1 depending on PC changes).",
+      "type": "bool",
+      "default": true,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "comment out `` `define __3STAGE__ `` in rtl/config.vh to get the 2-stage pipeline; it is defined unconditionally, so a command-line define cannot turn it off",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (\"pipeline stages\" section, `` `define __3STAGE__ ``)",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "darkriscv"
+      }
+    },
+    {
+      "name": "__RV32E__",
+      "description": "Use the reduced RV32E base ISA (16 registers) instead of RV32I (32 registers) -- better suited to old 4-input-LUT FPGAs.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "uncomment `` //`define __RV32E__ `` in rtl/config.vh (or define it before config.vh is included)",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (\"RV32I vs RV32E\" section; RLEN derivation at the end of the file)",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "darkriscv"
+      }
+    },
+    {
+      "name": "__BIG__",
+      "description": "Enable big-endian mode (core is natively bi-endian; SoC/peripherals/firmware must agree).",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "uncomment `` //`define __BIG__ `` in rtl/config.vh",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (\"BIG-ENDIAN\" section)"
+    },
+    {
+      "name": "__THREADS__",
+      "description": "Number of symmetric hardware thread contexts, as 2^N (e.g. 3 means 8 threads); the register file grows to 2^N copies. Decreases clock performance by ~20% when enabled; only supported with the 3-stage pipeline. Implies __CSR__.",
+      "type": "int",
+      "min": 0,
+      "max": 4,
+      "default": 0,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "uncomment `` //`define __THREADS__ 3 `` in rtl/config.vh with the value N (undefined = 0, threading disabled)",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (\"muti-threading support\" section; RLEN = 32*(2**N) at the end of the file); rtl/darkriscv.v:114-115, :257-263",
+      "notes": "All threads start at the same PC and the core switches thread on every jal, so a single-threaded program runs as 2^N interleaved copies unless its boot code separates them (upstream's boot.s does). Incompatible with __INTERRUPT__."
+    },
+    {
+      "name": "__COPROCESSOR__",
+      "description": "Enable the coprocessor interface: custom-0 opcode instructions are forwarded on CPR_* ports to an external unit, which can stall the pipeline until it acknowledges.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "uncomment `` //`define __COPROCESSOR__ `` in rtl/config.vh",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (\"coprocessor interface\" section); rtl/darkriscv.v:93-102, :129-131",
+      "notes": "Adds the CPR_REQ/FCT3/FCT7/RS1/RS2/RDR outputs and CPR_RDW/CPR_ACK inputs, so the wrapper must drive them. The core contains no accelerator itself: upstream's MAC unit (__MAC16X16__) lives in darkbridge.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "darkriscv"
+      }
+    },
+    {
+      "name": "__MAC16X16__",
+      "description": "Attach upstream's 16x16 multiply-accumulate unit (darkmac) to the coprocessor interface.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "uncomment `` //`define __MAC16X16__ `` inside the __COPROCESSOR__ block of rtl/config.vh",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (\"mac instruction\" section); rtl/darkbridge.v:321-323",
+      "notes": "Added 2026-10-27. Instantiated by darkbridge (SoC level), not by module darkriscv."
+    },
+    {
+      "name": "__FLEXBUZZ__",
+      "description": "Legacy data-bus interface that moves part of the bus routing into the core to support 8/16/32-bit buses; upstream keeps it only for compatibility.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "uncomment `` //`define __FLEXBUZZ__ `` in rtl/config.vh",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (\"flexbuzz interface\" section); rtl/darkriscv.v:341",
+      "notes": "Added 2026-10-27. Changes the data-bus protocol the wrapper must speak."
+    },
+    {
+      "name": "__CSR__",
+      "description": "Enable CSR register support (needed for interrupts, ebreak, and per-core identification with threading).",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "uncomment `` //`define __CSR__ `` in rtl/config.vh; config.vh also defines it automatically when __THREADS__, __INTERRUPT__ or __EBREAK__ is set",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (\"CSR support\" section, and the auto-defines at the end of the file); rtl/darkriscv.v:401",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "darkriscv"
+      }
+    },
+    {
+      "name": "__CSR_ESSENTIAL__",
+      "description": "Enable the 64-bit cycle and retired-instruction performance counters.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "uncomment `` //`define __CSR_ESSENTIAL__ `` inside the __CSR__ block of rtl/config.vh",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (\"Performance Counters\" section); rtl/darkriscv.v:429-440, :467",
+      "notes": "Added 2026-10-27. Requires __CSR__: the counters are declared inside darkriscv.v's __CSR__ block.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "darkriscv"
+      }
+    },
+    {
+      "name": "__INTERRUPT__",
+      "description": "Enable interrupt support (mstatus/mtvec/mepc/mcause/mie/mip and mret). Requires __CSR__ and the 3-stage pipeline; incompatible with __THREADS__.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "uncomment `` //`define __INTERRUPT__ `` inside the __CSR__ block of rtl/config.vh",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (\"interrupt support\" section); rtl/darkriscv.v:65, :405-415",
+      "notes": "Adds an IRQ input port, which the wrapper must drive.",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "darkriscv"
+      }
+    },
+    {
+      "name": "__EBREAK__",
+      "description": "Enable ebreak support for live GDB debugging (breakpoints, single-step), with its own s-prefixed exception CSRs and sret.",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "uncomment `` //`define __EBREAK__ `` inside the __CSR__ block of rtl/config.vh",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (\"ebreak support\" section); rtl/darkriscv.v:417-427",
+      "application": {
+        "kind": "private_recipe",
+        "recipe": "darkriscv"
+      }
+    },
+    {
+      "name": "__RESETPC__",
+      "description": "Address the core fetches its first instruction from after reset.",
+      "type": "int",
+      "min": 0,
+      "max": 4294967295,
+      "default": 0,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "`` `define __RESETPC__ 32'd0 `` in rtl/config.vh",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (reset PC section)",
+      "notes": "Added 2026-10-27."
+    },
+    {
+      "name": "__HARVARD__",
+      "description": "Use a true Harvard architecture (separate instruction/data buses) rather than multiplexing both over one bus (von-Neumann-style, useful for single-port memories but much slower fetch without caches).",
+      "type": "bool",
+      "default": true,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "comment out `` `define __HARVARD__ `` in rtl/config.vh, which also turns on __LUTCACHE__/__ICACHE__/__DCACHE__/__RMW_CYCLE__",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (\"harvard architecture\" section)",
+      "notes": "SoC-level: read by darksocv/darkbridge/darkcache, not by module darkriscv, so it does not change what RV-Bench builds."
+    },
+    {
+      "name": "__CDEPTH__",
+      "description": "Cache depth N -- each instruction/data cache is 32-bit x 2^N entries. Only applies when caches are enabled (i.e. __HARVARD__ is undefined).",
+      "type": "int",
+      "min": 1,
+      "default": 6,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "`` `define __CDEPTH__ 6 `` in rtl/config.vh (inside the `ifndef __HARVARD__ block)",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (\"cache depth\" section)",
+      "notes": "SoC-level: the caches are in darkcache, not in module darkriscv."
+    },
+    {
+      "name": "MLEN",
+      "description": "Memory address width -- memory size is 2^MLEN bytes.",
+      "type": "int",
+      "min": 1,
+      "default": 13,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "`` `define MLEN 13 `` in rtl/config.vh",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (\"memory size\" section, \"MEM[14:0] -> 32KBytes\")",
+      "notes": "SoC-level: sizes darkram, not module darkriscv."
+    },
+    {
+      "name": "__RMW_CYCLE__",
+      "description": "Use symmetric read-modify-write cycles for memory writes (better compatibility with memories lacking separate byte/halfword write enables, ~5% pipeline efficiency cost).",
+      "type": "bool",
+      "default": false,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "uncomment `` //`define __RMW_CYCLE__ `` in rtl/config.vh",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (\"read-modify-write cycle\" section)",
+      "notes": "SoC-level: implemented in the bus/memory blocks, not in module darkriscv."
+    },
+    {
+      "name": "__UARTSPEED__",
+      "description": "UART baud rate in bits per second.",
+      "type": "int",
+      "min": 1,
+      "default": 115200,
+      "mechanism": "config_file_overwrite",
+      "mechanism_detail": "`` `define __UARTSPEED__ `` in rtl/config.vh (defaults to 115200 near the end of the file)",
+      "confidence": "documented",
+      "source_ref": "rtl/config.vh (\"UART speed\" section)",
+      "notes": "SoC-level: darkuart, not module darkriscv."
+    }
+  ]
+}
