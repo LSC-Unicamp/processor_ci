@@ -99,10 +99,13 @@ print(json.dumps(row))
                                         ("candidate_route_protocol_behavior", "selected_core_execution_behavior"))
 
 
-def test_imported_handoff_runs_external_workload_without_core_port_binding(tmp_path):
+def test_imported_handoff_runs_external_workload_without_core_port_binding(tmp_path, monkeypatch):
     source, component = tmp_path / "source", tmp_path / "component"
     revision = _git(source)
     _git(component)
+    workload = component / "core/workloads/rv32i_load_store_completion.json"
+    workload.parent.mkdir(parents=True)
+    workload.write_text('{"test_id":"rv32i-load-store-completion"}\n')
     config = tmp_path / "core.json"
     config.write_text('{"kind":"core-config"}\n')
     bundle = tmp_path / "bundle"
@@ -110,7 +113,7 @@ def test_imported_handoff_runs_external_workload_without_core_port_binding(tmp_p
     (bundle / "wrapper.sv").write_text("module processorci_top(); endmodule\n")
     fake = tmp_path / "imported_cli.py"
     fake.write_text('''
-import argparse, hashlib, json, pathlib, subprocess
+import argparse, hashlib, json, os, pathlib, subprocess
 p=argparse.ArgumentParser(); p.add_argument("operation")
 for name in ("state-dir", "config", "source-root", "frontend", "stage", "project-id", "bundle-dir"):
  p.add_argument("--"+name)
@@ -123,13 +126,33 @@ if a.operation == "inspect-project":
 elif a.operation == "validate-imported":
  entry=pathlib.Path(a.bundle_dir)/"wrapper.sv"
  row={"path":"wrapper.sv","sha256":hashlib.sha256(entry.read_bytes()).hexdigest(),"size":entry.stat().st_size}
+ root=pathlib.Path(a.state_dir).parents[1]
+ source_revision=subprocess.check_output(["git","-C",str(root/"source"),"rev-parse","HEAD"],text=True).strip()
+ config_hash=hashlib.sha256((root/"core.json").read_bytes()).hexdigest()
+ source_hashes=[["source.sv",hashlib.sha256((root/"source/source.sv").read_bytes()).hexdigest()]]
+ bundle_hash=hashlib.sha256(json.dumps([row],sort_keys=True,separators=(",",":")).encode()).hexdigest()
+ program_hash=hashlib.sha256((root/"component/core/workloads/rv32i_load_store_completion.json").read_bytes()).hexdigest()
+ full=os.environ.get("FAKE_ADAPTER_FULL")=="1"
+ profile="wishbone-classic-external32-single"
+ processor_id="rv32i-load-store-completion-v1"
+ protocol_id="adapter/external-wishbone32/delayed-response-v1"
+ required=["selected_source_and_wrapper_integrity","selected_core_compilation","selected_core_execution_behavior","adapter_protocol_behavior"]
  print(json.dumps({"status":"behavior_pass","project_id":a.project_id,
-  "source_revision":subprocess.check_output(["git","-C",str(pathlib.Path(a.state_dir).parents[1]/"source"),"rev-parse","HEAD"],text=True).strip(),
-  "config_sha256":hashlib.sha256((pathlib.Path(a.state_dir).parents[1]/"core.json").read_bytes()).hexdigest(),
+  "source_revision":source_revision,"config_sha256":config_hash,
+  "selected_source_hashes":source_hashes,
   "imported_file":"wrapper.sv","imported_files":[row],"candidate_sha256":row["sha256"],
-  "imported_bundle_sha256":hashlib.sha256(json.dumps([row],sort_keys=True,separators=(",",":")).encode()).hexdigest(),
-  "profile":"imported-external-top","required_suite":["core","adapter"],
-  "completed_suite":["core"],"missing_suite":["adapter"]}))
+  "imported_bundle_sha256":bundle_hash,"profile":profile,"required_suite":required,
+  "completed_suite":required if full else required[:-1],
+  "missing_suite":[] if full else required[-1:],
+  "qualification_status":"fully_qualified" if full else "incomplete",
+  "processor_workload_sha256":program_hash,
+  "processor_workload":{"status":"pass","workload_id":processor_id},
+  "protocol_workload":{"status":"pass" if full else "blocked","workload_id":protocol_id},
+  "qualification_scope":{"config_sha256":config_hash,"source_revision":source_revision,
+   "source_hashes":source_hashes,"candidate_sha256":row["sha256"],
+   "imported_bundle_sha256":bundle_hash,"frontend":"verilator","profile":profile,
+   "processor_workload_id":processor_id,"processor_workload_sha256":program_hash,
+   "protocol_workload_id":protocol_id}}))
 else: raise SystemExit("imported route attempted core binding")
 ''')
     result = run_wrapper_workflow(
@@ -138,4 +161,10 @@ else: raise SystemExit("imported route attempted core binding")
         import_bundle_path=bundle, command=(sys.executable, str(fake)))
     assert (result.status, result.qualification) == ("behavior_only", "processor_workload_only")
     assert [step.operation for step in result.steps] == ["inspect-project", "validate-imported"]
-    assert result.missing_suite == ("adapter",)
+    assert result.missing_suite == ("adapter_protocol_behavior",)
+    monkeypatch.setenv("FAKE_ADAPTER_FULL", "1")
+    qualified = run_wrapper_workflow(
+        config_path=config, source_root=source, component_root=component,
+        output_root=tmp_path / "qualified", frontend="verilator",
+        import_bundle_path=bundle, command=(sys.executable, str(fake)))
+    assert (qualified.status, qualified.qualification) == ("qualified", "fully_qualified")

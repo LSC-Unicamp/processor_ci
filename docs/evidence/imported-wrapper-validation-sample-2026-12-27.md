@@ -130,3 +130,15 @@ The public verdict is `behavior_only` with `processor_workload_only`, not
 public adapter transaction receipt. These executions do not establish all
 protocol, reset, mask, or dual-path behavior. The generated-wrapper route
 still uses core-port detection and deterministic binding.
+
+### Imported delayed-response protocol workload
+
+The imported route now performs a second, separate run with a three-cycle
+external Wishbone ACK delay. Its external monitor checks that requests retain
+cycle, strobe, address, direction, select and write data until the response.
+The SV monitor also reconciles each completed response edge with its accepted
+transaction record. Both runs require the ordered load, store and single
+completion write. A passing pair fills the four-item public suite and admits
+only the exact external Wishbone single-port profile; byte masks, reset during
+traffic and dual request paths remain outside this workload. The four-bundle
+rerun is recorded below after the final component and ProcessorCI pins are set.

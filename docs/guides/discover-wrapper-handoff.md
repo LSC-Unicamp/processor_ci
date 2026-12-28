@@ -46,19 +46,25 @@ report. Generated wrappers use this deterministic sequence:
 For a supplied HDL bundle, ProcessorCI uses `inspect-project` →
 `validate-imported`. That operation pins all selected core and wrapper files,
 compiles the real `processorci_top`, and executes the common RV32I load/store
-program through the external memory interface. It does not require canonical
-names for internal core ports or a generated binding record. A failed compile
-or external transaction remains a validation failure for diagnosis. Internal
-wiring inspection belongs to a subsequent repair investigation. The current
-imported route leaves `adapter_protocol_behavior` missing, so a passing
-processor workload is `behavior_only` and cannot admit a versioned profile.
+program through the external memory interface. It then runs an external
+Wishbone 32-bit single-port protocol workload with a fixed three-cycle memory
+ACK delay. The SV route checks held bus requests and reconciles response edges
+with accepted events; the VHDL route checks held request fields and paired ACK
+responses in the private harness. A failed compile or external transaction is
+validation evidence for diagnosis. Internal core-port names and a generated
+binding record are not prerequisites; wiring inspection belongs to repair.
+The imported `qualified` result applies only to this exact source, bundle,
+frontend, single-port machine profile and the two recorded workloads. It does
+not establish mask, reset-during-traffic, dual-port, or every internal adapter
+behavior.
 
 The selected source revision, config hash, candidate hash, profile, compile
-lineage and validation suite are checked at the handoff. Wrapper chooses an
-adapter fixture from the admitted adapter, bus profile and frontend. Its
-processor workload runs only when a checked execution target can load and
-observe the common fetch, load, store and completion intent. The receipt names
-both workloads. An ambiguous or unsupported adapter is reported as unsupported.
+lineage and validation suite are checked at the handoff. Generated Wrapper
+chooses an adapter fixture from the admitted adapter, bus profile and frontend.
+The imported route selects the external Wishbone transaction workload from the
+standard `processorci_top` memory interface. Its processor workload observes
+the common fetch, load, store and completion intent. The receipt names both
+workloads. An ambiguous or unsupported generated adapter is reported as unsupported.
 A compiled candidate is
 `compiled_only`. A passing narrow fixture can be `behavior_only`; it does not
 advance the URL workflow. ProcessorCI accepts `qualified` only when the

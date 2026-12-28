@@ -238,7 +238,8 @@ def run_wrapper_workflow(
             return finish("failed", "supplied Wrapper validation could not run")
         if (imported.get("project_id") != project["id"]
                 or imported.get("source_revision") != source_revision
-                or imported.get("config_sha256") != config_sha256):
+                or imported.get("config_sha256") != config_sha256
+                or imported.get("selected_source_hashes") != source_hashes):
             return finish("failed", "imported Wrapper validation identity differs")
         imported_bundle_sha256 = imported.get("imported_bundle_sha256")
         candidate_sha256 = imported.get("candidate_sha256")
@@ -271,16 +272,49 @@ def run_wrapper_workflow(
                                   "artifact": str((import_bundle_path / relative).resolve())}
                                  for relative, row in selected.items() if relative != entry)
         profile = imported.get("profile")
+        if profile != "wishbone-classic-external32-single":
+            return finish("failed", "imported Wrapper external profile differs")
         fields = ("required_suite", "completed_suite", "missing_suite")
         suites = [imported.get(key) for key in fields]
         if any(not isinstance(items, list) or not all(isinstance(item, str) for item in items)
                for items in suites):
             return finish("failed", "imported Wrapper workload receipt is malformed")
         required_suite, completed_suite, missing_suite = map(tuple, suites)
-        if (not required_suite or set(completed_suite) | set(missing_suite) != set(required_suite)
+        if (required_suite != ("selected_source_and_wrapper_integrity",
+                               "selected_core_compilation",
+                               "selected_core_execution_behavior",
+                               "adapter_protocol_behavior")
+                or set(completed_suite) | set(missing_suite) != set(required_suite)
                 or set(completed_suite) & set(missing_suite)):
             return finish("failed", "imported Wrapper workload coverage differs")
         if imported["status"] == "behavior_pass":
+            if not missing_suite:
+                processor = imported.get("processor_workload")
+                protocol = imported.get("protocol_workload")
+                scope = imported.get("qualification_scope")
+                workload_sha256 = _sha256(component_root / "core" / "workloads" /
+                                          "rv32i_load_store_completion.json")
+                if (imported.get("qualification_status") != "fully_qualified"
+                        or not isinstance(processor, dict) or processor.get("status") != "pass"
+                        or processor.get("workload_id") != "rv32i-load-store-completion-v1"
+                        or not isinstance(protocol, dict) or protocol.get("status") != "pass"
+                        or protocol.get("workload_id") !=
+                        "adapter/external-wishbone32/delayed-response-v1"
+                        or not isinstance(scope, dict)
+                        or scope.get("config_sha256") != config_sha256
+                        or scope.get("source_revision") != source_revision
+                        or scope.get("source_hashes") != source_hashes
+                        or scope.get("candidate_sha256") != candidate_sha256
+                        or scope.get("imported_bundle_sha256") != imported_bundle_sha256
+                        or scope.get("frontend") != frontend
+                        or scope.get("profile") != profile
+                        or scope.get("processor_workload_id") != processor["workload_id"]
+                        or scope.get("processor_workload_sha256") != workload_sha256
+                        or imported.get("processor_workload_sha256") != workload_sha256
+                        or scope.get("protocol_workload_id") != protocol["workload_id"]):
+                    return finish("failed", "imported Wrapper workload identity differs")
+                qualification = "fully_qualified"
+                return finish("qualified", "both imported Wrapper workloads passed")
             qualification = "processor_workload_only"
             return finish("behavior_only", str(imported.get("reason") or "processor workload passed"))
         if imported["status"] == "unsupported":
