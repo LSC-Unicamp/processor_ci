@@ -97,3 +97,45 @@ print(json.dumps(row))
         assert result.missing_suite == (() if mode == "full" else
                                         ("selected_core_execution_behavior",) if mode == "protocol" else
                                         ("candidate_route_protocol_behavior", "selected_core_execution_behavior"))
+
+
+def test_imported_handoff_runs_external_workload_without_core_port_binding(tmp_path):
+    source, component = tmp_path / "source", tmp_path / "component"
+    revision = _git(source)
+    _git(component)
+    config = tmp_path / "core.json"
+    config.write_text('{"kind":"core-config"}\n')
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    (bundle / "wrapper.sv").write_text("module processorci_top(); endmodule\n")
+    fake = tmp_path / "imported_cli.py"
+    fake.write_text('''
+import argparse, hashlib, json, pathlib, subprocess
+p=argparse.ArgumentParser(); p.add_argument("operation")
+for name in ("state-dir", "config", "source-root", "frontend", "stage", "project-id", "bundle-dir"):
+ p.add_argument("--"+name)
+a=p.parse_args()
+if a.operation == "inspect-project":
+ print(json.dumps({"status":"inspected", "id":"p"*64,
+  "source_revision":subprocess.check_output(["git","-C",a.source_root,"rev-parse","HEAD"],text=True).strip(),
+  "config_sha256":hashlib.sha256(pathlib.Path(a.config).read_bytes()).hexdigest(),
+  "source_hashes":[["source.sv",hashlib.sha256((pathlib.Path(a.source_root)/"source.sv").read_bytes()).hexdigest()]]}))
+elif a.operation == "validate-imported":
+ entry=pathlib.Path(a.bundle_dir)/"wrapper.sv"
+ row={"path":"wrapper.sv","sha256":hashlib.sha256(entry.read_bytes()).hexdigest(),"size":entry.stat().st_size}
+ print(json.dumps({"status":"behavior_pass","project_id":a.project_id,
+  "source_revision":subprocess.check_output(["git","-C",str(pathlib.Path(a.state_dir).parents[1]/"source"),"rev-parse","HEAD"],text=True).strip(),
+  "config_sha256":hashlib.sha256((pathlib.Path(a.state_dir).parents[1]/"core.json").read_bytes()).hexdigest(),
+  "imported_file":"wrapper.sv","imported_files":[row],"candidate_sha256":row["sha256"],
+  "imported_bundle_sha256":hashlib.sha256(json.dumps([row],sort_keys=True,separators=(",",":")).encode()).hexdigest(),
+  "profile":"imported-external-top","required_suite":["core","adapter"],
+  "completed_suite":["core"],"missing_suite":["adapter"]}))
+else: raise SystemExit("imported route attempted core binding")
+''')
+    result = run_wrapper_workflow(
+        config_path=config, source_root=source, component_root=component,
+        output_root=tmp_path / "attempt", frontend="verilator",
+        import_bundle_path=bundle, command=(sys.executable, str(fake)))
+    assert (result.status, result.qualification) == ("behavior_only", "processor_workload_only")
+    assert [step.operation for step in result.steps] == ["inspect-project", "validate-imported"]
+    assert result.missing_suite == ("adapter",)

@@ -229,6 +229,65 @@ def run_wrapper_workflow(
     if not isinstance(project.get("id"), str):
         return finish("failed", "Wrapper project has no record ID")
 
+    if import_bundle_path is not None:
+        # Supplied HDL is an executable artifact. Core-port detection and
+        # generated binding admission belong to the rendering route only.
+        imported = call("validate-imported", "--project-id", project["id"],
+                        "--bundle-dir", str(import_bundle_path))
+        if imported is None:
+            return finish("failed", "supplied Wrapper validation could not run")
+        if (imported.get("project_id") != project["id"]
+                or imported.get("source_revision") != source_revision
+                or imported.get("config_sha256") != config_sha256):
+            return finish("failed", "imported Wrapper validation identity differs")
+        imported_bundle_sha256 = imported.get("imported_bundle_sha256")
+        candidate_sha256 = imported.get("candidate_sha256")
+        records = imported.get("imported_files")
+        if (not isinstance(imported_bundle_sha256, str) or len(imported_bundle_sha256) != 64
+                or not isinstance(candidate_sha256, str) or len(candidate_sha256) != 64
+                or not isinstance(records, list) or not records):
+            return finish("failed", "imported Wrapper byte receipt is incomplete")
+        entry = imported.get("imported_file")
+        if (any(not isinstance(row, dict) or not isinstance(row.get("path"), str)
+                or not isinstance(row.get("sha256"), str)
+                or not isinstance(row.get("size"), int) for row in records)
+                or len({row["path"] for row in records}) != len(records)
+                or hashlib.sha256(json.dumps(records, sort_keys=True,
+                                             separators=(",", ":")).encode()).hexdigest()
+                != imported_bundle_sha256):
+            return finish("failed", "imported Wrapper bundle receipt differs")
+        selected = {row.get("path"): row for row in records if isinstance(row, dict)}
+        if entry not in selected or selected[entry].get("sha256") != candidate_sha256:
+            return finish("failed", "imported Wrapper entry receipt differs")
+        for relative, row in selected.items():
+            path = import_bundle_path / relative
+            if (not isinstance(relative, str) or path.is_symlink() or not path.is_file()
+                    or not path.resolve().is_relative_to(import_bundle_path)
+                    or _sha256(path) != row.get("sha256")
+                    or path.stat().st_size != row.get("size")):
+                return finish("failed", "imported Wrapper file differs after validation")
+        candidate_artifact = str((import_bundle_path / entry).resolve())
+        imported_helpers = tuple({"path": relative, "sha256": row["sha256"],
+                                  "artifact": str((import_bundle_path / relative).resolve())}
+                                 for relative, row in selected.items() if relative != entry)
+        profile = imported.get("profile")
+        fields = ("required_suite", "completed_suite", "missing_suite")
+        suites = [imported.get(key) for key in fields]
+        if any(not isinstance(items, list) or not all(isinstance(item, str) for item in items)
+               for items in suites):
+            return finish("failed", "imported Wrapper workload receipt is malformed")
+        required_suite, completed_suite, missing_suite = map(tuple, suites)
+        if (not required_suite or set(completed_suite) | set(missing_suite) != set(required_suite)
+                or set(completed_suite) & set(missing_suite)):
+            return finish("failed", "imported Wrapper workload coverage differs")
+        if imported["status"] == "behavior_pass":
+            qualification = "processor_workload_only"
+            return finish("behavior_only", str(imported.get("reason") or "processor workload passed"))
+        if imported["status"] == "unsupported":
+            qualification = "compiled_only"
+            return finish("unsupported", str(imported.get("reason") or "behavioral oracle unavailable"))
+        return finish("failed", str(imported.get("reason") or "imported Wrapper workload failed"))
+
     interface = call("inspect-interface", "--project-id", project["id"])
     if interface is None:
         return finish("failed", "Wrapper interface inspection failed")
@@ -262,14 +321,9 @@ def run_wrapper_workflow(
     binding = call("propose-connections", "--selection-id", selected["id"])
     if binding is None or binding.get("status") != "admitted_for_render" or not isinstance(binding.get("id"), str):
         return finish("failed", "Wrapper deterministic binding was not admitted")
-    candidate = (call("import-wrapper", "--binding-id", binding["id"],
-                      "--bundle-dir", str(import_bundle_path))
-                 if import_bundle_path is not None else
-                 call("render-wrapper", "--binding-id", binding["id"]))
+    candidate = call("render-wrapper", "--binding-id", binding["id"])
     if candidate is None or candidate.get("status") != "rendered_unvalidated" or not isinstance(candidate.get("id"), str):
-        return finish("unsupported" if import_bundle_path is not None else "failed",
-                      "supplied wrapper HDL bundle could not be imported"
-                      if import_bundle_path is not None else "Wrapper rendering failed")
+        return finish("failed", "Wrapper rendering failed")
     candidate_id = candidate["id"]
     artifact_name = candidate.get("artifact")
     candidate_sha256 = candidate.get("sha256")
@@ -281,25 +335,6 @@ def run_wrapper_workflow(
     if _sha256(artifact) != candidate_sha256:
         return finish("failed", "Wrapper candidate artifact digest differs")
     candidate_artifact = str(artifact.resolve())
-    if import_bundle_path is not None:
-        imported_bundle_sha256 = candidate.get("imported_bundle_sha256")
-        files = candidate.get("imported_files")
-        if (not isinstance(imported_bundle_sha256, str) or len(imported_bundle_sha256) != 64
-                or not isinstance(files, list)):
-            return finish("failed", "imported bundle receipt is incomplete")
-        retained_helpers = []
-        for row in files:
-            if row["path"] == candidate.get("imported_file"):
-                continue
-            helper = state / "artifacts" / "imported" / imported_bundle_sha256 / row["path"]
-            if (helper.is_symlink() or not helper.is_file()
-                    or not helper.resolve().is_relative_to(state.resolve())
-                    or _sha256(helper) != row["sha256"]):
-                return finish("failed", "imported helper artifact differs")
-            retained_helpers.append({"path": row["path"], "sha256": row["sha256"],
-                                     "artifact": str(helper.resolve())})
-        imported_helpers = tuple(retained_helpers)
-
     compiled = call("compile-wrapper", "--candidate-id", candidate_id)
     if compiled is None or compiled.get("status") != "compiled" or not isinstance(compiled.get("id"), str):
         return finish("failed", "Wrapper candidate did not compile")

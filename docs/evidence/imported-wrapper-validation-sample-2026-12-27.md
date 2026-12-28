@@ -105,3 +105,28 @@ reject one disconnected-ACK mutant. It does not establish that all legacy
 validated wrappers work, that all unvalidated wrappers fail, or that these
 workloads cover every transaction and reset profile. The routine validation
 rule is stated in [the handoff guide](../guides/discover-wrapper-handoff.md).
+
+### External-contract imported route
+
+The imported route was subsequently changed to compile the supplied
+`processorci_top` with the selected real core and execute the common RV32I
+load/store program before any internal core-port inspection. The earlier
+detector and record-port failures above remain historical observations of the
+old route. All four fresh public attempts used only `inspect-project` and
+`validate-imported`:
+
+| Config | Frontend | Public result | Accepted external events |
+| --- | --- | --- | ---: |
+| `leaf` | GHDL | processor workload passed; adapter workload missing | 8 paired responses |
+| `potato` | GHDL | processor workload passed; adapter workload missing | 10 paired responses |
+| `Grande-Risco-5_complete` | Verilator | processor workload passed; adapter workload missing | 10 accepted events |
+| `Grande-Risco-5_max` | Verilator | processor workload passed; adapter workload missing | 10 accepted events |
+
+Each run checked the ordered read of value 5 at address 256, write of 5 at
+260, and single completion write of 5 at 60. The VHDL route used a separate
+paired ACK response trace; the SV route used accepted external bus events.
+The public verdict is `behavior_only` with `processor_workload_only`, not
+`qualified`: the supplied bundles have no admitted bus-profile metadata or
+public adapter transaction receipt. These executions do not establish all
+protocol, reset, mask, or dual-path behavior. The generated-wrapper route
+still uses core-port detection and deterministic binding.

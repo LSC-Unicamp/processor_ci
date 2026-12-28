@@ -1,10 +1,8 @@
 # Discover to Wrapper handoff
 
 This guide describes the checked-out component interfaces used by the URL
-workflow. It was reviewed against Discover gitlink `82b0a7eb7cf3908a44de4fac792d0f42255108e1`
-and Wrapper gitlink `2617fb97348a8b434e15240426c6bc44f5011db5`. For a later
-checkout, inspect its gitlinks and the component docs before relying on these
-exact capability notes.
+workflow. Inspect the repository gitlinks and component docs before relying
+on its capability notes in another checkout.
 
 ## What Discover publishes
 
@@ -39,11 +37,21 @@ paths do not by themselves prove two physical memories.
 
 ProcessorCI invokes `core.workflow_cli` inside the pinned Wrapper component
 with the admitted config, source checkout, frontend and optional Discover
-report. The deterministic sequence is:
+report. Generated wrappers use this deterministic sequence:
 
 `inspect-project` → `inspect-interface` → `detect-bus` → `list-adapters` →
 `select-adapter` → `propose-connections` → `render-wrapper` →
 `compile-wrapper` → `validate-wrapper`.
+
+For a supplied HDL bundle, ProcessorCI uses `inspect-project` →
+`validate-imported`. That operation pins all selected core and wrapper files,
+compiles the real `processorci_top`, and executes the common RV32I load/store
+program through the external memory interface. It does not require canonical
+names for internal core ports or a generated binding record. A failed compile
+or external transaction remains a validation failure for diagnosis. Internal
+wiring inspection belongs to a subsequent repair investigation. The current
+imported route leaves `adapter_protocol_behavior` missing, so a passing
+processor workload is `behavior_only` and cannot admit a versioned profile.
 
 The selected source revision, config hash, candidate hash, profile, compile
 lineage and validation suite are checked at the handoff. Wrapper chooses an
@@ -69,7 +77,7 @@ one verdict per workload: `pass`, `fail`, or `unsupported`, with the first
 blocking step and raw receipt. A synthetic fixture tied to a different core
 or memory topology is `not applicable`; it is not an attempted pass or fail.
 
-The public `validate-wrapper` receipt names its required, completed and
+The public Wrapper receipt names its required, completed and
 missing suite items and identifies the adapter and processor workloads.
 ProcessorCI accepts full qualification only when all required items passed
 for the exact candidate. A compiler success, signature, partial event prefix,
