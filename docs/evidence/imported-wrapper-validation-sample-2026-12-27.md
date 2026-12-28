@@ -141,4 +141,35 @@ transaction record. Both runs require the ordered load, store and single
 completion write. A passing pair fills the four-item public suite and admits
 only the exact external Wishbone single-port profile; byte masks, reset during
 traffic and dual request paths remain outside this workload. The four-bundle
-rerun is recorded below after the final component and ProcessorCI pins are set.
+rerun used Wrapper `a6005129dfd0` and ProcessorCI `0718b51` with the exact
+selected config, source revision and full archived bundle for each case. Each
+public path used `inspect-project` and `validate-imported`, with no internal
+core-port detector or generated binding step.
+
+| Config | Baseline accepted events | Delayed accepted events | Checked stalled samples | Public result |
+| --- | ---: | ---: | ---: | --- |
+| `leaf` | 8 | 8 | 24 | `qualified`, both workloads pass |
+| `potato` | 10 | 10 | 30 | `qualified`, both workloads pass |
+| `Grande-Risco-5_complete` | 10 | 9 | 27 | `qualified`, both workloads pass |
+| `Grande-Risco-5_max` | 10 | 9 | 27 | `qualified`, both workloads pass |
+
+The VHDL runs checked stable external request fields and paired delayed ACKs.
+The SV runs sampled 1,995 response-monitor edges per case, checked request stability,
+and reconciled all nine delayed completions with accepted events. The distinct
+baseline and delayed event counts for Grande Risco are permitted because the
+workloads check the ordered load, store and single completion outcome, plus
+the protocol properties of each delayed transaction; they do not demand an
+identical instruction-fetch trace under changed memory timing. The receipt
+summary and full step receipts are retained at
+`/tmp/processorci-imported-protocol-2026-12-27/`; the summary SHA-256 is
+`eef94db87f5ce438ba1a2b6d419ea13f0a8755632dbe5b7026c2eab1468326ba`.
+The `validate-imported` receipt hashes, in table order, are
+`94ca13bcf85e010dbd3529ab7b710946dccfcbd5ada58470ee21598e6f8473d2`,
+`596108f850b6262cd94bfbe9766c758d6624cb2faadd0db97986891bb6662758`,
+`50fe52b45948c63dd0fdac4bfbd808056326b3cee9689ed66df8463b47e1df71`,
+and `2552e202318f818395e14a1460f43f92380fd36cd96b8f3f305cd059a7eb569a`.
+
+This qualification is limited to the selected external Wishbone 32-bit
+single-port profile and its two executable workloads. It does not assert
+byte-mask, dual-port, reset-during-traffic or every internal adapter property.
+The archived legacy labels were not used to decide the new verdicts.
