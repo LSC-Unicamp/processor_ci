@@ -1,0 +1,10 @@
+{
+  "_comment": "Source-backed riscv-proc data-read request candidate; static checks only, no public runtime or synthesis qualification.",
+  "validated": false,
+  "validated_by": null,
+  "derived_from": "wrappers/rvbench-v1.0-correction5-8653260/cores/riscv-proc/riscv-proc.sv",
+  "derived_from_sha256": "1ca7831584f14b6f64dce106cf3fb020b2200d7fe783d1b73f3413bd354f96b3",
+  "candidate_hdl_sha256": "9db75943248b60a566983b3ecb80680c1c2adb73e55314132cdf61388c3e1064",
+  "source_head": "a6bb3f68cb9072944d748c3113d94028b95ddaef",
+  "change": "Assert DATA CYC/STB for the checked M-stage LW result selector or MemWriteM; retain original address, payload, and byte lanes."
+}
