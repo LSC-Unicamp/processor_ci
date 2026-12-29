@@ -1,0 +1,10 @@
+{
+  "_comment": "Risco-5 one-outstanding latched Wishbone candidate; no public HDL qualification has run on this exact v2 bundle.",
+  "validated": false,
+  "validated_by": null,
+  "derived_from": "wrappers/candidates/2026-12-29/Risco-5/Risco-5.sv",
+  "derived_from_sha256": "e2e018dac490825e6dd47b67182b8059472a933f89eb9714067cdcf839a2afb1",
+  "original_correction5_sha256": "7d803bf2c61b8617d5d0eded0ba1343de34dbd8d62cea1782349ba90387869f8",
+  "candidate_hdl_sha256": "d30e12fac4878c941a8dedb38787d71dbdaea59b3ddd0c95bdf64f0f853088f2",
+  "change": "Latch one read/write request's address, write enable, data and select before asserting Wishbone CYC/STB; hold them through ACK."
+}
