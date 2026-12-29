@@ -133,7 +133,9 @@ elif a.operation == "validate-imported":
  bundle_hash=hashlib.sha256(json.dumps([row],sort_keys=True,separators=(",",":")).encode()).hexdigest()
  program_hash=hashlib.sha256((root/"component/core/workloads/rv32i_load_store_completion.json").read_bytes()).hexdigest()
  full=os.environ.get("FAKE_ADAPTER_FULL")=="1"
- profile="wishbone-classic-external32-single"
+ dual=os.environ.get("FAKE_ADAPTER_DUAL")=="1"
+ profile="wishbone-classic-external32-"+("dual" if dual else "single")
+ backing=os.environ.get("FAKE_ADAPTER_BACKING") or ("dual_separate" if dual else "single_shared")
  processor_id="rv32i-load-store-completion-v1"
  protocol_id="adapter/external-wishbone32/delayed-response-v1"
  required=["selected_source_and_wrapper_integrity","selected_core_compilation","selected_core_execution_behavior","adapter_protocol_behavior"]
@@ -141,7 +143,7 @@ elif a.operation == "validate-imported":
   "source_revision":source_revision,"config_sha256":config_hash,
   "selected_source_hashes":source_hashes,
   "imported_file":"wrapper.sv","imported_files":[row],"candidate_sha256":row["sha256"],
-  "imported_bundle_sha256":bundle_hash,"profile":profile,"required_suite":required,
+  "imported_bundle_sha256":bundle_hash,"profile":profile,"memory_backing":backing,"required_suite":required,
   "completed_suite":required if full else required[:-1],
   "missing_suite":[] if full else required[-1:],
   "qualification_status":"fully_qualified" if full else "incomplete",
@@ -151,6 +153,7 @@ elif a.operation == "validate-imported":
   "qualification_scope":{"config_sha256":config_hash,"source_revision":source_revision,
    "source_hashes":source_hashes,"candidate_sha256":row["sha256"],
    "imported_bundle_sha256":bundle_hash,"frontend":"verilator","profile":profile,
+   "memory_backing":backing,
    "processor_workload_id":processor_id,"processor_workload_sha256":program_hash,
    "protocol_workload_id":protocol_id}}))
 else: raise SystemExit("imported route attempted core binding")
@@ -168,3 +171,15 @@ else: raise SystemExit("imported route attempted core binding")
         output_root=tmp_path / "qualified", frontend="verilator",
         import_bundle_path=bundle, command=(sys.executable, str(fake)))
     assert (qualified.status, qualified.qualification) == ("qualified", "fully_qualified")
+    monkeypatch.setenv("FAKE_ADAPTER_DUAL", "1")
+    dual = run_wrapper_workflow(
+        config_path=config, source_root=source, component_root=component,
+        output_root=tmp_path / "qualified-dual", frontend="verilator",
+        import_bundle_path=bundle, command=(sys.executable, str(fake)))
+    assert (dual.status, dual.qualification) == ("qualified", "fully_qualified")
+    monkeypatch.setenv("FAKE_ADAPTER_BACKING", "single_shared")
+    mismatch = run_wrapper_workflow(
+        config_path=config, source_root=source, component_root=component,
+        output_root=tmp_path / "dual-backing-mismatch", frontend="verilator",
+        import_bundle_path=bundle, command=(sys.executable, str(fake)))
+    assert mismatch.status == "failed"

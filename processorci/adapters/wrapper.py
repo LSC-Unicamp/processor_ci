@@ -272,7 +272,10 @@ def run_wrapper_workflow(
                                   "artifact": str((import_bundle_path / relative).resolve())}
                                  for relative, row in selected.items() if relative != entry)
         profile = imported.get("profile")
-        if profile != "wishbone-classic-external32-single":
+        profiles = {"wishbone-classic-external32-single": "single_shared",
+                    "wishbone-classic-external32-dual": "dual_separate"}
+        expected_backing = profiles.get(profile)
+        if expected_backing is None or imported.get("memory_backing", "single_shared") != expected_backing:
             return finish("failed", "imported Wrapper external profile differs")
         fields = ("required_suite", "completed_suite", "missing_suite")
         suites = [imported.get(key) for key in fields]
@@ -308,6 +311,7 @@ def run_wrapper_workflow(
                         or scope.get("imported_bundle_sha256") != imported_bundle_sha256
                         or scope.get("frontend") != frontend
                         or scope.get("profile") != profile
+                        or scope.get("memory_backing", "single_shared") != expected_backing
                         or scope.get("processor_workload_id") != processor["workload_id"]
                         or scope.get("processor_workload_sha256") != workload_sha256
                         or imported.get("processor_workload_sha256") != workload_sha256
