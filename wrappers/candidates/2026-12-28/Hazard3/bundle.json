@@ -1,0 +1,9 @@
+{
+  "_comment": "Source-backed Hazard3 request-hold candidate. Its exact versioned bundle has not passed public validation; correction-5 is preserved separately.",
+  "validated": false,
+  "validated_by": null,
+  "derived_from": "wrappers/rvbench-v1.0-correction5-8653260/cores/Hazard3/Hazard3.sv",
+  "derived_from_sha256": "fff7fdc7d07b51bec203cd0baabbd5c9740ec7957924b979c53f839359f14ac5",
+  "candidate_hdl_sha256": "88d82a50f482f33744be8107e301bc3d012fd8c7b627a4704903c38548fcbb5f",
+  "change": "Select the existing AHB adapter HOLD_SINGLE_REQUEST option for delayed Wishbone ACK."
+}
