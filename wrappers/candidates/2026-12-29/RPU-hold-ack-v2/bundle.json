@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "origin": "reviewed_hold_through_ack_from_rpu_single_top",
+  "entry": "RPU.vhd",
+  "validated": false,
+  "qualification": "source_selection_and_static_review_only"
+}
