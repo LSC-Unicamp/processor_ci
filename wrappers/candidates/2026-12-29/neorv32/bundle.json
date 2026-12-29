@@ -1,0 +1,9 @@
+{
+  "_comment": "Source-backed NEORV32 dual request-hold candidate. No public HDL qualification has run on this exact bundle.",
+  "validated": false,
+  "validated_by": null,
+  "derived_from": "wrappers/rvbench-v1.0-correction5-8653260/cores/neorv32/neorv32.vhd",
+  "derived_from_sha256": "6ed1b6fda1278c3afea808fa2c7b697e90ed8554a1426a1028209cd0fe6c102b",
+  "candidate_hdl_sha256": "8551053ff29653fa43b950db246f3398db4e5f7312d04dc612de147e8c21f4b5",
+  "change": "Latch independent single-shot instruction/data requests and hold Wishbone fields through ACK."
+}
