@@ -1,0 +1,10 @@
+{
+  "_comment": "Source-backed AUK-V-Aethia request-hold candidate. Static checks only; no public runtime qualification or M4 admission.",
+  "validated": false,
+  "validated_by": null,
+  "derived_from": "wrappers/rvbench-v1.0-correction5-8653260/cores/AUK-V-Aethia/AUK-V-Aethia.sv",
+  "derived_from_sha256": "f2d91165645e25b2ba379a4f2523cad13b0b1de71298847ac3928255a43df835",
+  "candidate_hdl_sha256": "a4f9d7514dc8b5517ec4b91ec7fc9dacb980072ba47eebc4970362b93c003d46",
+  "source_head": "3d54f827367b11d6d53fa45d998af3fdb5a11341",
+  "change": "Drive CORE and DATA requests from checked core enables; latch each bus request through ACK and return accepted, registered responses."
+}
