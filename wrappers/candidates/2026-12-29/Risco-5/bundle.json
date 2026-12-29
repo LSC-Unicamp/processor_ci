@@ -1,0 +1,9 @@
+{
+  "_comment": "Source-backed Risco-5 request-control candidate; this exact bundle has not passed public workload qualification.",
+  "validated": false,
+  "validated_by": null,
+  "derived_from": "wrappers/rvbench-v1.0-correction5-8653260/cores/Risco-5/Risco-5.sv",
+  "derived_from_sha256": "7d803bf2c61b8617d5d0eded0ba1343de34dbd8d62cea1782349ba90387869f8",
+  "candidate_hdl_sha256": "e2e018dac490825e6dd47b67182b8059472a933f89eb9714067cdcf839a2afb1",
+  "change": "Drive Wishbone CYC/STB from Core memory_read or memory_write and retire/rearm one response by request identity."
+}
